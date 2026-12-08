@@ -180,6 +180,56 @@ def test_timing_separates_model_from_messages(monkeypatch):
     assert timing["model_seconds"] + timing["transport_seconds"] <= timing["total_seconds"] + 1e-3
 
 
+# ---------- A2A: analyst -> reviewer ----------
+
+def a2a_send(data, request_id="1"):
+    message = {"role": "user", "messageId": "m1", "kind": "message",
+               "parts": [{"kind": "text", "text": "Revisa esto."}, {"kind": "data", "data": data}]}
+    return client.post("/a2a", json={"jsonrpc": "2.0", "id": request_id, "method": "message/send",
+                                     "params": {"message": message}}).json()
+
+
+def verdict_of(response):
+    task = response["result"]
+    assert task["kind"] == "task" and task["status"]["state"] == "completed"
+    return task["artifacts"][0]["parts"][0]["data"]
+
+
+def test_agent_card_describes_the_reviewer():
+    card = client.get("/.well-known/agent-card.json").json()
+    assert card["url"].endswith("/a2a") and card["skills"][0]["id"] == "review_answer"
+
+
+def test_reviewer_approves_numbers_backed_by_evidence():
+    evidence = [{"tool": "calculate", "arguments": {"expression": "2*21"}, "output": '{"result": 42}'}]
+    verdict = verdict_of(a2a_send({"question": "¿2 por 21?", "answer": "Son 42.", "evidence": evidence}))
+    assert verdict == {"verdict": "approved", "objections": []}
+
+
+def test_reviewer_objects_to_invented_numbers():
+    verdict = verdict_of(a2a_send({"question": "¿2 por 21?", "answer": "Son 43.", "evidence": []}))
+    assert verdict["verdict"] == "objections" and verdict["objections"][0]["claim"] == "43"
+
+
+def test_a2a_rejects_message_without_proposal_and_unknown_methods():
+    bad = client.post("/a2a", json={"jsonrpc": "2.0", "id": 1, "method": "message/send",
+                                    "params": {"message": {"parts": [{"kind": "text", "text": "hola"}]}}}).json()
+    assert bad["error"]["code"] == -32602
+    unknown = client.post("/a2a", json={"jsonrpc": "2.0", "id": 2, "method": "nope"}).json()
+    assert unknown["error"]["code"] == -32601
+
+
+def test_a2a_failure_does_not_leak_details(monkeypatch):
+    from core import a2a_server
+
+    def fail(_proposal):
+        raise RuntimeError("groq: 401 Invalid API Key")
+    response = a2a_server.handle({"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": {
+        "parts": [{"kind": "data", "data": {"question": "q", "answer": "a"}}]}}}, fail)
+    task = response["result"]
+    assert task["status"]["state"] == "failed" and "groq" not in json.dumps(task)
+
+
 # ---------- API and MCP ----------
 
 def mcp(method, params=None, request_id=1):
