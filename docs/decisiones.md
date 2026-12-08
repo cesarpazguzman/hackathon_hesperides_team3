@@ -32,14 +32,18 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
 - Se emiten **al descuento**, con nominal de 1.000 € por letra: se paga menos y al vencimiento se cobran 1.000 €.
 - Precio por letra: `P = 1000 / (1 + i · d / 360)`, con `i` el **tipo medio** de la subasta (no el marginal) y `d`
   los días reales entre el desembolso y el vencimiento (interés simple, base 360, plazo de hasta un año).
-- TAE: `(1000 / P) ^ (365 / d) − 1`.
+- **Para compararla con la TAE de un depósito:** `TAE = (1000 / P) ^ (365 / d) − 1 = (1 + i · d / 360) ^ (365 / d) − 1`.
 - **Comprobado con la subasta del 1-12-2026:** tipo medio 3,071 % y precio medio publicado 96,931 % del nominal. Con
   `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican. **Ojo: `d = 371` está deducido del
   precio, no de las fechas.** Pendiente de confirmar con las fechas de emisión y vencimiento del Tesoro.
 - Con datos oficiales se usa el **precio medio publicado** (el Tesoro lo redondea a 3 decimales), no el recalculado.
   La fórmula solo se usa cuando el usuario da su propio tipo.
-- **«Invierto 10.000 € en Letras» = 10.000 € de nominal** (10 letras), en múltiplos de 1.000 €. Lo que se paga hoy es
-  menos (unos 9.693 €); al vencimiento se cobran los 10.000 €.
+- **En `net_return`, `amount` es lo que se paga** (el contrato) y las Letras van con `day_count=360`. Como
+  `1000 = P · (1 + i · d / 360)`, el interés simple sobre lo pagado da **exactamente el descuento**: 10 letras a
+  96,932 % son 9.693,20 € pagados y 306,77 € de bruto (306,80 € con el precio sin redondear).
+- Las letras se compran en **múltiplos de 1.000 € de nominal**. Con 10.000 € se compran 10 letras (9.693,20 €) y el
+  resto se queda en la cuenta. Simplificación aceptada: si el agente pasa `amount=10000`, el resultado equivale a un
+  nominal que no existe (10.316 €); la diferencia es de unos 10 € en el bruto.
 - Rendimiento = nominal − precio pagado (menos comisiones, si el canal las cobra).
 
 **Depósito a plazo**
@@ -49,13 +53,16 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
   ese.
 - El dato del Banco de España llega con uno o dos meses de retraso: se enseña la **fecha del dato** y la de
   publicación.
+- **Pendiente de acordar con B:** en el contrato, `deposit_12m` es la serie «de 1 a 2 años». Para un depósito a 12
+  meses encaja mejor «hasta 1 año», que incluye el año justo. Lo propone A en el PR #8.
 - Cubierto por el Fondo de Garantía de Depósitos hasta 100.000 € por titular y entidad.
 
 **Unidades en las herramientas (para que la verificación de cifras no falle)**
 - Tipos siempre en **porcentaje** (`3.071` es 3,071 %), nunca en fracción. Un tipo entre 0 y 0,1 se rechaza: casi
   seguro es una fracción mal pasada.
-- Las herramientas devuelven también las cifras que el modelo suele repetir (el 19 %, los días, los 100.000 € del
-  FGD): `core/verify.py` solo da por buena una cifra si sale de una herramienta.
+- `net_return` devuelve también las cifras que el modelo suele repetir (`tax_pct`, `days`, `day_count`):
+  `core/verify.py` solo da por buena una cifra si sale de una herramienta. **Riesgo abierto:** si el modelo menciona
+  los 100.000 € del Fondo de Garantía, ninguna herramienta los da y la respuesta saldrá «sin verificar».
 
 **Cuenta**
 - Tipo de la cuenta, con la misma fórmula que el depósito. Liquidez inmediata: es la referencia.
@@ -65,9 +72,10 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
 - **Depósito y cuenta:** el banco retiene un 19 % al pagar los intereses.
 - **Letras del Tesoro:** para personas físicas **no llevan retención** (art. 75.3 del Reglamento del IRPF). Tributan
   igual en la base del ahorro, en la declaración del año en que vencen.
-- Neto que enseñamos = bruto − **cuota del IRPF del ahorro** con la escala: 19 % hasta 6.000 €; 21 % de 6.000 a
-  50.000 €; 23 % de 50.000 a 200.000 €; 27 % de 200.000 a 300.000 €; 30 % desde 300.000 €. Escala a confirmar en la
-  Agencia Tributaria antes de la defensa.
+- Neto que enseñamos = bruto − IRPF del ahorro con **`tax_pct = 19` por defecto** en las tres opciones (decisión de A
+  para el contrato). Es el primer tramo de la escala: 19 % hasta 6.000 €; 21 % de 6.000 a 50.000 €; 23 % de 50.000 a
+  200.000 €; 27 % de 200.000 a 300.000 €; 30 % desde 300.000 € (último tramo a confirmar en la Agencia Tributaria).
+  Para pasar de 6.000 € de rendimiento a 12 meses harían falta unos 200.000 € al 3 %: fuera de nuestro usuario.
 - **Simplificación (se dice en la respuesta):** el rendimiento de esta inversión se trata como el único del ahorro en
   ese año. Para 10.000 € a un 3 % son unos 300 €, así que el tipo es un 19 % en las tres opciones; la diferencia está
   en **cuándo** se paga: retenido al cobrar en el depósito y en la declaración en las Letras.
@@ -105,13 +113,16 @@ Cada métrica lleva `{"key", "name", "value", "unit", "date", "source", "url"}`.
 Las herramientas nuevas, en `core/tools.py` con `@tool`, son dos:
 
 ```
-net_return(amount: number, annual_rate_pct: number, days: integer = 365, tax_pct: number = 19)
-  → {"amount", "annual_rate_pct", "days", "gross", "tax", "net", "net_pct", "unit": "EUR"}
+net_return(amount: number, annual_rate_pct: number, days: integer = 365, tax_pct: number = 19,
+           day_count: integer = 365)
+  → {"amount", "annual_rate_pct", "days", "day_count", "tax_pct", "gross", "tax", "net", "net_pct", "unit": "EUR"}
 
 real_return(net_pct: number, inflation_pct: number)
   → {"net_pct", "inflation_pct", "real_pct", "formula": "(1 + net) / (1 + inflation) - 1"}
 ```
 
+- **Cambio propuesto por A en el PR #8 (pendiente del visto bueno de B y C):** `day_count` opcional (360 en Letras,
+  365 por defecto) y `day_count` y `tax_pct` en la salida. No rompe nada: quien no lo pase tiene lo de antes.
 - Todas devuelven cifras con 2 decimales, para euros y porcentajes.
 - Si algo falla, devuelven `{"error": "..."}`, que el modelo lee y corrige. No lanzan excepciones.
 - **Lo decide A y lo apunta en «Convenciones del problema»:**
