@@ -1,8 +1,10 @@
 // La página solo pinta lo que le llega de la API. Ninguna cuenta aquí: las hace Python.
 
+// Preguntas del problema, distintas de las del banco (evaluation/questions.json) para no tocar la medición.
 const EXAMPLES = [
-  "¿Qué día es hoy?",
-  "¿Cuánto ha cambiado la cifra A respecto a la B, en %?",
+  "Tengo 15.000 € para un año: ¿cuánto me queda neto en Letras, en un depósito y en la cuenta?",
+  "Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos?",
+  "Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual?",
 ];
 
 const $ = (id) => document.getElementById(id);

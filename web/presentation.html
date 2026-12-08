@@ -21,6 +21,7 @@
     .placeholder { border: 2px dashed #475569; padding: .5rem 1rem; color: var(--muted); border-radius: 8px; }
     .footer { position: fixed; bottom: 1rem; right: 1.5rem; color: var(--muted); font-size: .8rem; }
     .mermaid { background: #f8fafc; border-radius: 10px; padding: 1rem; max-height: 60vh; }
+    .mermaid svg { display: block; margin: auto; max-height: calc(60vh - 2rem); width: auto; }
     a { color: var(--accent); }
   </style>
 </head>
@@ -49,18 +50,21 @@
   <h2>Cómo fluyen los datos</h2>
   <pre class="mermaid">
 flowchart LR
-  F[(Fuentes del enunciado)] -->|scripts/precompute.py| P[data/panel.json]
-  P -->|GET /api/panel| W[Página: cifras]
-  U[Usuario] -->|pregunta| A{{Agente: bucle}}
-  A -->|tool call| H[Herramientas Python: core/tools.py]
+  F[("Tesoro · Banco de España · INE")] -->|precompute.py| P[panel.json]
+  P --> W[Página: cifras]
+  U[Usuario] --> A{{"Analista (Groq)"}}
+  A -->|MCP| H[Herramientas]
   H --> P
-  A -->|respuesta| V[core/verify.py]
-  V -->|cifras con respaldo| W2[Página: respuesta + traza]
-  O[Otro agente] -->|MCP /mcp| H
+  A -->|borrador| V[verify.py]
+  V -->|A2A| R{{"Revisor (Gemini)"}}
+  R -->|MCP| H
+  R -.->|objeciones| A
+  R --> W2[Página: respuesta + traza]
+  O[Otro agente] -->|MCP| H
   classDef pre fill:#dbeafe,stroke:#1e3a8a;
   classDef vivo fill:#fef3c7,stroke:#b45309;
   class F,P,W pre;
-  class U,A,H,V,W2,O vivo;
+  class U,A,H,V,R,W2,O vivo;
   </pre>
   <p class="muted">Azul: calculado de antemano · Amarillo: se calcula cuando alguien lo usa</p>
 </section>
