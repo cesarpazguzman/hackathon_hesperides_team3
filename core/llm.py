@@ -95,13 +95,13 @@ def chat(messages: list[dict], tools: list[dict] | None = None, first: str | Non
     raise RuntimeError("Ningún LLM contesta. " + " ".join(errors))
 
 
-def post_json(url: str, body: dict, headers: dict) -> dict:
+def post_json(url: str, body: dict, headers: dict, timeout: float = TIMEOUT_SECONDS) -> dict:
     """POST con JSON y la biblioteca estándar. Límites y caídas salen como ProviderUnavailable."""
     host = url.split("/")[2]
     request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
         "Content-Type": "application/json", "User-Agent": "hackathon-team3", **headers})
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as response:
+        with urllib.request.urlopen(request, timeout=timeout, context=SSL_CONTEXT) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")[:300]

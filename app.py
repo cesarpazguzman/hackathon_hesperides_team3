@@ -24,6 +24,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from core import a2a_server, agent, llm, mcp_server, rate_limit, reviewer, tools
 
@@ -64,7 +65,10 @@ async def ask(request: Request) -> JSONResponse:
     if not allowed:
         return JSONResponse({"error": reason}, status_code=429)
     try:
-        return JSONResponse(agent.run(question), headers={"Cache-Control": "no-store"})
+        # En un hilo aparte: el agente se llama a sí mismo por /mcp (y /a2a). Si corriera aquí, bloquearía el bucle de
+        # eventos y esta misma instancia no podría contestar esos mensajes: cada uno esperaría hasta agotar el tiempo.
+        result = await run_in_threadpool(agent.run, question)
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except RuntimeError as e:
         # El detalle del proveedor va a los logs; al usuario, un mensaje que entienda.
         print(f"[ask] {e}", file=sys.stderr, flush=True)
@@ -116,7 +120,7 @@ async def a2a(request: Request) -> Response:
         message = await request.json()
     except json.JSONDecodeError:
         return JSONResponse(a2a_server.error(None, -32700, "JSON no válido"), status_code=400)
-    response = a2a_server.handle(message, reviewer.review)
+    response = await run_in_threadpool(a2a_server.handle, message, reviewer.review)  # el revisor llama a /mcp
     if response is None:
         return Response(status_code=202)
     return JSONResponse(response)

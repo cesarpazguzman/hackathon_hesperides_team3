@@ -169,3 +169,8 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   la dio por buena (la verificación de cifras no lo ve: no faltaba una cifra, faltaba media respuesta) → el arnés
   detecta llamadas escritas como texto y se las devuelve una vez; si insiste, sale «sin verificar». Gemini, con la
   misma clase de pregunta, sí llamó a las herramientas. Pendiente: medirlo con `scripts/evaluate.py` en los dos modelos.
+- 2026-12-08 · B · Con `SELF_URL` en Vercel, el primer `tools/list` tardó 30 s y cayó a «por dentro». `/api/ask` es
+  `async` y ejecutaba el agente (bloqueante) en el bucle de eventos: la instancia no podía contestar a su propio
+  `/mcp` y cada mensaje esperaba hasta agotar el tiempo. Reproducido en local con un modelo de mentira (10 s, los dos
+  mensajes fallidos) → el agente y el revisor corren en un hilo aparte (`run_in_threadpool`) y el tiempo de espera de
+  MCP baja a 10 s. Después: 0,03 s, los dos mensajes por MCP.
