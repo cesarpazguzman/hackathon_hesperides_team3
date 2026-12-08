@@ -9,6 +9,8 @@ Rutas:
     GET  /api/panel         lo PRECALCULADO por Python (data/panel.json, lo genera scripts/precompute.py)
     POST /api/ask           lo que se calcula AL USARLO: el bucle del agente con herramientas y verificación
     POST /mcp               las mismas herramientas por MCP, para otros agentes
+    GET  /.well-known/agent-card.json   la tarjeta A2A del revisor
+    POST /a2a               el revisor por A2A (message/send): el analista le pasa su propuesta
     /                       la página (web/), y /presentation.html las diapositivas de la defensa
 """
 
@@ -23,7 +25,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from core import agent, llm, mcp_server, rate_limit, tools
+from core import a2a_server, agent, llm, mcp_server, rate_limit, reviewer, tools
 
 ROOT = Path(__file__).resolve().parent
 MAX_QUESTION_CHARS = 500
@@ -89,6 +91,35 @@ async def mcp(request: Request) -> Response:
 def mcp_get() -> Response:
     # Sin estado: no abrimos un canal SSE de servidor a cliente. La especificación permite responder 405.
     return Response(status_code=405, headers={"Allow": "POST"})
+
+
+@app.get("/.well-known/agent-card.json")
+def agent_card(request: Request) -> JSONResponse:
+    base = os.environ.get("SELF_URL") or str(request.base_url)
+    return JSONResponse(a2a_server.agent_card(base))
+
+
+@app.post("/a2a")
+async def a2a(request: Request) -> Response:
+    # El revisor gasta tokens. Con A2A_TOKEN (en Vercel), solo entra quien lo lleva: nuestro analista. No vale el
+    # límite por IP de /api/ask porque, cuando llama el analista desde Vercel, todas las peticiones traen la misma IP.
+    # Sin A2A_TOKEN (en local), límite por IP.
+    token = os.environ.get("A2A_TOKEN")
+    if token:
+        if request.headers.get("authorization") != f"Bearer {token}":
+            return JSONResponse({"error": "Falta el token"}, status_code=401)
+    else:
+        allowed, reason = rate_limit.allow(client_ip(request))
+        if not allowed:
+            return JSONResponse({"error": reason}, status_code=429)
+    try:
+        message = await request.json()
+    except json.JSONDecodeError:
+        return JSONResponse(a2a_server.error(None, -32700, "JSON no válido"), status_code=400)
+    response = a2a_server.handle(message, reviewer.review)
+    if response is None:
+        return Response(status_code=202)
+    return JSONResponse(response)
 
 
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
