@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 from typing import Callable
 
 from core import llm, mcp_client, verify
@@ -69,18 +70,23 @@ def parse_verdict(text: str) -> list[dict] | None:
 
 
 def judge(proposal: dict, chat: Callable) -> dict:
-    """La revisión del LLM. {"objections" (None si no hay veredicto válido), "model"}."""
+    """La revisión del LLM. {"objections" (None si no hay veredicto válido), "model", "model_seconds", "tokens"}."""
     listed = mcp_client.list_tools()
+    spent = {"model_seconds": 0.0, "tokens": {"input": 0, "output": 0}}
     messages = [{"role": "system", "content": REVIEWER_PROMPT},
                 {"role": "user", "content": json.dumps(proposal, ensure_ascii=False)}]
     model = None
     for _ in range(MAX_STEPS):
+        started = time.perf_counter()
         turn = chat(messages, listed["tools"])
+        spent["model_seconds"] += time.perf_counter() - started
+        spent["tokens"]["input"] += turn.get("input_tokens", 0)
+        spent["tokens"]["output"] += turn.get("output_tokens", 0)
         model = turn["model"]
         message = turn["message"]
         tool_calls = message.get("tool_calls") or []
         if not tool_calls:
-            return {"objections": parse_verdict(message.get("content") or ""), "model": model}
+            return {"objections": parse_verdict(message.get("content") or ""), "model": model, **spent}
         # Igual que en el analista: las tool_calls se reenvían tal cual (thought_signature de Gemini).
         messages.append({"role": "assistant", "content": message.get("content") or "", "tool_calls": tool_calls})
         for tool_call in tool_calls:
@@ -90,7 +96,7 @@ def judge(proposal: dict, chat: Callable) -> dict:
                 arguments = {}
             output = mcp_client.call_tool(tool_call["function"]["name"], arguments)["output"]
             messages.append({"role": "tool", "tool_call_id": tool_call.get("id", ""), "content": output})
-    return {"objections": None, "model": model}
+    return {"objections": None, "model": model, **spent}
 
 
 def default_chat() -> Callable | None:
@@ -102,10 +108,11 @@ def default_chat() -> Callable | None:
 
 
 def review(proposal: dict, chat: Callable | None = None) -> dict:
-    """Lo que hace el revisor al recibir una propuesta: {verdict, objections, checked_by, model}."""
+    """Lo que hace el revisor al recibir una propuesta: {verdict, objections, checked_by, model, model_seconds,
+    tokens}. `model_seconds` deja separar, al otro lado de A2A, lo que tarda el modelo de lo que tarda el mensaje."""
     numbers = check_numbers(proposal)
     chat = chat or default_chat()
-    judged = {"objections": None, "model": None}
+    judged = {"objections": None, "model": None, "model_seconds": 0.0, "tokens": {"input": 0, "output": 0}}
     if chat:
         try:
             judged = judge(proposal, chat)
@@ -116,4 +123,4 @@ def review(proposal: dict, chat: Callable | None = None) -> dict:
     objections = numbers["objections"] + (judged["objections"] or [])
     return {"verdict": "objections" if objections else "approved", "objections": objections,
             "checked_by": ["code", "llm"] if judged["objections"] is not None else ["code"],
-            "model": judged["model"]}
+            "model": judged["model"], "model_seconds": round(judged["model_seconds"], 3), "tokens": judged["tokens"]}
