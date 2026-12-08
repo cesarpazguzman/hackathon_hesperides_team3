@@ -5,30 +5,48 @@
   "metrics": [
     {
       "key": "treasury_bill_12m",
-      "name": "Letras del Tesoro a 12 meses: tipo medio de la última subasta",
-      "value": 2.5,
+      "value": 3.071,
       "unit": "%",
-      "date": "pendiente",
-      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
-      "url": ""
+      "name": "Letras del Tesoro a 12 meses: tipo medio de la última subasta (interés simple, base 360)",
+      "date": "2026-12-01",
+      "source": "Tesoro Público, resultado de la última subasta de Letras",
+      "url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/letras-del-tesoro",
+      "retrieved": "2026-12-08",
+      "price_pct": 96.931,
+      "settlement_date": "2026-12-04",
+      "maturity_date": "2027-12-10",
+      "days": 371,
+      "tae_pct": 3.11
     },
     {
       "key": "deposit_12m",
-      "name": "Depósitos a plazo nuevos de hogares: tipo medio",
-      "value": 2.0,
+      "value": 2.39,
+      "date": "2026-10",
       "unit": "% TAE",
-      "date": "pendiente",
-      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
-      "url": ""
+      "url": "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv",
+      "retrieved": "2026-12-08",
+      "name": "Depósitos a plazo de hogares hasta 1 año: tipo medio de las nuevas operaciones",
+      "source": "Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI2T0025 (TEDR)"
+    },
+    {
+      "key": "current_account",
+      "value": 0.17,
+      "date": "2026-10",
+      "unit": "% TAE",
+      "url": "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv",
+      "retrieved": "2026-12-08",
+      "name": "Depósitos a la vista de hogares (cuentas): tipo medio de las nuevas operaciones",
+      "source": "Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI1T0010 (TEDR)"
     },
     {
       "key": "cpi_yoy",
-      "name": "IPC: variación anual",
-      "value": 2.5,
+      "value": 4.1,
       "unit": "%",
-      "date": "pendiente",
-      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
-      "url": ""
+      "date": "2026-11",
+      "name": "IPC: variación anual (indicador adelantado)",
+      "source": "INE, Índice de Precios de Consumo, serie IPC290750",
+      "url": "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290750?nult=1&tip=A",
+      "retrieved": "2026-12-08"
     }
   ]
 }
