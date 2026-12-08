@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
-from core import agent, rate_limit, tools, verify
+from core import agent, mcp_client, rate_limit, tools, verify
 
 client = TestClient(app)
 
@@ -116,6 +116,68 @@ def test_agent_forwards_tool_calls_untouched():
 def test_agent_respects_step_budget():
     r = agent.run("?", scripted(*[tool_call("today", {})] * 3), max_steps=3)
     assert r["incomplete"] and not r["verified"]
+
+
+# ---------- agent over MCP ----------
+
+def through_testclient(monkeypatch):
+    """The agent talks MCP to our own /mcp over the FastAPI TestClient: the real protocol, without network."""
+    sent = []
+
+    def post(url, body, headers):
+        sent.append(body["method"])
+        return client.post(url.replace("http://self", ""), json=body, headers=headers).json()
+    monkeypatch.setenv("SELF_URL", "http://self/")
+    monkeypatch.setattr(mcp_client, "post", post)
+    return sent
+
+
+def test_agent_calls_tools_over_mcp(monkeypatch):
+    sent = through_testclient(monkeypatch)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42."}))
+    assert sent == ["tools/list", "tools/call"]
+    assert r["verified"]
+    assert [(d["protocol"], d["method"]) for d in r["dialogue"]] == [("MCP", "tools/list"), ("MCP", "tools/call")]
+    assert r["steps"][0]["protocol"] == "MCP" and json.loads(r["steps"][0]["output"])["result"] == 42
+
+
+def test_mcp_error_goes_back_to_the_model(monkeypatch):
+    through_testclient(monkeypatch)
+    called = mcp_client.call_tool("does_not_exist", {})
+    assert called["protocol"] == "MCP" and "error" in json.loads(called["output"])
+
+
+def test_agent_falls_back_to_local_and_says_so(monkeypatch):
+    monkeypatch.setenv("SELF_URL", "http://self")
+
+    def down(url, body, headers):
+        raise RuntimeError("self no responde")
+    monkeypatch.setattr(mcp_client, "post", down)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42."}))
+    assert r["verified"]
+    assert {d["protocol"] for d in r["dialogue"]} == {"local (MCP falló)"}
+
+
+def test_without_self_url_tools_run_locally(monkeypatch):
+    monkeypatch.delenv("SELF_URL", raising=False)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42."}))
+    assert {d["protocol"] for d in r["dialogue"]} == {"local"}
+
+
+def test_timing_separates_model_from_messages(monkeypatch):
+    through_testclient(monkeypatch)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42."}))
+    timing = r["timing"]
+    assert timing["transport_seconds"] == pytest.approx(sum(d["seconds"] for d in r["dialogue"]), abs=1e-3)
+    assert timing["model_seconds"] + timing["transport_seconds"] <= timing["total_seconds"] + 1e-3
 
 
 # ---------- API and MCP ----------
