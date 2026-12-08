@@ -11,6 +11,8 @@ De dónde sale cada cifra (convenciones en docs/decisiones.md):
   - Depósitos y cuenta: Banco de España, Boletín Estadístico, tabla 19.7 (CSV que se descarga).
   - Inflación: INE, API JSON, serie IPC290750 (variación anual del IPC general).
 Lo que se descarga se guarda también en data/raw/. Si la descarga falla, se usa esa copia y se dice.
+Antes de escribir, check() para si una cifra es absurda o el tipo de las Letras no cuadra con su precio (no se
+publica nada), y avisa si un dato es viejo.
 """
 
 from __future__ import annotations
@@ -119,10 +121,58 @@ def metrics() -> list[dict]:
     return [treasury_bill(), *deposits(bde, bde_retrieved), inflation(ine, ine_retrieved)]
 
 
+# ---------- comprobar antes de publicar ----------
+
+# Lo razonable para cada cifra. Fuera de aquí, casi seguro es un error al copiar o al leer la fuente (un 41 por un
+# 4,1), y es mejor no publicar el panel que publicar una cifra absurda. Las Letras admiten algo negativo: lo fueron
+# entre 2015 y 2021.
+VALID_RANGE = {"treasury_bill_12m": (-1, 15), "deposit_12m": (-1, 15), "current_account": (-1, 15),
+               "cpi_yoy": (-5, 20)}
+# Días a partir de los que un dato se considera viejo: las Letras se subastan cada mes, el Banco de España publica con
+# unos dos meses de retraso y el INE adelanta el IPC del mes que acaba de terminar.
+MAX_AGE_DAYS = {"treasury_bill_12m": 45, "deposit_12m": 120, "current_account": 120, "cpi_yoy": 75}
+
+
+def check(metrics: list[dict], today: date) -> list[str]:
+    """Para el precálculo (ValueError) si una cifra es absurda. Devuelve los avisos de datos viejos, que no lo paran:
+    un dato viejo con su fecha sigue siendo cierto, y la página enseña la fecha."""
+    for m in metrics:
+        low, high = VALID_RANGE[m["key"]]
+        if not low <= m["value"] <= high:
+            raise ValueError(f"{m['key']} = {m['value']}: fuera de lo razonable ({low} a {high})")
+    _check_treasury_bill(next(m for m in metrics if m["key"] == "treasury_bill_12m"))
+    warnings = []
+    for m in metrics:
+        age = (today - _first_day(m["date"])).days
+        if age > MAX_AGE_DAYS[m["key"]]:
+            warnings.append(f"{m['key']}: el dato es de {m['date']}, hace {age} días")
+    return warnings
+
+
+def _check_treasury_bill(bill: dict) -> None:
+    """La subasta se copia a mano: el precio y el tipo tienen que contar la misma historia."""
+    if not 300 <= bill["days"] <= 400:
+        raise ValueError(f"Letras: {bill['days']} días entre liquidación y vencimiento; a 12 meses son unos 364-371")
+    # Interés simple en base 360 que sale del precio. Con la subasta del 01/12/2026 da 3,0723 frente al 3,071
+    # publicado (el Tesoro redondea): una cifra mal copiada se va mucho más lejos.
+    implied = (100 / bill["price_pct"] - 1) * 360 / bill["days"] * 100
+    if abs(implied - bill["value"]) > 0.01:
+        raise ValueError(f"Letras: el precio {bill['price_pct']} da un tipo de {implied:.3f} %, "
+                         f"no el {bill['value']} % copiado")
+
+
+def _first_day(period: str) -> date:
+    """«AAAA-MM-DD» o «AAAA-MM» (dato mensual: se cuenta desde el día 1)."""
+    return date.fromisoformat(period if len(period) == 10 else f"{period}-01")
+
+
 def build() -> dict:
+    data = metrics()
+    for warning in check(data, date.today()):
+        print(f"[precompute] Aviso, dato viejo: {warning}", file=sys.stderr)
     return {"title": "¿Dónde dejo mis ahorros a 12 meses?",
             "subtitle": "Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación",
-            "generated": date.today().isoformat(), "metrics": metrics()}
+            "generated": date.today().isoformat(), "metrics": data}
 
 
 if __name__ == "__main__":
