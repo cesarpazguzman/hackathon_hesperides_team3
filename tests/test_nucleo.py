@@ -158,3 +158,14 @@ def test_preguntar_valida_y_limita(monkeypatch):
                for _ in range(limites.POR_MINUTO + 1)]
     assert codigos[-1] == 429 and codigos[0] == 200
     limites.reiniciar()
+
+
+def test_preguntar_no_ensena_el_error_del_proveedor(monkeypatch):
+    limites.reiniciar()
+
+    def falla(_pregunta):
+        raise RuntimeError("groq: api.groq.com respondió 401: Invalid API Key")
+    monkeypatch.setattr(agente, "investigar", falla)
+    r = cliente.post("/api/preguntar", json={"pregunta": "hola"})
+    assert r.status_code == 503 and "groq" not in r.json()["error"]
+    limites.reiniciar()

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import ssl
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -88,6 +89,8 @@ def conversar(mensajes: list[dict], herramientas: list[dict] | None = None) -> d
             return llamar(proveedor, mensajes, herramientas)
         except (NoContesta, RuntimeError) as e:
             errores.append(f"{proveedor}: {e}")
+            # Con su detalle, a los logs (en Vercel: proyecto > Logs). La web no lo enseña.
+            print(f"[llm] {proveedor} falla: {e}", file=sys.stderr, flush=True)
     raise RuntimeError("Ningún LLM contesta. " + " ".join(errores))
 
 
@@ -102,7 +105,7 @@ def enviar(url: str, cuerpo: dict, cabeceras: dict) -> dict:
     except urllib.error.HTTPError as e:
         detalle = e.read().decode("utf-8", errors="replace")[:300]
         if e.code in (413, 429) or e.code >= 500:
-            raise NoContesta(f"{servidor} respondió {e.code}") from None
+            raise NoContesta(f"{servidor} respondió {e.code}: {detalle}") from None
         raise RuntimeError(f"{servidor} respondió {e.code}: {detalle}") from None
     except (urllib.error.URLError, TimeoutError) as e:
         raise NoContesta(f"{servidor} no responde: {e}") from None
