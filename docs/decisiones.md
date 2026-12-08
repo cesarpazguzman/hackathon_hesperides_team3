@@ -40,3 +40,12 @@ Una línea por decisión, con el porqué. Fecha y quién.
 (Apuntadlo en el momento. Es la pregunta 7 del tribunal.)
 
 - [fecha hora] [quién] [qué pasó] → [qué hicimos]
+- 2026-12-08 · Primer despliegue en Vercel · La clave de Groq de las sesiones 5-7 había caducado (`401 expired_api_key`)
+  → clave nueva en las variables de entorno de Vercel y *Redeploy* (las variables solo entran en un despliegue nuevo).
+- 2026-12-08 · Gemini, el proveedor de reserva, respondió `503` dos veces → probado aparte con `curl` (con y sin
+  herramientas) y con el agente solo con Gemini: funciona. Fue sobrecarga pasajera. No sabíamos la causa porque
+  `modelos.py` tiraba el detalle del error: ahora va a los logs de Vercel y la web enseña un mensaje genérico.
+- 2026-12-08 · `gpt-oss-120b` escribió la llamada a `hoy` como JSON dentro de la respuesta en vez de hacerla, y el bucle
+  la dio por buena (la verificación de cifras no lo ve: no faltaba una cifra, faltaba media respuesta) → el arnés
+  detecta llamadas escritas como texto y se las devuelve una vez; si insiste, sale «sin verificar». Gemini, con la
+  misma clase de pregunta, sí llamó a las herramientas. Pendiente: medirlo con `medir.py` en los dos modelos.
