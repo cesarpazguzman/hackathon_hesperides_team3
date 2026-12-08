@@ -20,6 +20,7 @@ h2 { font-size: 1.1rem; margin-top: 2.5rem; }
 .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: .9rem;
          display: flex; flex-direction: column; gap: .2rem; }
 .metric strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.metric .detail { font-size: .9rem; font-weight: 600; }
 form { display: flex; gap: .5rem; }
 input { flex: 1; padding: .7rem .8rem; border: 1px solid var(--border); border-radius: 8px;
         background: var(--card); color: var(--fg); font: inherit; }
