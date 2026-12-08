@@ -24,6 +24,12 @@ async function loadPanel() {
       card.children[0].textContent = m.name;
       card.children[1].textContent = `${formatNumber(m.value)} ${m.unit}`;
       card.children[2].textContent = `${m.date} · ${m.source}`;
+      if (m.detail) {  // texto ya escrito por Python (scripts/precompute.py); aquí solo se pinta
+        const detail = document.createElement("span");
+        detail.className = "detail";
+        detail.textContent = m.detail;
+        card.children[1].after(detail);
+      }
       return card;
     }));
   } catch (e) {

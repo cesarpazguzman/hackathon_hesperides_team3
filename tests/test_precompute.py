@@ -17,6 +17,13 @@ def test_treasury_bill_days_and_tae_from_the_official_auction():
     assert bill["url"].startswith("https://www.tesoro.es/")
 
 
+def test_treasury_bill_card_shows_the_tae_next_to_the_simple_rate():
+    # 3,071 % es interés simple en base 360 y los depósitos se publican en TAE: sin la TAE al lado, la página
+    # invita a comparar 3,07 con 2,39, que no son la misma medida.
+    bill = precompute.treasury_bill()
+    assert bill["detail"] == "TAE 3,11 %: la que se compara con los depósitos"
+
+
 BDE_SAMPLE = ('"CÓDIGO DE LA SERIE",DN_1TI1T0010,DN_1TI2T0025\n'
               '"SEP 2026",0.1601,2.2964\n'
               '"OCT 2026",0.1661,_\n'

@@ -16,7 +16,8 @@
       "settlement_date": "2026-12-04",
       "maturity_date": "2027-12-10",
       "days": 371,
-      "tae_pct": 3.11
+      "tae_pct": 3.11,
+      "detail": "TAE 3,11 %: la que se compara con los depósitos"
     },
     {
       "key": "deposit_12m",
