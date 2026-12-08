@@ -62,12 +62,21 @@ def treasury_bill(path: Path = TESORO_CSV) -> dict:
     row = max(csv.DictReader(path.read_text(encoding="utf-8").splitlines()), key=lambda r: r["auction_date"])
     days = (date.fromisoformat(row["maturity_date"]) - date.fromisoformat(row["settlement_date"])).days
     price = float(row["average_price_pct"])
+    tae = round(((100 / price) ** (365 / days) - 1) * 100, 2)
+    # El tipo de subasta es simple en base 360 y los depósitos se publican en TAE: la TAE va al lado para que la
+    # página no invite a comparar dos medidas distintas.
+    detail = f"TAE {_spanish(f'{tae:.2f}')} %: la que se compara con los depósitos"
     return {"key": "treasury_bill_12m", "value": float(row["average_rate_pct"]), "unit": "%",
             "name": "Letras del Tesoro a 12 meses: tipo medio de la última subasta (interés simple, base 360)",
             "date": row["auction_date"], "source": "Tesoro Público, resultado de la última subasta de Letras",
             "url": row["url"], "retrieved": row["retrieved"],
             "price_pct": price, "settlement_date": row["settlement_date"], "maturity_date": row["maturity_date"],
-            "days": days, "tae_pct": round(((100 / price) ** (365 / days) - 1) * 100, 2)}
+            "days": days, "tae_pct": tae, "detail": detail}
+
+
+def _spanish(number: str) -> str:
+    """Coma decimal para el texto que lee el usuario."""
+    return number.replace(".", ",")
 
 
 def bde_last(content: bytes, series: str) -> tuple[float, str]:
