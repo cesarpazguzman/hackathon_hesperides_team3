@@ -8,7 +8,7 @@ from datetime import date, datetime
 from core.ecb.application.refresh import SourceResult
 from core.ecb.domain.models import CentralBankText, InflationSwapCurve, OisCurve, Series
 from core.ecb.domain.reports import (
-    GrowthMeasures, InflationExpectation, InflationReport, MeetingOdds, TaylorBand, UnemploymentMeasures,
+    CurveSpread, GrowthMeasures, InflationExpectation, InflationReport, MeetingOdds, TaylorBand, UnemploymentMeasures,
 )
 from core.ecb.domain.taylor import TaylorRule
 
@@ -20,6 +20,7 @@ class Outlook:
     deposit_facility_rate: Series | None
     estr: Series | None
     ois_curve: OisCurve | None
+    ois_spreads: tuple[CurveSpread, ...]   # cada plazo menos el depósito y menos el €STR
     inflation_swaps: InflationSwapCurve | None
     inflation_expectations: tuple[InflationExpectation, ...]   # implícita, distancia y pérdida por plazo
     next_meetings: tuple[date, ...]

@@ -92,7 +92,8 @@ def test_ecb_rates_and_adjusted_indices(http):
 # ---------- Eurex ----------
 
 def test_eurex_takes_the_csv_linked_today_and_reads_only_the_estr_block(http):
-    curve = EurexOisCurve(http, config.EUREX_SETTLEMENT_PAGE, config.ESTR_CURVE_ID, config.CURVE_TENORS_MONTHS)
+    curve = EurexOisCurve(http, config.EUREX_SETTLEMENT_PAGE, config.ESTR_CURVE_ID, config.CURVE_TENORS_MONTHS,
+                          config.FORWARD_STEP_MONTHS, config.FORWARD_HORIZON_MONTHS)
     result = curve.estr_ois_curve()
     assert result.value_date == date(2026, 12, 7)
     assert "settlement-prices_20261207.csv" in result.provenance.url
@@ -100,6 +101,12 @@ def test_eurex_takes_the_csv_linked_today_and_reads_only_the_estr_block(http):
     # Z publicado por Eurex en el archivo del 2026-12-07 (en tanto por uno, x 100).
     assert points["1Y"].days == 365 and points["1Y"].zero_rate_pct == pytest.approx(2.85963, abs=1e-4)
     assert points["2Y"].days == 731   # 2028 es bisiesto
+    forwards = {f.period: f for f in result.forwards}
+    assert len(forwards) == 12 and forwards["33M-36M"].end_days == 1096
+    # 0-3M: con DF(0) = 1, el forward es el tipo cero que publica Eurex a 90 días (2,6593 %).
+    assert forwards["0M-3M"].forward_rate_pct == pytest.approx(2.65927, abs=1e-4)
+    # 9M-12M: ln(DF(274) / DF(365)) / (91 / 360) con los DF del archivo.
+    assert forwards["9M-12M"].forward_rate_pct == pytest.approx(2.9775, abs=1e-4)
     total_lines = sum(1 for _ in (http._file(result.provenance.url)).open())
     assert http.lines_read < total_lines   # dejó de leer al terminar el bloque de la curva
 

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urljoin
 
-from core.ecb.domain.curve import tenor_points
+from core.ecb.domain.curve import forward_points, tenor_points
 from core.ecb.domain.models import InflationSwapCurve, InflationSwapPoint, OisCurve, Provenance
 from core.ecb.domain.periods import add_months
 from core.ecb.infrastructure.http import HttpGateway
@@ -80,21 +80,26 @@ class EurexSettlementPrices:
 class EurexOisCurve:
     """OisCurveSource."""
 
-    def __init__(self, http: HttpGateway, page_url: str, curve_id: str, tenors_months: dict[str, int]) -> None:
+    def __init__(self, http: HttpGateway, page_url: str, curve_id: str, tenors_months: dict[str, int],
+                 forward_step_months: int, forward_horizon_months: int) -> None:
         self._file = EurexSettlementPrices(http, page_url)
         self._curve_id = curve_id
         self._tenors = tenors_months
+        self._forward_step = forward_step_months
+        self._forward_horizon = forward_horizon_months
 
     def estr_ois_curve(self) -> OisCurve:
         block = self._file.read_curve(self._curve_id)
         zero_rates = {days: row.value for days, row in block.values(ZERO_RATE).items()}
         discount_factors = {days: row.value for days, row in block.values(DISCOUNT_FACTOR).items()}
         points = tenor_points(block.value_date, self._tenors, zero_rates, discount_factors)
-        if not points:
+        forwards = forward_points(block.value_date, self._forward_step, self._forward_horizon, discount_factors,
+                                  zero_rates)
+        if not points and not forwards:
             raise ValueError(f"La curva {self._curve_id} no tiene ninguno de los plazos pedidos")
         return OisCurve(self._curve_id, block.value_date, points, Provenance(
             f"Eurex Clearing, precios de liquidación OTC, curva {self._curve_id} "
-            "(tipo cero, capitalización continua, ACT/360)", block.csv_url))
+            "(tipos cero y forwards, capitalización continua, ACT/360)", block.csv_url), forwards)
 
 
 class EurexInflationSwaps:

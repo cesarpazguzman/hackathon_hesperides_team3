@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from core.ecb.domain.models import Outcome
+from core.ecb.domain.models import Direction, Outcome
 
 PERCENT = "%"
 PERCENTAGE_POINTS = "pp"
@@ -114,3 +114,19 @@ class MeetingOdds:
     meeting_date: date
     probabilities: tuple[MarketProbability, ...]
     url: str
+
+    def by_direction(self) -> dict[Direction, float]:
+        """Probabilidad de subir, mantener o bajar: suma de los resultados de cada dirección (ya normalizados)."""
+        totals = {Direction.HIKE: 0.0, Direction.HOLD: 0.0, Direction.CUT: 0.0}
+        for p in self.probabilities:
+            totals[p.outcome.direction] += p.probability
+        return totals
+
+
+@dataclass(frozen=True)
+class CurveSpread:
+    """Un tramo forward de la curva OIS frente a los tipos de hoy, en pp. Positivo: descuenta tipos más altos."""
+
+    period: str
+    minus_deposit_rate: float | None
+    minus_estr: float | None

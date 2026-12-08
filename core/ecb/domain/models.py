@@ -71,13 +71,26 @@ class CurvePoint:
 
 
 @dataclass(frozen=True)
+class ForwardPoint:
+    """Tipo forward implícito entre dos plazos: ln(DF(t1) / DF(t2)) / ((t2 - t1) / 360), en %, continuo, ACT/360."""
+
+    period: str             # «3M-6M»
+    start: date
+    end: date
+    start_days: int
+    end_days: int
+    forward_rate_pct: float
+
+
+@dataclass(frozen=True)
 class OisCurve:
-    """La curva OIS sobre el €STR en una fecha de valoración."""
+    """La curva OIS sobre el €STR en una fecha de valoración: tipos cero por plazo y forwards encadenados."""
 
     curve_id: str
     value_date: date
     points: tuple[CurvePoint, ...]
     provenance: Provenance
+    forwards: tuple[ForwardPoint, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +119,15 @@ class InflationSwapCurve:
     provenance: Provenance
 
 
+class Direction(str, Enum):
+    """Hacia dónde va el tipo de depósito en una reunión. `INSUFFICIENT_DATA` solo lo usa el predictor."""
+
+    HIKE = "hike"
+    HOLD = "hold"
+    CUT = "cut"
+    INSUFFICIENT_DATA = "insufficient_data"
+
+
 class Outcome(str, Enum):
     """Los resultados posibles de una reunión, iguales para todos los mercados de predicción."""
 
@@ -114,6 +136,12 @@ class Outcome(str, Enum):
     HOLD = "hold"
     HIKE_25 = "hike_25bp"
     HIKE_LARGE = "hike_more_than_25bp"
+
+    @property
+    def direction(self) -> Direction:
+        if self in (Outcome.CUT_LARGE, Outcome.CUT_25):
+            return Direction.CUT
+        return Direction.HOLD if self is Outcome.HOLD else Direction.HIKE
 
 
 @dataclass(frozen=True)

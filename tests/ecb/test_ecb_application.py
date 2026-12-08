@@ -12,7 +12,7 @@ from core.ecb.application.ports import CacheEntry
 from core.ecb.application.refresh import SourceRefresher, SourceSpec
 from core.ecb.domain.freshness import FreshnessPolicy
 from core.ecb.domain.models import (
-    CentralBankText, CurvePoint, InflationSwapCurve, InflationSwapPoint, MeetingCalendar, MeetingMarket, Observation,
+    CentralBankText, CurvePoint, ForwardPoint, InflationSwapCurve, InflationSwapPoint, MeetingCalendar, MeetingMarket, Observation,
     OisCurve, Outcome, OutcomeQuote, Provenance, Series, Status, TextKind,
 )
 from core.ecb.domain.periods import shift_month, shift_quarter
@@ -137,7 +137,8 @@ class FakeSources:
 
     def estr_ois_curve(self):
         return OisCurve("EUR.ESTR.1D", date(2026, 12, 7),
-                        (CurvePoint("1Y", date(2027, 12, 7), 365, 2.8596),), SOURCE)
+                        (CurvePoint("1Y", date(2027, 12, 7), 365, 2.8596),), SOURCE,
+                        (ForwardPoint("9M-12M", date(2027, 9, 7), date(2027, 12, 7), 274, 365, 2.9775),))
 
     def hicp_inflation_swap_curve(self):
         self._guard("swaps")

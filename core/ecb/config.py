@@ -61,7 +61,9 @@ HICP_CORE_ADJUSTED = EcbSeriesQuery(
 # ---------- curva OIS ----------
 EUREX_SETTLEMENT_PAGE = "https://www.eurex.com/ec-en/clear/eurex-otc-clear/settlement-prices"
 ESTR_CURVE_ID = "EUR.ESTR.1D"
-CURVE_TENORS_MONTHS = {"3M": 3, "6M": 6, "1Y": 12, "2Y": 24}
+CURVE_TENORS_MONTHS = {"3M": 3, "6M": 6, "1Y": 12, "2Y": 24}   # tipos cero (para comparar con la Letra a 12 meses)
+FORWARD_STEP_MONTHS = 3        # forwards encadenados cada 3 meses...
+FORWARD_HORIZON_MONTHS = 36    # ...hasta 3 años: la senda que descuenta el mercado
 
 # ---------- swaps de inflación (mismo archivo de Eurex) ----------
 # HICP de la zona del euro sin tabaco (el índice de los swaps de inflación del euro), con 3 meses de retraso.
@@ -90,7 +92,9 @@ POLYMARKET_QUERY = "ECB Interest Rates"
 POLYMARKET_TITLE_PREFIX = "ECB Interest Rates:"
 POLYMARKET_EVENT_URL = "https://polymarket.com/event/{slug}"
 MARKETS_NOTE = ("Kalshi y Polymarket están bloqueados en España por la Dirección General de Ordenación del Juego: "
-                "sus precios se usan solo como dato de lo que descuenta el mercado, nunca como invitación a operar.")
+                "sus precios se usan solo como dato de lo que descuenta el mercado, nunca como invitación a operar. "
+                "Las probabilidades están NORMALIZADAS (los resultados de cada reunión suman 100 %) a partir del "
+                "punto medio entre oferta y demanda; dependen de la liquidez de cada mercado.")
 
 # ---------- regla de Taylor (variante con brecha de crecimiento) ----------
 # r* real: banda de -0,5 % a +0,5 % (BCE, Economic Bulletin 1/2025, recuadro de Brand, Lisack y Mazelis).

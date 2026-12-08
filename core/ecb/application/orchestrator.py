@@ -24,6 +24,7 @@ from core.ecb.application.ports import (
     UnemploymentSource,
 )
 from core.ecb.application.refresh import SourceRefresher, SourceResult, SourceSpec
+from core.ecb.application.use_cases.curve import ComputeCurveSpreads
 from core.ecb.application.use_cases.growth import ComputeGrowth
 from core.ecb.application.use_cases.inflation import ComputeInflation
 from core.ecb.application.use_cases.inflation_swaps import ComputeInflationExpectations
@@ -105,6 +106,7 @@ class OutlookOrchestrator:
         self._taylor = ComputeTaylorBands(taylor_rule)
         self._inflation_expectations = ComputeInflationExpectations(taylor_rule.inflation_target)
         self._markets = ComputeMarketOdds()
+        self._spreads = ComputeCurveSpreads()
 
     def build(self) -> Outlook:
         started = time.perf_counter()
@@ -136,6 +138,7 @@ class OutlookOrchestrator:
             deposit_facility_rate=dfr,
             estr=value(SourceKey.ESTR),
             ois_curve=value(SourceKey.OIS_CURVE),
+            ois_spreads=self._spreads.execute(value(SourceKey.OIS_CURVE), dfr, value(SourceKey.ESTR)),
             inflation_swaps=value(SourceKey.INFLATION_SWAPS),
             inflation_expectations=self._inflation_expectations.execute(value(SourceKey.INFLATION_SWAPS)),
             next_meetings=next_meetings,

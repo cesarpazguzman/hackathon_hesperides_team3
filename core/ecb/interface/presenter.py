@@ -18,7 +18,7 @@ from core.ecb.domain.reports import (
     GrowthMeasures, InflationExpectation, InflationMeasures, Measure, MeetingOdds, TaylorBand, UnemploymentMeasures,
 )
 
-SCHEMA_VERSION = "1.1"   # 1.1: sección «inflation_swaps»
+SCHEMA_VERSION = "1.2"   # 1.1: «inflation_swaps». 1.2: forwards OIS frente a depósito/€STR, mercados por dirección
 DECIMALS = 3
 EXCERPT_CHARS = 600
 
@@ -104,7 +104,8 @@ def _inflation_swaps(curve: InflationSwapCurve | None, expectations: tuple[Infla
 
 
 def _odds(odds: MeetingOdds) -> dict[str, Any]:
-    return {"venue": odds.venue, "meeting_date": odds.meeting_date.isoformat(), "url": odds.url,
+    return {"venue": odds.venue, "meeting_date": odds.meeting_date.isoformat(), "url": odds.url, "normalized": True,
+            "direction_probability_pct": {d.value: _round(p * 100, 1) for d, p in odds.by_direction().items()},
             "outcomes": [{"outcome": p.outcome.value, "probability_pct": _round(p.probability * 100, 1),
                           "price": _round(p.price, 4), "bid": _round(p.bid, 4), "ask": _round(p.ask, 4),
                           "volume": _round(p.volume, 0)} for p in odds.probabilities]}
@@ -128,7 +129,8 @@ def present(outlook: Outlook) -> dict[str, Any]:
     src = outlook.source
     rule = outlook.taylor_rule
     curve = outlook.ois_curve
-    return {
+    spreads = {s.period: s for s in outlook.ois_spreads}
+    view = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": outlook.generated_at.isoformat(),
         "notes": list(outlook.notes),
@@ -143,6 +145,17 @@ def present(outlook: Outlook) -> dict[str, Any]:
             "convention": "tipo cero, capitalización continua, base ACT/360",
             "points": [{"tenor": p.tenor, "maturity": p.maturity.isoformat(), "days": p.days,
                         "zero_rate_pct": _round(p.zero_rate_pct, 4)} for p in curve.points],
+            "forward_convention": ("forward_rate_pct = ln(DF(t1) / DF(t2)) / ((t2 - t1) / 360), continuo, ACT/360: "
+                                   "el tipo a un día medio que descuenta el mercado en cada tramo (incluye primas a "
+                                   "plazo). minus_deposit_rate_pp y minus_estr_pp: forward menos el tipo de hoy, en pp; "
+                                   "positivo = descuenta tipos más altos (aproximación: continuo frente a simple, "
+                                   "décimas de punto básico)."),
+            "forwards": [{"period": f.period, "start": f.start.isoformat(), "end": f.end.isoformat(),
+                          "days": f.end_days - f.start_days, "forward_rate_pct": _round(f.forward_rate_pct, 4),
+                          "minus_deposit_rate_pp": _round(spreads[f.period].minus_deposit_rate, 4)
+                          if f.period in spreads else None,
+                          "minus_estr_pp": _round(spreads[f.period].minus_estr, 4) if f.period in spreads else None}
+                         for f in curve.forwards],
             **_origin(src(SourceKey.OIS_CURVE))},
         "inflation_swaps": _inflation_swaps(outlook.inflation_swaps, outlook.inflation_expectations,
                                             rule.inflation_target, src(SourceKey.INFLATION_SWAPS)),
@@ -165,3 +178,4 @@ def present(outlook: Outlook) -> dict[str, Any]:
                      "seconds": _round(s.seconds)} for s in outlook.sources],
         "refresh_seconds": _round(outlook.refresh_seconds),
     }
+    return view
