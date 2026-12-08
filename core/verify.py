@@ -11,13 +11,19 @@ from __future__ import annotations
 import re
 
 
-def extract_numbers(text: str) -> list[str]:
-    """Los números del texto escritos de una sola forma: «3,25» y «3.25» salen «3,25»; «19.336,30», «19336,3»."""
+def extract_numbers(text: str, spanish: bool = False) -> list[str]:
+    """Los números del texto escritos de una sola forma: «3,25» y «3.25» salen «3,25»; «19.336,30», «19336,3».
+
+    Con `spanish=True` (el texto que escribe el modelo), un punto seguido de tres cifras es de miles: «10.000» sale
+    «10000». Sin él (el JSON de las herramientas), el punto es decimal: «3.071» sale «3,071».
+    """
     text = re.sub(r"(?<=\d)[   ](?=\d{3}(?!\d))", "", text)
     numbers = []
     for n in re.findall(r"\d+(?:[.,]\d+)*", text):
         separators = [s for s in n if s in ".,"]
-        if len(set(separators)) == 2:
+        if spanish and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", n):
+            integer, fraction = n.replace(".", ""), ""
+        elif len(set(separators)) == 2:
             decimal = separators[-1]
             integer, _, fraction = n.rpartition(decimal)
             integer = integer.replace("." if decimal == "," else ",", "")
@@ -44,4 +50,4 @@ def unsupported_numbers(answer: str, sources: list[str]) -> list[str]:
     valid: set[str] = set()
     for n in extract_numbers("\n".join(sources)):
         valid |= _roundings(n)
-    return list(dict.fromkeys(n for n in extract_numbers(answer) if n not in valid))
+    return list(dict.fromkeys(n for n in extract_numbers(answer, spanish=True) if n not in valid))
