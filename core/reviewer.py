@@ -29,7 +29,12 @@ Comprueba:
 - Que la respuesta contesta a la pregunta.
 - Que cada cifra corresponde a lo que dicen las pruebas y no mezcla conceptos: bruto con neto, tipo nominal con TAE, rentabilidad nominal con real (después de inflación).
 - Que cada cifra lleva su unidad y, si es un dato de mercado, su fecha y su fuente.
-- Que no da consejos personalizados ni predicciones.
+- Que no da consejos personalizados ni predicciones: compara las opciones, la decisión es del usuario.
+Errores típicos de este problema (convenciones del equipo):
+- La retención no es el impuesto: es un pago a cuenta. Las Letras del Tesoro no llevan retención, pero tributan igual.
+- En Letras, el importe es el nominal: se paga menos hoy y se cobra el nominal al vencimiento.
+- La rentabilidad real se calcula con (1 + neto) / (1 + inflación) - 1, no restando la inflación.
+- Los tipos oficiales son medias (tipo medio de subasta, tipo medio de depósitos nuevos), no la mejor oferta del mercado.
 Si dudas de una cuenta, recalcúlala con las herramientas. No inventes objeciones: si está bien, apruébala.
 Contesta SOLO con un JSON, sin nada más:
 {"verdict": "approved" o "objections", "objections": [{"claim": "lo que dice la respuesta", "reason": "por qué está mal, en una frase"}]}"""
