@@ -2,7 +2,7 @@
 
 [Una frase: qué problema resuelve y para quién.]
 
-**Enlace:** [https://….vercel.app](#) · **Presentación:** [/presentacion.html](#) · **MCP:** `POST /mcp`
+**Enlace:** https://hackathonhesperidesteam3.vercel.app · **Presentación:** [/presentacion.html](https://hackathonhesperidesteam3.vercel.app/presentacion.html) · **MCP:** `POST https://hackathonhesperidesteam3.vercel.app/mcp`
 
 > Estado: base preparada antes del enunciado (martes 8, 13:00). El plan está en [PLAN.md](PLAN.md).
 
