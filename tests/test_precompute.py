@@ -5,6 +5,9 @@ Esperados calculados a mano, no con las funciones que se prueban.
 
 import json
 import urllib.request
+from datetime import date
+
+import pytest
 
 from scripts import precompute
 
@@ -65,3 +68,40 @@ def test_saved_copies_still_parse():
     # Las copias de data/raw son las que se usan si la red falla en la demo: tienen que seguir leyéndose.
     assert precompute.bde_last(precompute.BDE_RAW.read_bytes(), precompute.BDE_TERM_UP_TO_1Y)[0] > 0
     assert precompute.inflation(precompute.INE_RAW.read_bytes(), "copia")["key"] == "cpi_yoy"
+
+
+# ---------- comprobaciones antes de publicar ----------
+
+def _panel(**changes):
+    """Las cuatro cifras del panel del 08/12/2026; changes cambia el valor de una."""
+    metrics = [precompute.treasury_bill(),
+               {"key": "deposit_12m", "value": 2.39, "date": "2026-10"},
+               {"key": "current_account", "value": 0.17, "date": "2026-10"},
+               {"key": "cpi_yoy", "value": 4.1, "date": "2026-11"}]
+    for m in metrics:
+        m["value"] = changes.get(m["key"], m["value"])
+    return metrics
+
+
+def test_check_accepts_the_current_panel_without_warnings():
+    assert precompute.check(_panel(), date(2026, 12, 8)) == []
+
+
+def test_check_stops_on_an_absurd_figure():
+    # Un 41 por un 4,1: mejor no publicar que publicar eso.
+    with pytest.raises(ValueError, match="cpi_yoy"):
+        precompute.check(_panel(cpi_yoy=41), date(2026, 12, 8))
+
+
+def test_check_stops_when_the_copied_rate_does_not_match_the_price():
+    # Precio 96,931 a 371 días → (100 / 96,931 − 1) × 360 / 371 = 3,072 % simple. Un 3,71 copiado por error no cuadra.
+    with pytest.raises(ValueError, match="Letras"):
+        precompute.check(_panel(treasury_bill_12m=3.71), date(2026, 12, 8))
+
+
+def test_check_warns_about_old_data_but_does_not_stop():
+    # El 01/03/2027: subasta del 01/12/2026 → 90 días (> 45); depósitos de octubre → 151 días (> 120);
+    # IPC de noviembre → 120 días (> 75).
+    warnings = precompute.check(_panel(), date(2027, 3, 1))
+    assert [w.split(":")[0] for w in warnings] == ["treasury_bill_12m", "deposit_12m", "current_account", "cpi_yoy"]
+    assert "hace 90 días" in warnings[0]
