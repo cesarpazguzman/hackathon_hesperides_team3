@@ -1,0 +1,5 @@
+fastapi==0.162.2
+uvicorn==0.54.0
+certifi==2026.10.23
+pytest==9.2.0
+httpx2==2.16.0
