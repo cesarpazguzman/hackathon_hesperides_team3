@@ -34,13 +34,28 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
   los días reales entre el desembolso y el vencimiento (interés simple, base 360, plazo de hasta un año).
 - TAE: `(1000 / P) ^ (365 / d) − 1`.
 - **Comprobado con la subasta del 1-12-2026:** tipo medio 3,071 % y precio medio publicado 96,931 % del nominal. Con
-  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican.
-- Rendimiento = 1.000 € − precio pagado (menos comisiones, si el canal las cobra).
+  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican. **Ojo: `d = 371` está deducido del
+  precio, no de las fechas.** Pendiente de confirmar con las fechas de emisión y vencimiento del Tesoro.
+- Con datos oficiales se usa el **precio medio publicado** (el Tesoro lo redondea a 3 decimales), no el recalculado.
+  La fórmula solo se usa cuando el usuario da su propio tipo.
+- **«Invierto 10.000 € en Letras» = 10.000 € de nominal** (10 letras), en múltiplos de 1.000 €. Lo que se paga hoy es
+  menos (unos 9.693 €); al vencimiento se cobran los 10.000 €.
+- Rendimiento = nominal − precio pagado (menos comisiones, si el canal las cobra).
 
 **Depósito a plazo**
-- Se usa el **TIN** con interés simple y base 365, pagado al vencimiento: `bruto = importe · TIN · días / 365`. Si el
-  dato que tenemos es una TAE, se dice.
+- El dato del Banco de España es un **tipo efectivo** (como una TAE) de los depósitos **nuevos de hogares hasta 1
+  año**: es una media, no la mejor oferta. A 12 meses con un solo pago al vencimiento, TIN y TAE coinciden, así que se
+  calcula `bruto = importe · tipo · días / 365` (interés simple, base 365). Si el usuario da el tipo de su banco, manda
+  ese.
+- El dato del Banco de España llega con uno o dos meses de retraso: se enseña la **fecha del dato** y la de
+  publicación.
 - Cubierto por el Fondo de Garantía de Depósitos hasta 100.000 € por titular y entidad.
+
+**Unidades en las herramientas (para que la verificación de cifras no falle)**
+- Tipos siempre en **porcentaje** (`3.071` es 3,071 %), nunca en fracción. Un tipo entre 0 y 0,1 se rechaza: casi
+  seguro es una fracción mal pasada.
+- Las herramientas devuelven también las cifras que el modelo suele repetir (el 19 %, los días, los 100.000 € del
+  FGD): `core/verify.py` solo da por buena una cifra si sale de una herramienta.
 
 **Cuenta**
 - Tipo de la cuenta, con la misma fórmula que el depósito. Liquidez inmediata: es la referencia.
@@ -99,3 +114,7 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
   la dio por buena (la verificación de cifras no lo ve: no faltaba una cifra, faltaba media respuesta) → el arnés
   detecta llamadas escritas como texto y se las devuelve una vez; si insiste, sale «sin verificar». Gemini, con la
   misma clase de pregunta, sí llamó a las herramientas. Pendiente: medirlo con `scripts/evaluate.py` en los dos modelos.
+- 2026-12-08 · A (mfdezvicente) · Al escribir los tests de `net_return`, `core/verify.py` leía «100.000 €» como 100:
+  tomaba el punto de miles por un decimal. Una respuesta correcta con euros por encima de 999 salía «sin verificar» y
+  `scripts/evaluate.py` la contaba como fallo (habría estropeado la tabla de antes y después) → el texto que escribe
+  el modelo se lee en español (punto + tres cifras = miles); el JSON de las herramientas, igual que antes. Con test.
