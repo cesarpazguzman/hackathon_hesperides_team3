@@ -10,6 +10,7 @@ usuario: pasos, herramientas, tokens y segundos (lo que cuesta una ejecución, s
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from typing import Callable
@@ -20,6 +21,8 @@ import verificar
 
 MAX_PASOS = 8          # presupuesto: si se acaba, se entrega lo que haya marcado como incompleto
 MAX_REINTENTOS = 1     # veces que se devuelve una respuesta con cifras sin respaldo
+# Una llamada a herramienta escrita como texto en vez de hecha: {"tool": "hoy", ...}. gpt-oss lo hizo en Vercel.
+LLAMADA_ESCRITA = re.compile(r'"(?:tool|tool_name|name|function)"\s*:\s*"(\w+)"')
 
 SISTEMA = """Eres el asistente de este producto. Contestas en español, claro y breve, a alguien que no es experto.
 Reglas:
@@ -28,7 +31,14 @@ Reglas:
 - Si no sabes qué día es, usa `hoy`.
 - Cada cifra lleva su unidad y, si la tiene, su fecha y su fuente.
 - Si no puedes comprobar algo, dilo: «No he podido comprobar...».
+- Para usar una herramienta, llámala. Nunca escribas la llamada en el texto de la respuesta.
+- Escribe texto plano: sin Markdown, ni negritas, ni listas, ni bloques de código.
 - Ni consejos de inversión ni predicciones."""
+
+
+def llamada_escrita(texto: str) -> str | None:
+    """El nombre de la herramienta si el modelo ha escrito su llamada en el texto en vez de hacerla."""
+    return next((n for n in LLAMADA_ESCRITA.findall(texto) if n in herramientas.HERRAMIENTAS), None)
 
 
 def investigar(pregunta: str, conversar: Callable = modelos.conversar, max_pasos: int = MAX_PASOS) -> dict:
@@ -39,6 +49,7 @@ def investigar(pregunta: str, conversar: Callable = modelos.conversar, max_pasos
     pasos: list[dict] = []
     tokens = {"entrada": 0, "salida": 0}
     reintentos = 0
+    avisado = False               # ya se le ha devuelto una llamada escrita como texto
     modelo = None
 
     for _ in range(max_pasos):
@@ -50,6 +61,7 @@ def investigar(pregunta: str, conversar: Callable = modelos.conversar, max_pasos
         llamadas = mensaje.get("tool_calls") or []
 
         if llamadas:  # actúa
+            # Las tool_calls se reenvían TAL CUAL: Gemini 3 mete en ellas una thought_signature que hay que devolver.
             mensajes.append({"role": "assistant", "content": mensaje.get("content") or "", "tool_calls": llamadas})
             for llamada in llamadas:
                 nombre = llamada["function"]["name"]
@@ -64,10 +76,18 @@ def investigar(pregunta: str, conversar: Callable = modelos.conversar, max_pasos
             continue
 
         respuesta = (mensaje.get("content") or "").strip()
+        escrita = llamada_escrita(respuesta)
+        if escrita and not avisado:  # comprueba que no se ha saltado una herramienta
+            avisado = True
+            pasos.append({"tipo": "aviso", "texto": f"Escribió la llamada a `{escrita}` en vez de hacerla"})
+            mensajes.append({"role": "assistant", "content": respuesta})
+            mensajes.append({"role": "user", "content": f"Has escrito la llamada a `{escrita}` en el texto. No la "
+                             "escribas: llámala como herramienta y después contesta en texto plano."})
+            continue
         fallan = verificar.sin_respaldo(respuesta, fuentes)  # comprueba
         pasos.append({"tipo": "respuesta", "texto": respuesta, "cifras_sin_respaldo": fallan})
         if not fallan or reintentos >= MAX_REINTENTOS:
-            return _final(respuesta, not fallan, fallan, pasos, tokens, modelo, inicio)
+            return _final(respuesta, not fallan and not escrita, fallan, pasos, tokens, modelo, inicio)
         reintentos += 1
         mensajes.append({"role": "assistant", "content": respuesta})
         mensajes.append({"role": "user", "content": "Estas cifras no salen de ninguna herramienta: " + ", ".join(fallan)

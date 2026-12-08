@@ -35,9 +35,9 @@ function pintarTraza(r) {
     `${herramientas.length} herramientas · ${r.tokens.entrada + r.tokens.salida} tokens · ${r.segundos} s · ${r.modelo || "—"}`;
   $("traza").replaceChildren(...r.pasos.map((p) => {
     const li = document.createElement("li");
-    li.textContent = p.tipo === "herramienta"
-      ? `${p.nombre}(${JSON.stringify(p.argumentos)}) → ${p.salida}`
-      : `Respuesta${p.cifras_sin_respaldo.length ? " con cifras sin respaldo: " + p.cifras_sin_respaldo.join(", ") : " comprobada"}`;
+    if (p.tipo === "herramienta") li.textContent = `${p.nombre}(${JSON.stringify(p.argumentos)}) → ${p.salida}`;
+    else if (p.tipo === "aviso") li.textContent = `Aviso del arnés: ${p.texto}`;
+    else li.textContent = `Respuesta${p.cifras_sin_respaldo.length ? " con cifras sin respaldo: " + p.cifras_sin_respaldo.join(", ") : " comprobada"}`;
     return li;
   }));
 }

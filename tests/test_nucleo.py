@@ -84,6 +84,38 @@ def test_agente_corrige_tras_el_aviso():
     assert r["verificada"]
 
 
+def test_agente_devuelve_llamada_escrita_como_texto():
+    # Lo que hizo gpt-oss en Vercel: escribió {"tool": "hoy"} en la respuesta en vez de llamar a la herramienta.
+    r = agente.investigar("¿Qué día es hoy?", guion(
+        {"content": 'Lo consulto:\n```json\n{"tool": "hoy", "params": {}}\n```'},
+        llamada("hoy", {}),
+        {"content": "Hoy es el día que dice la herramienta."}))
+    assert [p["tipo"] for p in r["pasos"]] == ["aviso", "herramienta", "respuesta"]
+    assert r["verificada"]
+
+
+def test_agente_marca_sin_verificar_si_insiste_en_escribir_la_llamada():
+    escrita = {"content": '{"tool": "hoy"}'}
+    r = agente.investigar("¿Qué día es hoy?", guion(escrita, escrita))
+    assert not r["verificada"]
+
+
+def test_agente_reenvia_tool_calls_intactas():
+    # Gemini 3 mete una thought_signature en cada tool_call; si no se devuelve igual, la API rechaza la vuelta.
+    vistas = []
+    con_firma = llamada("hoy", {})
+    con_firma["tool_calls"][0]["extra_content"] = {"google": {"thought_signature": "firma"}}
+    cola = [con_firma, {"content": "Hecho."}]
+
+    def conversar(mensajes, _herramientas=None):
+        vistas.append([dict(m) for m in mensajes])
+        return {"mensaje": cola.pop(0), "modelo": "falso", "tokens_entrada": 0, "tokens_salida": 0}
+
+    agente.investigar("¿Qué día es hoy?", conversar)
+    asistente = next(m for m in vistas[1] if m["role"] == "assistant")
+    assert asistente["tool_calls"][0]["extra_content"]["google"]["thought_signature"] == "firma"
+
+
 def test_agente_respeta_el_presupuesto():
     r = agente.investigar("?", guion(*[llamada("hoy", {})] * 3), max_pasos=3)
     assert r["incompleta"] and not r["verificada"]
@@ -125,4 +157,15 @@ def test_preguntar_valida_y_limita(monkeypatch):
     codigos = [cliente.post("/api/preguntar", json={"pregunta": "hola"}).status_code
                for _ in range(limites.POR_MINUTO + 1)]
     assert codigos[-1] == 429 and codigos[0] == 200
+    limites.reiniciar()
+
+
+def test_preguntar_no_ensena_el_error_del_proveedor(monkeypatch):
+    limites.reiniciar()
+
+    def falla(_pregunta):
+        raise RuntimeError("groq: api.groq.com respondió 401: Invalid API Key")
+    monkeypatch.setattr(agente, "investigar", falla)
+    r = cliente.post("/api/preguntar", json={"pregunta": "hola"})
+    assert r.status_code == 503 and "groq" not in r.json()["error"]
     limites.reiniciar()

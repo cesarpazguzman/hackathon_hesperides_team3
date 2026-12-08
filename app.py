@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -66,7 +67,10 @@ async def preguntar(request: Request) -> JSONResponse:
     try:
         return JSONResponse(agente.investigar(pregunta), headers={"Cache-Control": "no-store"})
     except RuntimeError as e:
-        return JSONResponse({"error": str(e)[:300]}, status_code=503)
+        # El detalle del proveedor va a los logs; al usuario, un mensaje que entienda.
+        print(f"[preguntar] {e}", file=sys.stderr, flush=True)
+        return JSONResponse({"error": "Ahora mismo ningún modelo contesta. Prueba otra vez en un minuto."},
+                            status_code=503)
 
 
 @app.post("/mcp")
