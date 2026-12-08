@@ -28,6 +28,7 @@ import time
 from core import llm, mcp_server, tools
 
 _ids = itertools.count(1)
+TIMEOUT_SECONDS = 10  # una herramienta tarda milisegundos; 10 s cubren un arranque en frío de Vercel
 
 
 class MCPError(RuntimeError):
@@ -41,7 +42,7 @@ def base_url() -> str | None:
 
 def post(url: str, body: dict, headers: dict) -> dict:
     """El transporte: un POST con JSON. Los tests lo sustituyen por el TestClient de FastAPI (sin red)."""
-    return llm.post_json(url, body, headers)
+    return llm.post_json(url, body, headers, timeout=TIMEOUT_SECONDS)
 
 
 def _send(method: str, params: dict) -> dict:
