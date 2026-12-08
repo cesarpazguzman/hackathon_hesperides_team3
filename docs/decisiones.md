@@ -271,3 +271,11 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   `/mcp` y cada mensaje esperaba hasta agotar el tiempo. Reproducido en local con un modelo de mentira (10 s, los dos
   mensajes fallidos) → el agente y el revisor corren en un hilo aparte (`run_in_threadpool`) y el tiempo de espera de
   MCP baja a 10 s. Después: 0,03 s, los dos mensajes por MCP.
+- 2026-12-08 · A (mfdezvicente) · Al conectar el INE, la serie IPC251852 (índice general) se había quedado en
+  diciembre de 2025: con el cambio de base del IPC, el INE sigue publicando en series nuevas. Si no se mira la fecha
+  del dato, el panel habría enseñado una inflación de hace un año como si fuera la actual → se usa IPC290750
+  (variación anual del IPC general, noviembre de 2026: 4,1 %), y cada cifra del panel lleva su fecha.
+- 2026-12-08 · A (mfdezvicente) · Repasando la web publicada: la tarjeta de las Letras ponía 3,07 % (interés simple,
+  base 360) al lado del depósito al 2,39 % TAE, y el usuario los comparaba directamente aunque son medidas distintas
+  → `scripts/precompute.py` añade a la tarjeta la TAE de las Letras (3,11 %), que es la cifra comparable. El valor
+  3,071 no cambia (contrato y pregunta q01 iguales). Con test.
