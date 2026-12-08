@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Hook Stop (sesión 3): cuando el agente da el trabajo por terminado, pasa los tests.
+# Si fallan, sale con 2: Claude Code no le deja parar y le devuelve la salida para que corrija.
+cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
+PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
+salida=$("$PY" -m pytest -q 2>&1)
+if [ $? -ne 0 ]; then
+  echo "Los tests fallan. Corrige el código (no los tests) antes de terminar:" >&2
+  echo "$salida" | tail -40 >&2
+  exit 2
+fi
+exit 0
