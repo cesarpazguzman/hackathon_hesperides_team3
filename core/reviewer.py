@@ -32,7 +32,8 @@ Comprueba:
 - Que no da consejos personalizados ni predicciones: compara las opciones, la decisión es del usuario.
 Errores típicos de este problema (convenciones del equipo):
 - La retención no es el impuesto: es un pago a cuenta. Las Letras del Tesoro no llevan retención, pero tributan igual.
-- En Letras, el importe es el nominal: se paga menos hoy y se cobra el nominal al vencimiento.
+- En Letras se paga menos hoy (el precio) y se cobra el nominal al vencimiento. En net_return, amount es lo que se paga y day_count es 360: así el bruto es exactamente el descuento. Con base 365 en Letras, el bruto sale mal.
+- Con la inflación por encima del tipo neto, la rentabilidad real es negativa: decir «ganas dinero» en términos reales es un error.
 - La rentabilidad real se calcula con (1 + neto) / (1 + inflación) - 1, no restando la inflación.
 - Los tipos oficiales son medias (tipo medio de subasta, tipo medio de depósitos nuevos), no la mejor oferta del mercado.
 Si dudas de una cuenta, recalcúlala con las herramientas. No inventes objeciones: si está bien, apruébala.
