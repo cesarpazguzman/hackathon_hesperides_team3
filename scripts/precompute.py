@@ -18,21 +18,27 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "data" / "panel.json"
 
 
+PENDING = {"date": "pendiente", "source": "Pendiente: dato de mentira hasta descargar la fuente oficial", "url": ""}
+
+
 def metrics() -> list[dict]:
-    """Las cifras del panel. Sustituir por el cálculo real del problema."""
+    """Las tres cifras del contrato (docs/decisiones.md). Hoy, de mentira; las reales llegan con sus fuentes."""
     return [
-        {"key": "example_a", "name": "Cifra de ejemplo A", "value": 105.2, "unit": "puntos",
-         "date": "2026-11-30", "source": "Plantilla (sustituir)"},
-        {"key": "example_b", "name": "Cifra de ejemplo B", "value": 98.7, "unit": "puntos",
-         "date": "2026-10-31", "source": "Plantilla (sustituir)"},
+        {"key": "treasury_bill_12m", "name": "Letras del Tesoro a 12 meses: tipo medio de la última subasta",
+         "value": 2.5, "unit": "%", **PENDING},
+        {"key": "deposit_12m", "name": "Depósitos a plazo nuevos de hogares: tipo medio", "value": 2.0,
+         "unit": "% TAE", **PENDING},
+        {"key": "cpi_yoy", "name": "IPC: variación anual", "value": 2.5, "unit": "%", **PENDING},
     ]
 
 
 def build() -> dict:
-    return {"title": "Plantilla del equipo 3", "subtitle": "Sustituir cuando salga el enunciado",
+    return {"title": "¿Dónde dejo mis ahorros a 12 meses?",
+            "subtitle": "Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación",
             "generated": date.today().isoformat(), "metrics": metrics()}
 
 
 if __name__ == "__main__":
-    OUTPUT.write_text(json.dumps(build(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": el mismo archivo en Windows, Mac y Linux (si no, Git lo ve entero cambiado)
+    OUTPUT.write_text(json.dumps(build(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Escrito {OUTPUT.relative_to(ROOT)}")

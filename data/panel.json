@@ -1,23 +1,34 @@
 {
-  "title": "Plantilla del equipo 3",
-  "subtitle": "Sustituir cuando salga el enunciado",
+  "title": "¿Dónde dejo mis ahorros a 12 meses?",
+  "subtitle": "Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación",
   "generated": "2026-12-08",
   "metrics": [
     {
-      "key": "example_a",
-      "name": "Cifra de ejemplo A",
-      "value": 105.2,
-      "unit": "puntos",
-      "date": "2026-11-30",
-      "source": "Plantilla (sustituir)"
+      "key": "treasury_bill_12m",
+      "name": "Letras del Tesoro a 12 meses: tipo medio de la última subasta",
+      "value": 2.5,
+      "unit": "%",
+      "date": "pendiente",
+      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
+      "url": ""
     },
     {
-      "key": "example_b",
-      "name": "Cifra de ejemplo B",
-      "value": 98.7,
-      "unit": "puntos",
-      "date": "2026-10-31",
-      "source": "Plantilla (sustituir)"
+      "key": "deposit_12m",
+      "name": "Depósitos a plazo nuevos de hogares: tipo medio",
+      "value": 2.0,
+      "unit": "% TAE",
+      "date": "pendiente",
+      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
+      "url": ""
+    },
+    {
+      "key": "cpi_yoy",
+      "name": "IPC: variación anual",
+      "value": 2.5,
+      "unit": "%",
+      "date": "pendiente",
+      "source": "Pendiente: dato de mentira hasta descargar la fuente oficial",
+      "url": ""
     }
   ]
 }
