@@ -19,7 +19,7 @@ Una línea por decisión, con el porqué. Fecha y quién.
 
 ## Contrato entre las partes (B, 2026-12-08)
 
-**Estado:** aprobado por A, B y C el 2026-12-08. Cuando esté aprobado, quien cambie algo de
+**Estado:** aprobado por A, B y C el 2026-12-08. Quien cambie algo de
 aquí abre un PR que lo diga, y los otros dos lo aprueban.
 
 Los nombres y las claves JSON van en inglés, como todo el código.
