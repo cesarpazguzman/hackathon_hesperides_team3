@@ -4,3 +4,8 @@ __pycache__/
 .env
 .vercel/
 .DS_Store
+.claude/settings.local.json
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
+.ecb-cache/
