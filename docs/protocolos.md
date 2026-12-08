@@ -14,8 +14,8 @@ Verificad cada dato en la fuente antes de defenderlo: esto es un resumen para or
 
 ## Lo que ya tenemos
 
-`servidor_mcp.py` + `POST /mcp` en `app.py`: un servidor MCP **sin estado** sobre HTTP con `initialize`, `ping`,
-`tools/list` y `tools/call`. Las herramientas salen del mismo registro que usa nuestro agente (`herramientas.py`):
+`core/mcp_server.py` + `POST /mcp` en `app.py`: un servidor MCP **sin estado** sobre HTTP con `initialize`, `ping`,
+`tools/list` y `tools/call`. Las herramientas salen del mismo registro que usa nuestro agente (`core/tools.py`):
 una función, dos consumidores.
 
 ```bash
@@ -35,7 +35,7 @@ tenemos streaming, ni `resources`, ni notificaciones. Si el enunciado los pide, 
 
 Camino corto sobre esta base:
 1. `GET /.well-known/agent-card.json` con nombre, descripción, URL y `skills` del agente.
-2. `POST /a2a` que acepte `message/send` (JSON-RPC), llame a `agente.investigar` y devuelva una `Task` con estado
+2. `POST /a2a` que acepte `message/send` (JSON-RPC), llame a `agent.run` y devuelva una `Task` con estado
    `completed` y la respuesta como `artifact`.
 3. Un segundo agente (otro rol: p. ej. «revisor» que verifica al «analista») que llame a ese endpoint.
 Tests igual que los de MCP: mensaje de entrada → respuesta esperada.

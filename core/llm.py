@@ -1,0 +1,111 @@
+"""La llamada al LLM, con proveedor de reserva. Basado en modelos.py de las sesiones 6-8.
+
+En el ordenador las claves salen de `.env`; en Vercel, de las variables de entorno del proyecto. `.env` no se sube.
+Si el primer proveedor no contesta (límite, caída, tiempo), `chat` prueba el siguiente que tenga clave:
+opción B siempre (sesión 2: «no os caséis con ningún proveedor»).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import ssl
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import certifi
+
+ROOT = Path(__file__).resolve().parent.parent
+SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+
+# Proveedores con la API de OpenAI: (dirección, variable de la clave, modelo, ajustes).
+# Cuánto razona el modelo es una decisión de coste (sesión 6): "low" en gpt-oss.
+PROVIDERS = {
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-120b",
+             {"temperature": 0, "reasoning_effort": "low"}),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY",
+               "gemini-3.5-flash-lite", {}),
+}
+MAX_TOKENS = 2000
+TIMEOUT_SECONDS = 30  # en una web nadie espera un minuto
+
+
+class ProviderUnavailable(RuntimeError):
+    """El proveedor ha llegado a su límite (429, 413), está caído (5xx) o no responde a tiempo."""
+
+
+def load_dotenv() -> None:
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            name, value = line.split("=", 1)
+            if value.strip():
+                os.environ.setdefault(name.strip(), value.strip().strip('"'))
+
+
+load_dotenv()
+
+
+def api_key(variable: str) -> str | None:
+    return os.environ.get(variable) or None
+
+
+def available_providers() -> list[str]:
+    """Los proveedores con clave: primero el de LLM_PROVIDER, si está, y después los demás en el orden de PROVIDERS."""
+    with_key = [name for name, (_, variable, _, _) in PROVIDERS.items() if api_key(variable)]
+    preferred = os.environ.get("LLM_PROVIDER")
+    return sorted(with_key, key=lambda name: name != preferred)
+
+
+def call(provider: str, messages: list[dict], tools: list[dict] | None = None) -> dict:
+    """Una vuelta del chat. Devuelve {"message", "model", "input_tokens", "output_tokens"}."""
+    url, variable, model, settings = PROVIDERS[provider]
+    body = {"model": model, "messages": messages, "max_tokens": MAX_TOKENS, **settings}
+    if tools:
+        body["tools"] = tools
+    data = post_json(f"{url}/chat/completions", body, {"Authorization": f"Bearer {api_key(variable)}"})
+    choice = data["choices"][0]
+    message = choice["message"]
+    if not message.get("content") and not message.get("tool_calls") and choice.get("finish_reason") == "length":
+        raise RuntimeError(f"{model} gastó los {MAX_TOKENS} tokens razonando y no llegó a contestar.")
+    usage = data.get("usage") or {}
+    return {"message": message, "model": model,
+            "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)}
+
+
+def chat(messages: list[dict], tools: list[dict] | None = None) -> dict:
+    """La respuesta del primer proveedor que conteste."""
+    providers = available_providers()
+    if not providers:
+        raise RuntimeError("No hay clave para ningún LLM. Mira .env.example.")
+    errors = []
+    for provider in providers:
+        try:
+            return call(provider, messages, tools)
+        except (ProviderUnavailable, RuntimeError) as e:
+            errors.append(f"{provider}: {e}")
+            # Con su detalle, a los logs (en Vercel: proyecto > Logs). La web no lo enseña.
+            print(f"[llm] {provider} falla: {e}", file=sys.stderr, flush=True)
+    raise RuntimeError("Ningún LLM contesta. " + " ".join(errors))
+
+
+def post_json(url: str, body: dict, headers: dict) -> dict:
+    """POST con JSON y la biblioteca estándar. Límites y caídas salen como ProviderUnavailable."""
+    host = url.split("/")[2]
+    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
+        "Content-Type": "application/json", "User-Agent": "hackathon-team3", **headers})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace")[:300]
+        if e.code in (413, 429) or e.code >= 500:
+            raise ProviderUnavailable(f"{host} respondió {e.code}: {detail}") from None
+        raise RuntimeError(f"{host} respondió {e.code}: {detail}") from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise ProviderUnavailable(f"{host} no responde: {e}") from None

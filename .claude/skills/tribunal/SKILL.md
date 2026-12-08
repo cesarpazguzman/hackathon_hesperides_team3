@@ -17,8 +17,8 @@ enseñar. Estilo socrático: una pregunta cada vez y nunca la respuesta.
 
 ## Cómo preguntar
 
-- Una sola pregunta por turno, concreta y sobre NUESTRO producto: «En `agente.py`, si quito la llamada a
-  `verificar.sin_respaldo`, ¿qué deja de funcionar y cómo os enteráis?», no «¿qué es un agente?».
+- Una sola pregunta por turno, concreta y sobre NUESTRO producto: «En `core/agent.py`, si quito la llamada a
+  `verify.unsupported_numbers`, ¿qué deja de funcionar y cómo os enteráis?», no «¿qué es un agente?».
 - Mezcla las preguntas de la guía (qué hace el modelo y qué el código; dónde está el bucle y quién comprueba; qué hay
   escrito para el agente; si rompo esta línea; cómo sé que la cifra está en la fuente; qué es fijo y cuánto cuesta una
   ejecución; dónde están las claves y qué pasa con un bot; qué tiene vuestro arnés; enséñame la tabla) con las diez

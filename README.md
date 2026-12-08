@@ -2,16 +2,16 @@
 
 [Una frase: qué problema resuelve y para quién.]
 
-**Enlace:** https://hackathonhesperidesteam3.vercel.app · **Presentación:** [/presentacion.html](https://hackathonhesperidesteam3.vercel.app/presentacion.html) · **MCP:** `POST https://hackathonhesperidesteam3.vercel.app/mcp`
+**Enlace:** https://hackathonhesperidesteam3.vercel.app · **Presentación:** [/presentation.html](https://hackathonhesperidesteam3.vercel.app/presentation.html) · **MCP:** `POST https://hackathonhesperidesteam3.vercel.app/mcp`
 
 > Estado: base preparada antes del enunciado (martes 8, 13:00). El plan está en [PLAN.md](PLAN.md).
 
 ## Cómo funciona
 
-- **Lo calculado de antemano**: `precalcular.py` lee los datos, Python calcula y escribe `datos/panel.json`. La web lo
+- **Lo calculado de antemano**: `scripts/precompute.py` lee los datos, Python calcula y escribe `data/panel.json`. La web lo
   pinta tal cual. Sin modelo, sin tokens.
-- **Lo que se calcula al usarlo**: el usuario pregunta y un agente (`agente.py`) decide qué herramientas usar
-  (`herramientas.py`). Python comprueba que cada cifra de la respuesta sale de una herramienta (`verificar.py`). La
+- **Lo que se calcula al usarlo**: el usuario pregunta y un agente (`core/agent.py`) decide qué herramientas usar
+  (`core/tools.py`). Python comprueba que cada cifra de la respuesta sale de una herramienta (`core/verify.py`). La
   web enseña la respuesta, si está verificada y la traza: herramientas, tokens, segundos y modelo.
 - **El protocolo**: las mismas herramientas se publican por MCP en `/mcp` para que cualquier agente las use.
 
@@ -22,9 +22,9 @@ después: [docs/medicion.md](docs/medicion.md) · Protocolos: [docs/protocolos.m
 
 ```bash
 uv venv .venv && uv pip install -p .venv -r requirements.txt
-cp .env.ejemplo .env            # y pon tu GROQ_API_KEY
+cp .env.example .env            # y pon tu GROQ_API_KEY
 .venv/bin/pytest -q             # sin red ni tokens
-.venv/bin/python servir.py      # http://127.0.0.1:8000
+.venv/bin/python -m scripts.serve  # http://127.0.0.1:8000
 ```
 
 Sin `uv`: `python -m venv .venv && .venv/bin/pip install -r requirements.txt` (en Windows, `.venv\Scripts\...`).
@@ -37,22 +37,36 @@ Sin `uv`: `python -m venv .venv && .venv/bin/pip install -r requirements.txt` (e
 
 ## Qué hay en el repo
 
+```text
+app.py           la puerta de entrada: Vercel busca aquí la app de FastAPI, por eso está en la raíz
+core/            la lógica del producto: agente, herramientas, LLM, MCP, verificación y límites
+scripts/         lo que se ejecuta a mano: precálculo, medición y la app en local (python -m scripts.<nombre>)
+data/            lo calculado de antemano (panel.json)
+evaluation/      el banco de preguntas y los resultados de cada medición
+web/             la página y las diapositivas
+tests/           sin red ni tokens: el agente corre con un modelo de mentira
+docs/            enunciado, decisiones, flujo, medición y protocolos
+```
+
+El código (archivos, funciones, variables, rutas y claves JSON) va en inglés; comentarios, textos de la web y
+documentación, en español.
+
 ### Producto (listo para Vercel, igual que en la sesión 7 de `prima-de-riesgo`)
 
-- `app.py` (FastAPI) con estas rutas: `/api/panel` da lo **calculado de antemano**, `/api/preguntar` lo que **se
+- `app.py` (FastAPI) con estas rutas: `/api/panel` da lo **calculado de antemano**, `/api/ask` lo que **se
   calcula al usarlo** y `/mcp` las herramientas por protocolo. Sirve también la web.
-- `precalcular.py` escribe lo calculado de antemano en `datos/panel.json`.
-- `agente.py`: el bucle mira → decide → actúa → comprueba, con un máximo de 8 pasos. Guarda tokens, segundos y modelo
+- `scripts/precompute.py` escribe lo calculado de antemano en `data/panel.json`.
+- `core/agent.py`: el bucle mira → decide → actúa → comprueba, con un máximo de 8 pasos. Guarda tokens, segundos y modelo
   de cada ejecución.
-- `herramientas.py`: una sola lista de herramientas que usan a la vez el agente y el servidor MCP. Trae tres
-  genéricas: `hoy`, `calcular` y `dato`. Las del problema se añaden con un decorador.
-- `verificar.py`: comprueba que cada cifra de la respuesta sale de una herramienta, con la lógica de `explicar.py` de
+- `core/tools.py`: una sola lista de herramientas que usan a la vez el agente y el servidor MCP. Trae tres
+  genéricas: `today`, `calculate` y `get_metric`. Las del problema se añaden con un decorador.
+- `core/verify.py`: comprueba que cada cifra de la respuesta sale de una herramienta, con la lógica de `explicar.py` de
   la sesión 7. Si se rompe la verificación a propósito, un test se pone en rojo.
-- `servidor_mcp.py`: MCP hecho a mano (JSON-RPC, sin estado), unas 60 líneas que se pueden explicar mensaje a mensaje.
-- `modelos.py` usa Groq y, si falla, Gemini. `limites.py` pone un tope de 6 preguntas por minuto por IP y 300 al
+- `core/mcp_server.py`: MCP hecho a mano (JSON-RPC, sin estado), unas 60 líneas que se pueden explicar mensaje a mensaje.
+- `core/llm.py` usa Groq y, si falla, Gemini. `core/rate_limit.py` pone un tope de 6 preguntas por minuto por IP y 300 al
   día, contra bots.
-- `medir.py` y `evaluacion/` sacan la tabla de antes y después.
-- `web/index.html` es un panel sencillo con la traza visible. `web/presentacion.html` son las diapositivas de la
+- `scripts/evaluate.py` y `evaluation/` sacan la tabla de antes y después.
+- `web/index.html` es un panel sencillo con la traza visible. `web/presentation.html` son las diapositivas de la
   defensa, servidas en el mismo enlace de Vercel.
 
 ### Para el agente

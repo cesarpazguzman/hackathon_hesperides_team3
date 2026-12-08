@@ -1,0 +1,23 @@
+{
+  "title": "Plantilla del equipo 3",
+  "subtitle": "Sustituir cuando salga el enunciado",
+  "generated": "2026-12-08",
+  "metrics": [
+    {
+      "key": "example_a",
+      "name": "Cifra de ejemplo A",
+      "value": 105.2,
+      "unit": "puntos",
+      "date": "2026-11-30",
+      "source": "Plantilla (sustituir)"
+    },
+    {
+      "key": "example_b",
+      "name": "Cifra de ejemplo B",
+      "value": 98.7,
+      "unit": "puntos",
+      "date": "2026-10-31",
+      "source": "Plantilla (sustituir)"
+    }
+  ]
+}

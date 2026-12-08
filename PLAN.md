@@ -7,9 +7,9 @@ prueba antes y tiene que funcionar). Defensas: miércoles 9, 20:00-21:30.
 
 | | Parte | Construye | Defiende (~2 min) y lidera estas preguntas |
 |---|---|---|---|
-| **A** | **Problema y datos** | `docs/enunciado.md`, `docs/decisiones.md`, `precalcular.py`, las herramientas del dominio en `herramientas.py`, `docs/flujo.md` | Qué problema y para quién · el diagrama de flujo · qué está precalculado y qué se calcula al usarlo · en qué paso hace falta una persona |
-| **B** | **Agente y protocolo** | `agente.py` (prompt, bucle, presupuesto), `verificar.py`, `servidor_mcp.py` (o A2A si el enunciado lo pide), `docs/protocolos.md` | Qué hace el modelo y qué el código · dónde está el bucle y quién comprueba · qué tiene nuestro arnés · el protocolo y qué cambia si tiene que ser rápido |
-| **C** | **Producto y medición** | `web/`, despliegue en Vercel, claves y `limites.py`, `evaluacion/preguntas.json`, `medir.py`, `docs/medicion.md`, `web/presentacion.html` | Por qué este stack y qué alternativa era más barata · la tabla de antes y después · claves y bots · qué se queda corto |
+| **A** | **Problema y datos** | `docs/enunciado.md`, `docs/decisiones.md`, `scripts/precompute.py`, las herramientas del dominio en `core/tools.py`, `docs/flujo.md` | Qué problema y para quién · el diagrama de flujo · qué está precalculado y qué se calcula al usarlo · en qué paso hace falta una persona |
+| **B** | **Agente y protocolo** | `core/agent.py` (prompt, bucle, presupuesto), `core/verify.py`, `core/mcp_server.py` (o A2A si el enunciado lo pide), `docs/protocolos.md` | Qué hace el modelo y qué el código · dónde está el bucle y quién comprueba · qué tiene nuestro arnés · el protocolo y qué cambia si tiene que ser rápido |
+| **C** | **Producto y medición** | `web/`, despliegue en Vercel, claves y `core/rate_limit.py`, `evaluation/questions.json`, `scripts/evaluate.py`, `docs/medicion.md`, `web/presentation.html` | Por qué este stack y qué alternativa era más barata · la tabla de antes y después · claves y bots · qué se queda corto |
 
 Todos: saber contestar «¿qué parte es tuya?», «¿con qué agente y modelo lo construisteis?» y «¿qué errores
 encontrasteis?». Ninguno puede decir «eso lo hizo el agente y no sé cómo».
@@ -32,11 +32,11 @@ encontrasteis?». Ninguno puede decir «eso lo hizo el agente y no sé cómo».
 ## Antes de las 13:00 de hoy (la base ya está hecha)
 
 - [ ] **Todos**: clonar, `uv venv .venv && uv pip install -p .venv -r requirements.txt`, `.venv/bin/pytest -q` en verde,
-      `.env` con la clave de Groq (la de las sesiones 5-7), `.venv/bin/python servir.py` y hacer una pregunta.
+      `.env` con la clave de Groq (la de las sesiones 5-7), `.venv/bin/python -m scripts.serve` y hacer una pregunta.
 - [ ] **C**: subir el repo a GitHub (público o privado invitando a `SimplyJuanjo`), importarlo en Vercel, poner
       `GROQ_API_KEY` (y `GEMINI_API_KEY` de reserva) en las variables de entorno. Comprobar el enlace desde el móvil.
 - [ ] **B**: conectar vuestro agente al MCP desplegado (`claude mcp add --transport http equipo3 https://<app>/mcp`) y
-      pedirle que use `calcular`. Leer `docs/protocolos.md` y tener claro MCP vs A2A vs ACP.
+      pedirle que use `calculate`. Leer `docs/protocolos.md` y tener claro MCP vs A2A vs ACP.
 - [ ] **A**: leer la guía (`sesion-09-guia-de-estudio.pdf`) y repasar `fed-hackathon` y `prima-de-riesgo`: qué
       preguntó el tribunal en el simulacro.
 
@@ -47,17 +47,17 @@ encontrasteis?». Ninguno puede decir «eso lo hizo el agente y no sé cómo».
 | 13:00-13:30 | Leer el enunciado **juntos**. Pegarlo entero en `docs/enunciado.md`. Commit. | Todos |
 | 13:30-14:30 | Decidir qué construimos: una frase «resuelve X para Y». Qué entra, qué **no**. Qué está precalculado y qué se calcula al usarlo. Primer diagrama en `docs/flujo.md`. Pasarle al agente el enunciado + `AGENTS.md` en modo plan y pedirle que pregunte. Escribir todo en `docs/decisiones.md`. | Todos, A escribe |
 | 14:30-15:00 | Banco de 10-20 preguntas con respuesta calculada por Python, **antes** de tocar el modelo, revisadas a mano. Congelado. | C con A |
-| 15:00-20:00 | Construir en paralelo, PR pequeños. A: datos + `precalcular.py` + herramientas. B: prompt, herramientas en el bucle, verificación, protocolo. C: web, despliegue, límites, `medir.py`. | Cada uno lo suyo |
-| 20:00-21:00 | Integrar en `main`, desplegar, probar el enlace desde el móvil. `medir.py --etiqueta antes`. | Todos |
+| 15:00-20:00 | Construir en paralelo, PR pequeños. A: datos + `scripts/precompute.py` + herramientas. B: prompt, herramientas en el bucle, verificación, protocolo. C: web, despliegue, límites, `scripts/evaluate.py`. | Cada uno lo suyo |
+| 20:00-21:00 | Integrar en `main`, desplegar, probar el enlace desde el móvil. `python -m scripts.evaluate --label before`. | Todos |
 | Noche | Opcional y pequeño. Dormid: mañana hay que defender. | |
 
 ## Miércoles 9
 
 | Hora | Qué | Quién |
 |---|---|---|
-| 09:00-12:00 | **Una** mejora medida: cambiar UNA pieza (prompt, herramienta, modelo, verificación), `medir.py --etiqueta despues`, tabla en `docs/medicion.md`. Que no mejore también vale. | B y C; A pule datos |
+| 09:00-12:00 | **Una** mejora medida: cambiar UNA pieza (prompt, herramienta, modelo, verificación), `python -m scripts.evaluate --label after`, tabla en `docs/medicion.md`. Que no mejore también vale. | B y C; A pule datos |
 | 12:00 | **Congelar funcionalidades.** A partir de aquí, solo arreglos. | Todos |
-| 12:00-15:00 | README, diagrama final, por qué el stack, diapositivas (`web/presentacion.html`), `DEFENSA.md`. Alguien de fuera abre el enlace sin nosotros: ¿se entiende? ¿algún fallo? | Cada uno su parte |
+| 12:00-15:00 | README, diagrama final, por qué el stack, diapositivas (`web/presentation.html`), `DEFENSA.md`. Alguien de fuera abre el enlace sin nosotros: ¿se entiende? ¿algún fallo? | Cada uno su parte |
 | 15:00-17:00 | Ensayos con reloj (2 min por persona, 7-8 en total) y `/tribunal` por turnos. | Todos |
 | **18:00** | **Entrega en Canvas**: repo + enlace desplegado. Comprobar que el enlace funciona en incógnito. | C |
 | 19:00 | Cierra Canvas. No tocar el despliegue. | |
