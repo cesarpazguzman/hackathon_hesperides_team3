@@ -21,6 +21,9 @@ Una web en Vercel (FastAPI + HTML) con dos partes:
   le pidas al modelo que calcule.
 - Una herramienta nueva es una función con `@herramienta` en `herramientas.py`. Así la ven el agente y MCP a la vez.
 - La página (`web/`) solo pinta lo que le da la API. Sin cuentas en JavaScript.
+- En `agente.py`, las `tool_calls` del modelo se reenvían tal cual en la siguiente vuelta. No las limpies ni las
+  reconstruyas: Gemini 3 mete una `thought_signature` que hay que devolver, o rechaza la petición (hay un test).
+- Los errores del proveedor van a los logs (`stderr`), nunca a la respuesta de la API.
 - Cada cifra que ve el usuario lleva unidad, fecha y fuente.
 - Las claves viven en `.env` (local) y en las variables de entorno de Vercel. Nunca en el código, ni en logs, ni en
   la respuesta de la API.
