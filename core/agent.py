@@ -8,17 +8,22 @@ usuario: pasos, herramientas, tokens y segundos (lo que cuesta una ejecución, s
 
 Las herramientas se piden y se ejecutan por MCP (`core/mcp_client.py`). Cada mensaje entre piezas queda en
 `dialogue`, y `timing` separa lo que tarda el modelo de lo que tardan los mensajes (el extra de velocidad).
+
+Con REVIEWER=on, antes de entregar, el analista manda su respuesta y sus pruebas al revisor por A2A
+(`core/a2a_client.py`). Si el revisor pone objeciones, el analista corrige UNA vez y se entrega lo que haya: una sola
+revisión, para no doblar el tiempo (contrato en docs/decisiones.md, §2).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
 from typing import Callable
 
-from core import llm, mcp_client, tools, verify
+from core import a2a_client, llm, mcp_client, tools, verify
 
 MAX_STEPS = 8      # presupuesto: si se acaba, se entrega lo que haya marcado como incompleto
 MAX_RETRIES = 1    # veces que se devuelve una respuesta con cifras sin respaldo
@@ -42,8 +47,13 @@ def written_tool_call(text: str) -> str | None:
     return next((name for name in WRITTEN_TOOL_CALL.findall(text) if name in tools.TOOLS), None)
 
 
-def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) -> dict:
-    """Responde a `question` con el bucle de herramientas. `chat` se inyecta para los tests (modelo de mentira)."""
+def reviewer_enabled() -> bool:
+    return os.environ.get("REVIEWER", "off").strip().lower() == "on"
+
+
+def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS, review: Callable | None = None) -> dict:
+    """Responde a `question` con el bucle de herramientas. `chat` y `review` se inyectan para los tests (modelos de
+    mentira). Sin `review`, se usa el revisor por A2A si REVIEWER=on."""
     started = time.time()
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}]
     sources = [question]          # lo que cuenta como respaldo de una cifra
@@ -54,6 +64,8 @@ def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) ->
     model = None
     dialogue: list[dict] = []     # los mensajes entre piezas, para que se vea qué se dicen
     model_seconds = 0.0
+    review = review or (a2a_client.send_for_review if reviewer_enabled() else None)
+    reviewed = None               # el veredicto del revisor, cuando lo haya
 
     listed = mcp_client.list_tools()
     dialogue.append({"from": "analyst", "to": "tools", "protocol": listed["protocol"], "method": "tools/list",
@@ -101,29 +113,69 @@ def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) ->
         unsupported = verify.unsupported_numbers(answer, sources)  # comprueba
         steps.append({"type": "answer", "text": answer, "unsupported_numbers": unsupported})
         if not unsupported or retries >= MAX_RETRIES:
+            if review and reviewed is None:  # otro agente revisa antes de entregar
+                reviewed = _review(review, question, answer, steps, dialogue, tokens)
+                model_seconds += reviewed["model_seconds"]
+                if reviewed["verdict"] == "objections":
+                    reviewed["corrected"] = True
+                    messages.append({"role": "assistant", "content": answer})
+                    messages.append({"role": "user", "content": "El revisor ha puesto estas objeciones:\n"
+                                     + "\n".join(f"- {o['claim']}: {o['reason']}" for o in reviewed["objections"])
+                                     + "\nCorrige la respuesta (con las herramientas si hace falta) y vuelve a "
+                                     "contestar en texto plano. Lo que esté bien, mantenlo."})
+                    continue
             return _result(answer, not unsupported and not written, unsupported, steps, tokens, model, started,
-                           dialogue, model_seconds)
+                           dialogue, model_seconds, reviewed)
         retries += 1
         messages.append({"role": "assistant", "content": answer})
         messages.append({"role": "user", "content": "Estas cifras no salen de ninguna herramienta: "
                          + ", ".join(unsupported) + ". Obtenlas con una herramienta o quítalas, y vuelve a contestar."})
 
     return _result("No he terminado dentro del presupuesto de pasos.", False, [], steps, tokens, model, started,
-                   dialogue, model_seconds, incomplete=True)
+                   dialogue, model_seconds, reviewed, incomplete=True)
+
+
+def _review(review: Callable, question: str, answer: str, steps: list, dialogue: list, tokens: dict) -> dict:
+    """Manda la propuesta al revisor y apunta la ida y la vuelta en `steps` y `dialogue`."""
+    evidence = [{"tool": s["name"], "arguments": s["arguments"], "output": _parse(s["output"])}
+                for s in steps if s["type"] == "tool"]
+    result = review({"question": question, "answer": answer, "evidence": evidence})
+    tokens["input"] += result.get("tokens", {}).get("input", 0)
+    tokens["output"] += result.get("tokens", {}).get("output", 0)
+    reviewed = {"verdict": result.get("verdict"), "objections": result.get("objections", []),
+                "checked_by": result.get("checked_by", []), "model": result.get("model"),
+                "model_seconds": result.get("model_seconds", 0), "seconds": result.get("seconds", 0),
+                "protocol": result.get("protocol", "local"), "corrected": False}
+    steps.append({"type": "review", "verdict": reviewed["verdict"], "objections": reviewed["objections"]})
+    dialogue.append({"from": "analyst", "to": "reviewer", "protocol": reviewed["protocol"], "method": "message/send",
+                     "summary": f"Propuesta con {len(evidence)} pruebas", "seconds": reviewed["seconds"],
+                     "model_seconds": reviewed["model_seconds"]})
+    verdict = {"approved": "Aprobada", "objections": f"{len(reviewed['objections'])} objeciones"}.get(
+        reviewed["verdict"], "Sin veredicto")
+    dialogue.append({"from": "reviewer", "to": "analyst", "protocol": reviewed["protocol"], "method": "result",
+                     "summary": verdict, "seconds": 0})
+    return reviewed
+
+
+def _parse(output: str):
+    try:
+        return json.loads(output)
+    except (json.JSONDecodeError, TypeError):
+        return output
 
 
 def _compact(arguments: dict) -> str:
     return ", ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in arguments.items())
 
 
-def _result(answer, verified, unsupported, steps, tokens, model, started, dialogue, model_seconds,
+def _result(answer, verified, unsupported, steps, tokens, model, started, dialogue, model_seconds, reviewed=None,
             incomplete=False) -> dict:
     total = time.time() - started
-    # Lo que tardan los mensajes MCP de ida y vuelta (con la herramienta dentro, que no usa modelo).
-    transport = sum(d["seconds"] for d in dialogue)
+    # Lo que tardan los mensajes MCP y A2A de ida y vuelta, SIN el modelo que haya detrás (el del revisor se resta).
+    transport = sum(d["seconds"] - d.get("model_seconds", 0) for d in dialogue)
     return {"answer": answer, "verified": verified, "unsupported_numbers": unsupported,
             "incomplete": incomplete, "steps": steps, "tokens": tokens, "model": model,
-            "seconds": round(total, 2), "review": None, "dialogue": dialogue,
+            "seconds": round(total, 2), "review": reviewed, "dialogue": dialogue,
             "timing": {"model_seconds": round(model_seconds, 3), "transport_seconds": round(transport, 3),
                        "total_seconds": round(total, 3)}}
 
