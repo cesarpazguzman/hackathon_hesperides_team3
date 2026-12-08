@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipo 3 · Defensa</title>
+  <style>
+    :root { --fondo: #0f172a; --texto: #f1f5f9; --suave: #94a3b8; --acento: #fbbf24; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+                 font: 22px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+    section { position: absolute; inset: 0; padding: 6vh 8vw; display: none; flex-direction: column;
+              justify-content: center; }
+    section.activa { display: flex; }
+    h1 { font-size: 2.6rem; margin: 0 0 .5rem; }
+    h2 { font-size: 1.8rem; margin: 0 0 1rem; color: var(--acento); }
+    .quien { color: var(--suave); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+    .suave { color: var(--suave); }
+    table { border-collapse: collapse; font-size: .9rem; }
+    td, th { border-bottom: 1px solid #334155; padding: .4rem .9rem; text-align: left; }
+    .pendiente { border: 2px dashed #475569; padding: .5rem 1rem; color: var(--suave); border-radius: 8px; }
+    .pie { position: fixed; bottom: 1rem; right: 1.5rem; color: var(--suave); font-size: .8rem; }
+    .mermaid { background: #f8fafc; border-radius: 10px; padding: 1rem; max-height: 60vh; }
+    a { color: var(--acento); }
+  </style>
+</head>
+<body>
+<!-- Una diapositiva por bloque del guion (DEFENSA.md). ← → o clic para pasar. Reemplazad lo marcado [ ]. -->
+
+<section>
+  <p class="quien">Equipo 3 · Hackathon de protocolos de agentes</p>
+  <h1>[Nombre del producto]</h1>
+  <p>[Una frase: qué problema resuelve y para quién]</p>
+  <p class="suave">[Persona A] · [Persona B] · [Persona C]</p>
+</section>
+
+<section>
+  <p class="quien">Persona A · ~2 min</p>
+  <h2>El problema y el producto</h2>
+  <ul>
+    <li>[Para quién y qué decisión le ayuda a tomar]</li>
+    <li>[Qué decidimos construir y qué dejamos fuera a propósito]</li>
+    <li>Demo: <a href="/">el enlace</a> — [la pregunta que enseñamos]</li>
+  </ul>
+</section>
+
+<section>
+  <p class="quien">Persona A</p>
+  <h2>Cómo fluyen los datos</h2>
+  <pre class="mermaid">
+flowchart LR
+  F[(Fuentes del enunciado)] -->|precalcular.py| P[datos/panel.json]
+  P -->|GET /api/panel| W[Página: cifras]
+  U[Usuario] -->|pregunta| A{{Agente: bucle}}
+  A -->|tool call| H[Herramientas Python]
+  H --> P
+  A -->|respuesta| V[verificar.py]
+  V -->|cifras con respaldo| W2[Página: respuesta + traza]
+  O[Otro agente] -->|MCP /mcp| H
+  classDef pre fill:#dbeafe,stroke:#1e3a8a;
+  classDef vivo fill:#fef3c7,stroke:#b45309;
+  class F,P,W pre;
+  class U,A,H,V,W2,O vivo;
+  </pre>
+  <p class="suave">Azul: calculado de antemano · Amarillo: se calcula cuando alguien lo usa</p>
+</section>
+
+<section>
+  <p class="quien">Persona B · ~2 min</p>
+  <h2>El agente y el protocolo</h2>
+  <ul>
+    <li><b>El bucle:</b> mira, decide, actúa, comprueba — máx. 8 pasos (<code>agente.py</code>)</li>
+    <li><b>Qué hace el modelo:</b> elegir herramienta y redactar. <b>Qué hace el código:</b> datos, cuentas, verificación</li>
+    <li><b>Quién comprueba al final:</b> Python — cada cifra tiene que salir de una herramienta</li>
+    <li><b>MCP:</b> las mismas herramientas en <code>/mcp</code> (JSON-RPC 2.0) para cualquier agente</li>
+    <li>[Qué tiene nuestro arnés que no tenga otro equipo, y qué le quitamos]</li>
+  </ul>
+</section>
+
+<section>
+  <p class="quien">Persona C · ~2 min</p>
+  <h2>Antes y después</h2>
+  <div class="pendiente">[Pegar la tabla de docs/medicion.md: qué medimos, qué cambiamos, qué pasó]</div>
+  <p class="suave">[Por qué esas comprobaciones: posteriores a la fecha de corte del modelo, respuesta calculada por Python]</p>
+</section>
+
+<section>
+  <p class="quien">Persona C</p>
+  <h2>Por qué este stack</h2>
+  <table>
+    <tr><th>Elegimos</th><th>Alternativa más barata / rápida</th><th>Por qué no</th></tr>
+    <tr><td>FastAPI + HTML en Vercel</td><td>Streamlit / panel estático</td><td>[…]</td></tr>
+    <tr><td>Bucle propio con function calling</td><td>LangGraph / agente libre</td><td>[…]</td></tr>
+    <tr><td>MCP a mano (JSON-RPC)</td><td>SDK oficial de MCP</td><td>[…]</td></tr>
+    <tr><td>gpt-oss-120b en Groq + Gemini de reserva</td><td>[…]</td><td>[…]</td></tr>
+  </table>
+  <p class="suave">Claves en variables de entorno de Vercel · límite por IP y diario contra bots</p>
+</section>
+
+<section>
+  <p class="quien">Todo el equipo</p>
+  <h2>Dónde se queda corto y qué sigue</h2>
+  <ul>
+    <li>[Límite honesto 1]</li>
+    <li>[Límite honesto 2]</li>
+    <li>[Siguiente versión]</li>
+    <li>La persona hace falta en: [el paso que más pesa]</li>
+  </ul>
+  <p>Gracias · <a href="/">[enlace]</a> · [repo]</p>
+</section>
+
+<div class="pie" id="pie"></div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "default" });
+  const diapositivas = [...document.querySelectorAll("section")];
+  let i = Math.max(0, Math.min(diapositivas.length - 1, parseInt(location.hash.slice(1) || "1") - 1));
+  let pintado = false;
+  async function ir(n) {
+    i = Math.max(0, Math.min(diapositivas.length - 1, n));
+    diapositivas.forEach((d, k) => d.classList.toggle("activa", k === i));
+    document.getElementById("pie").textContent = `${i + 1} / ${diapositivas.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+    if (!pintado && diapositivas[i].querySelector(".mermaid")) { pintado = true; await mermaid.run(); }
+  }
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) ir(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) ir(i - 1);
+  });
+  addEventListener("click", (e) => { if (!e.target.closest("a")) ir(i + 1); });
+  ir(i);
+</script>
+</body>
+</html>

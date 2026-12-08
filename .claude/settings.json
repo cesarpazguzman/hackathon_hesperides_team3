@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tests_al_terminar.sh",
+            "timeout": 60,
+            "statusMessage": "Ejecutando tests..."
+          }
+        ]
+      }
+    ]
+  }
+}
