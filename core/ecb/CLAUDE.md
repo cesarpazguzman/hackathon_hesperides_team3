@@ -39,11 +39,20 @@ composition.py   el único sitio que conoce las clases concretas y las une.
   salida (`COMPOSITION_NOTE`). Los agentes lo tienen en cuenta al leer.
 - **Textos del BCE:** cuenta la fecha de PUBLICACIÓN, no la de la reunión. Son HTML: `html.parser`, sin librerías.
 
+## Predictor (Kimi)
+
+- Kimi recibe el paquete de `interface/predictor_package.py` (la foto SIN la predicción) y los textos del BCE; su
+  respuesta se valida en `application/prediction_parser.py`. Nada de lo que diga se guarda sin validar.
+- Control de fugas: nunca la reunión del día de corte ni anteriores; documentos solo anteriores al corte y a la
+  reunión; caché del futuro ignorada. Ver «Control de fugas» en `docs/bce.md`. Un cambio aquí lleva su test.
+- La clave solo en `KIMI_API_KEY`; el POST no sigue redirecciones.
+
 ## Rigor financiero
 
 - No redondear al calcular; solo en `interface/presenter.py`.
 - `%` para niveles y tasas; `pp` para variaciones de una tasa.
-- Curva: tipo cero en capitalización continua, base ACT/360 (`Z = -ln(DF) / (t / 360)`).
+- Curva: tipo cero en capitalización continua, base ACT/360 (`Z = -ln(DF) / (t / 360)`); forwards encadenados
+  cada 3 meses hasta 3 años, `F = ln(DF(t1) / DF(t2)) / ((t2 - t1) / 360)`. Sin DF exacto no se interpola.
 - Swaps de inflación: `π = ln(I_T / I_0) / τ` con τ = meses / 12 (índices mensuales, 3 meses de retraso);
   pérdida `(π − 2)²` en pp², siempre con la distancia con signo al lado.
 - Anualización compuesta: trimestral `(1 + q)^4 - 1`; índice `(I_t / I_t-3)^4 - 1` sobre índice desestacionalizado.
@@ -83,4 +92,5 @@ uv sync                                        # entorno
 uv run pytest -q                               # todos los tests, sin red
 uv run python -m core.ecb                      # la foto del día por consola (con red)
 uv run python -m core.ecb --cache-dir data/ecb/seed --budget 120   # refrescar la semilla del repositorio
+uv run python -m core.ecb.predict              # predicción del día con Kimi (KIMI_API_KEY; tarda minutos)
 ```

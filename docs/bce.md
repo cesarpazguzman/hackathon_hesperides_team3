@@ -21,7 +21,7 @@ producto lo enseña como contexto, con su fuente, y la decisión sigue siendo de
 | PIB real | Eurostat | `namq_10_gdp`, geo=EA, CLV20_MEUR, SCA, B1GQ | Trimestral | 150 días |
 | Tipo de la facilidad de depósito | Portal de datos del BCE | `FM.D.U2.EUR.4F.KR.DFR.LEV` | Diaria | 5 días |
 | €STR | Portal de datos del BCE | `EST.B.EU000A2X2A25.WT` | Días hábiles | 5 días |
-| Curva OIS €STR (3M, 6M, 1Y, 2Y) | Eurex Clearing, precios de liquidación OTC | curva `EUR.ESTR.1D` | Diaria | 5 días |
+| Curva OIS €STR: forwards de 3 en 3 meses hasta 3 años, y tipos cero a 3M, 6M, 1Y y 2Y | Eurex Clearing, precios de liquidación OTC | curva `EUR.ESTR.1D` | Diaria | 5 días |
 | Swaps de inflación (6M, 1Y, 2Y) | Eurex Clearing, mismo archivo | curva `EUR.HICPXT.0D` (HICP sin tabaco, índice proyectado) | Diaria | 5 días |
 | Calendario de reuniones | Web del BCE | calendario del Consejo de Gobierno | Anual | — |
 | Comunicado de la última decisión | Web del BCE | listado `govcdec/mopo/{año}` | Cada reunión (6-7 semanas) | 60 días |
@@ -41,6 +41,7 @@ Cada fuente se consulta **como mucho una vez al día**. Si falla, se usa la últ
 | Paro anual | Media de los 12 meses que acaban con ese trimestre; variación frente a los 12 anteriores (pp) |
 | PIB trimestral anualizado | `(L_t / L_t-1)^4 - 1` con los niveles (la tasa publicada solo tiene un decimal) |
 | Regla de Taylor | `i = r* + π + 0,5·(π − 2) + 0,5·(g − 1,5)`, con r* real de −0,5 / 0 / +0,5 (BCE, Economic Bulletin 1/2025) |
+| Forwards OIS | `F = ln(DF(t1) / DF(t2)) / ((t2 − t1) / 360)`, tramos 0-3M, 3M-6M… 33M-36M; y cada uno menos el depósito y menos el €STR (pp) |
 | Inflación implícita en los swaps | `π = ln(I_T / I_0) / τ` (continua), con I_0 el índice base y τ = meses / 12 |
 | Pérdida frente al objetivo | `(π − 2)²` en pp² para 6M, 1Y y 2Y; se da también la distancia `π − 2` con signo |
 | Mercados | Precio medio entre oferta y demanda, normalizado para que los resultados de cada reunión sumen 100 % |
@@ -75,6 +76,39 @@ original con brecha de producción en nivel, y es una referencia, no una previsi
 - **El portal de datos del BCE es lento e intermitente** (503, respuestas de 15-45 s): reintentos, presupuesto de
   tiempo y copia guardada.
 
+## Predictor (Kimi)
+
+`uv run python -m core.ecb.predict` refresca la foto del día, se la manda a Kimi (`kimi-k3.1-pro`, clave en
+`KIMI_API_KEY`) y guarda su estimación (subir, mantener o bajar, con probabilidades y motivos). Se lanza aparte,
+como mucho una vez al día: el modelo razona durante minutos, así que nunca se llama mientras el usuario pregunta. El
+analista y el revisor leen la copia guardada, con su estado (`ok`, `stale` a los 3 días, `missing` si la reunión ya
+pasó). Es una **opinión de un modelo**, no una previsión oficial.
+
+Lo que comprueba Python, no el modelo:
+- Sin próxima reunión o sin tipo de depósito vigente y al día: «insufficient_data» sin llamar al modelo.
+- La fecha de la reunión la pone Python. Cada ruta de `evidence` tiene que existir en el paquete (las demás se
+  descartan y se apuntan). Si el JSON no cumple el contrato, no se guarda nada.
+- Cada cifra del texto del modelo tiene que estar en el paquete o en los documentos; si no, va a
+  `unverified_numbers` y el analista recibe un aviso.
+
+### Control de fugas (auditado el 2026-12-08)
+
+- **Nunca se predice una reunión del mismo día de corte o anterior:** el día de la reunión su resultado puede estar
+  publicado (comunicado, mercados al 99 %). Esa reunión y sus mercados salen del paquete; el objetivo es la siguiente.
+- **Documentos:** solo los publicados hasta la fecha de corte y antes de la reunión que se predice. Los demás no van
+  ni en texto ni en metadatos (título, fecha).
+- **El modelo no ve su propia predicción anterior:** el paquete se construye sin ella (hay test).
+- **Caché o semilla «del futuro»** (descargada después del reloj): se ignora.
+- **Clave:** solo en la cabecera de la petición; el POST nunca sigue redirecciones (urllib reenviaría la cabecera a
+  otro dominio); no sale en errores, logs, caché ni salida.
+- **Memoria del modelo:** el prompt la prohíbe y las cifras se comprueban, pero el control es parcial (enteros
+  pequeños, cifras frecuentes en las actas y razonamientos sin cifras pasan). En vivo no importa: el resultado de una
+  reunión futura no puede estar en su entrenamiento.
+
+**Solo para un backtest histórico (hoy no se hace):** las fuentes devuelven siempre el último dato, con revisiones,
+no el que había en una fecha; y el modelo puede recordar decisiones pasadas. Para medir aciertos en el pasado haría
+falta guardar la foto de cada día (vintages) y anonimizar fechas o comparar con un control.
+
 ## Pendiente
 
-- La capa MCP (`ecb_outlook`) y el predictor (Kimi), que leerá la misma foto del día.
+- La capa MCP (`ecb_outlook`), que servirá la foto del día con la predicción guardada.
