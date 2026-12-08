@@ -55,10 +55,11 @@ def api_key(variable: str) -> str | None:
     return os.environ.get(variable) or None
 
 
-def available_providers() -> list[str]:
-    """Los proveedores con clave: primero el de LLM_PROVIDER, si está, y después los demás en el orden de PROVIDERS."""
+def available_providers(first: str | None = None) -> list[str]:
+    """Los proveedores con clave: primero `first` (o, si no se pasa, el de LLM_PROVIDER) y después los demás en el
+    orden de PROVIDERS."""
     with_key = [name for name, (_, variable, _, _) in PROVIDERS.items() if api_key(variable)]
-    preferred = os.environ.get("LLM_PROVIDER")
+    preferred = first or os.environ.get("LLM_PROVIDER")
     return sorted(with_key, key=lambda name: name != preferred)
 
 
@@ -78,9 +79,9 @@ def call(provider: str, messages: list[dict], tools: list[dict] | None = None) -
             "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)}
 
 
-def chat(messages: list[dict], tools: list[dict] | None = None) -> dict:
-    """La respuesta del primer proveedor que conteste."""
-    providers = available_providers()
+def chat(messages: list[dict], tools: list[dict] | None = None, first: str | None = None) -> dict:
+    """La respuesta del primer proveedor que conteste, empezando por `first` si se pasa (el revisor usa otro)."""
+    providers = available_providers(first)
     if not providers:
         raise RuntimeError("No hay clave para ningún LLM. Mira .env.example.")
     errors = []

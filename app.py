@@ -101,8 +101,17 @@ def agent_card(request: Request) -> JSONResponse:
 
 @app.post("/a2a")
 async def a2a(request: Request) -> Response:
-    # La versión 0 del revisor no gasta tokens. Cuando use un LLM, hará falta un límite: ojo, cuando lo llame el
-    # analista desde Vercel, todas las peticiones llegan con la misma IP (la de Vercel), así que no vale el de /api/ask.
+    # El revisor gasta tokens. Con A2A_TOKEN (en Vercel), solo entra quien lo lleva: nuestro analista. No vale el
+    # límite por IP de /api/ask porque, cuando llama el analista desde Vercel, todas las peticiones traen la misma IP.
+    # Sin A2A_TOKEN (en local), límite por IP.
+    token = os.environ.get("A2A_TOKEN")
+    if token:
+        if request.headers.get("authorization") != f"Bearer {token}":
+            return JSONResponse({"error": "Falta el token"}, status_code=401)
+    else:
+        allowed, reason = rate_limit.allow(client_ip(request))
+        if not allowed:
+            return JSONResponse({"error": reason}, status_code=429)
     try:
         message = await request.json()
     except json.JSONDecodeError:
