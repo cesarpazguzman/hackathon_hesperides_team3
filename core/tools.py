@@ -97,3 +97,50 @@ def get_metric(key: str = "") -> dict:
     if key not in metrics:
         return {"error": f"No hay {key!r}. Hay: {', '.join(metrics)}"}
     return metrics[key]
+
+
+
+
+# ---------- herramientas del problema: ¿dónde dejo mis ahorros a 12 meses? (parte A) ----------
+# La forma es la del contrato de docs/decisiones.md; las convenciones, las de «Convenciones del problema».
+# Los datos (Letras, depósitos, IPC) NO tienen herramienta propia: se leen con `get_metric` del panel.
+# Tipos SIEMPRE en porcentaje: 3.071 es un 3,071 %.
+
+def _check_rate(name: str, value: float) -> None:
+    if 0 < abs(value) < 0.1:
+        raise ValueError(f"{name}={value} parece una fracción. Pásalo en porcentaje: 3.071 es un 3,071 %.")
+
+
+@tool("Cuánto se gana en euros con un importe a un tipo anual durante unos días: bruto, impuesto y neto. "
+      "Interés simple. Letras del Tesoro: amount es lo que se paga, annual_rate_pct el tipo de la subasta y "
+      "day_count 360. Depósito o cuenta: day_count 365. Tipos en porcentaje (3.071 = 3,071 %).",
+      {"amount": {"type": "number", "description": "Euros que se invierten (en Letras, lo que se paga)"},
+       "annual_rate_pct": {"type": "number", "description": "Tipo anual en porcentaje"},
+       "days": {"type": "integer", "description": "Días hasta el vencimiento (por defecto 365)"},
+       "tax_pct": {"type": "number", "description": "IRPF del ahorro en porcentaje (por defecto 19)"},
+       "day_count": {"type": "integer", "description": "Base: 360 en Letras, 365 en depósitos (por defecto 365)"}},
+      required=["amount", "annual_rate_pct"])
+def net_return(amount: float, annual_rate_pct: float, days: int = 365, tax_pct: float = 19,
+               day_count: int = 365) -> dict:
+    if amount <= 0 or days <= 0:
+        raise ValueError("amount y days tienen que ser mayores que 0")
+    if day_count not in (360, 365):
+        raise ValueError("day_count es 360 (Letras) o 365 (depósitos y cuentas)")
+    _check_rate("annual_rate_pct", annual_rate_pct)
+    gross = round(amount * annual_rate_pct / 100 * days / day_count, 2)
+    tax = round(gross * tax_pct / 100, 2) if gross > 0 else 0.0   # con pérdidas no hay cuota
+    net = round(gross - tax, 2)
+    return {"amount": amount, "annual_rate_pct": annual_rate_pct, "days": days, "day_count": day_count,
+            "tax_pct": tax_pct, "gross": gross, "tax": tax, "net": net, "net_pct": round(net / amount * 100, 2),
+            "unit": "EUR"}
+
+
+@tool("Rentabilidad real: la neta descontada la inflación, con la fórmula de Fisher exacta (no la resta). "
+      "Los dos en porcentaje; la inflación sale de get_metric('cpi_yoy').",
+      {"net_pct": {"type": "number", "description": "Rentabilidad neta en porcentaje (net_pct de net_return)"},
+       "inflation_pct": {"type": "number", "description": "Inflación anual en porcentaje"}})
+def real_return(net_pct: float, inflation_pct: float) -> dict:
+    # Sin control de fracción aquí: una inflación del 0,05 % es posible.
+    real = ((1 + net_pct / 100) / (1 + inflation_pct / 100) - 1) * 100
+    return {"net_pct": net_pct, "inflation_pct": inflation_pct, "real_pct": round(real, 2),
+            "formula": "(1 + net) / (1 + inflation) - 1"}

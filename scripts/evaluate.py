@@ -27,7 +27,7 @@ def is_correct(answer: str, expected: float | None, tolerance: float) -> bool | 
     """¿Aparece en la respuesta algún número a menos de `tolerance` del esperado? None si no hay esperado."""
     if expected is None:
         return None
-    return any(abs(float(n.replace(",", ".")) - expected) <= tolerance for n in verify.extract_numbers(answer))
+    return any(abs(float(n.replace(",", ".")) - expected) <= tolerance for n in verify.extract_numbers(answer, spanish=True))
 
 
 def run(label: str) -> dict:

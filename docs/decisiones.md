@@ -5,17 +5,104 @@ Una línea por decisión, con el porqué. Fecha y quién.
 
 ## Qué construimos
 
-- **Problema y usuario:** [una frase: «resuelve X para Y»]
-- **Qué entra:** […]
-- **Qué NO entra (a propósito):** […]
-- **Precalculado:** […]   **Al usarlo:** […]
-- **La persona hace falta en:** […]
+Decidido el 2026-12-08 a las 14:15 sobre la propuesta de `PLAN.md`. Lo escribe A (mfdezvicente).
+
+- **Problema y usuario:** resuelve **«¿dónde dejo mis ahorros a 12 meses?»** para un **ahorrador particular residente
+  en España** que tiene, por ejemplo, 10.000 € y duda entre **Letras del Tesoro a 12 meses, un depósito a plazo a 1
+  año o dejarlo en la cuenta**. La decisión que toma: en cuál de las tres lo pone.
+- **Qué entra:** las tres opciones, para el importe y el plazo del usuario, con lo que gana **bruto**, **neto**
+  (después de impuestos) y **real** (después de la inflación). Si el usuario escribe el tipo que le ofrece su banco,
+  se calcula con ese tipo.
+- **Qué NO entra (a propósito):** fondos, bolsa, cripto y bonos a más de 12 meses; recomendaciones personalizadas
+  («compra X»); la situación fiscal completa del usuario (ver la simplificación fiscal abajo); el punto 3 del
+  enunciado (varios agentes escribiendo a la vez). Menos es más.
+- **Precalculado:** los datos oficiales (tipo de la última subasta de Letras a 12 meses, tipo medio de los depósitos
+  nuevos a 1 año, IPC interanual), cada uno con URL y fecha, en `data/panel.json` con `scripts/precompute.py`.
+  **Al usarlo:** las cuentas para el importe y el plazo del usuario (`net_return`, `real_return`), la redacción del
+  analista y la revisión del revisor.
+- **La persona hace falta en:** la decisión final, que es del ahorrador: el producto compara, no recomienda. Y en
+  nuestro lado, en revisar a mano el banco de preguntas de evaluación antes de congelarlo.
 
 ## Convenciones del problema
 
 (Lo que en el chat dio Sharpes de 0,59, 0,70 y 0,72 según quién: fechas, precios, unidades, periodos, redondeo.)
+Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
 
-- […]
+**Letras del Tesoro**
+- Se emiten **al descuento**, con nominal de 1.000 € por letra: se paga menos y al vencimiento se cobran 1.000 €.
+- Precio por letra: `P = 1000 / (1 + i · d / 360)`, con `i` el **tipo medio** de la subasta (no el marginal) y `d`
+  los días reales entre el desembolso y el vencimiento (interés simple, base 360, plazo de hasta un año).
+- **Para compararla con la TAE de un depósito:** `TAE = (1000 / P) ^ (365 / d) − 1 = (1 + i · d / 360) ^ (365 / d) − 1`.
+- **Comprobado con la subasta del 1-12-2026:** tipo medio 3,071 % y precio medio publicado 96,931 % del nominal. Con
+  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican. **`d = 371` confirmado con las
+  fechas del Tesoro:** liquidación el 04/12/2026 y vencimiento el 10/12/2027.
+- Con datos oficiales se usa el **precio medio publicado** (el Tesoro lo redondea a 3 decimales), no el recalculado.
+  La fórmula solo se usa cuando el usuario da su propio tipo.
+- **En `net_return`, `amount` es lo que se paga** (el contrato) y las Letras van con `day_count=360`. Como
+  `1000 = P · (1 + i · d / 360)`, el interés simple sobre lo pagado da **exactamente el descuento**: 10 letras a
+  96,932 % son 9.693,20 € pagados y 306,77 € de bruto (306,80 € con el precio sin redondear).
+- Las letras se compran en **múltiplos de 1.000 € de nominal**. Con 10.000 € se compran 10 letras (9.693,20 €) y el
+  resto se queda en la cuenta. Simplificación aceptada: si el agente pasa `amount=10000`, el resultado equivale a un
+  nominal que no existe (10.316 €); la diferencia es de unos 10 € en el bruto.
+- Rendimiento = nominal − precio pagado (menos comisiones, si el canal las cobra).
+
+**Depósito a plazo**
+- El dato del Banco de España es un **tipo efectivo** (como una TAE) de los depósitos **nuevos de hogares hasta 1
+  año**: es una media, no la mejor oferta. A 12 meses con un solo pago al vencimiento, TIN y TAE coinciden, así que se
+  calcula `bruto = importe · tipo · días / 365` (interés simple, base 365). Si el usuario da el tipo de su banco, manda
+  ese.
+- El dato del Banco de España llega con uno o dos meses de retraso: se enseña la **fecha del dato** y la de
+  publicación.
+- **Serie elegida: «hasta 1 año»**, no «de 1 a 2 años» como decía el contrato: un depósito a 12 meses está en la
+  primera. No es un detalle: en octubre de 2026 la primera da 2,39 % y la segunda 1,94 %. Propuesto por A en el PR #8.
+
+**Fuentes (las descarga `scripts/precompute.py`; copias en `data/raw/`)**
+
+| Cifra | Fuente | Cómo se obtiene | Último dato |
+|---|---|---|---|
+| Letras 12 meses | [Tesoro Público, resultado de la última subasta](https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/letras-del-tesoro) | A mano en `data/raw/tesoro_letras_12m.csv`: la web se pinta con JavaScript | Subasta 01/12/2026: 3,071 % |
+| Depósito hasta 1 año | [Banco de España, tabla 19.7](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv), serie `DN_1TI2T0025` (TEDR, hogares, nuevas operaciones) | CSV automático | Octubre 2026: 2,39 % |
+| Cuenta (a la vista) | La misma tabla, serie `DN_1TI1T0010` | CSV automático | Octubre 2026: 0,17 % |
+| IPC anual | [INE, API, serie IPC290750](https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290750?nult=1&tip=A) | JSON automático | Noviembre 2026 (indicador adelantado): 4,1 % |
+
+- Si una descarga falla, se usa la última copia de `data/raw/` y el panel lo dice (`"retrieved": "copia guardada"`).
+- El IPC de noviembre es el **indicador adelantado**; el definitivo sale a mediados de diciembre. Se dice en el nombre.
+- **Lo que cambia la decisión:** con la inflación al 4,1 %, las tres opciones dan **rentabilidad real negativa**. El
+  producto no puede decir «ganas dinero»: dice cuál pierde menos poder de compra.
+- Cubierto por el Fondo de Garantía de Depósitos hasta 100.000 € por titular y entidad.
+
+**Unidades en las herramientas (para que la verificación de cifras no falle)**
+- Tipos siempre en **porcentaje** (`3.071` es 3,071 %), nunca en fracción. Un tipo entre 0 y 0,1 se rechaza: casi
+  seguro es una fracción mal pasada.
+- `net_return` devuelve también las cifras que el modelo suele repetir (`tax_pct`, `days`, `day_count`):
+  `core/verify.py` solo da por buena una cifra si sale de una herramienta. **Riesgo abierto:** si el modelo menciona
+  los 100.000 € del Fondo de Garantía, ninguna herramienta los da y la respuesta saldrá «sin verificar».
+
+**Cuenta**
+- Tipo de la cuenta, con la misma fórmula que el depósito. Liquidez inmediata: es la referencia.
+
+**Impuestos (lo que más se equivoca)**
+- La **retención no es el impuesto**: es un pago a cuenta del IRPF.
+- **Depósito y cuenta:** el banco retiene un 19 % al pagar los intereses.
+- **Letras del Tesoro:** para personas físicas **no llevan retención** (art. 75.3 del Reglamento del IRPF). Tributan
+  igual en la base del ahorro, en la declaración del año en que vencen.
+- Neto que enseñamos = bruto − IRPF del ahorro con **`tax_pct = 19` por defecto** en las tres opciones (decisión de A
+  para el contrato). Es el primer tramo de la escala: 19 % hasta 6.000 €; 21 % de 6.000 a 50.000 €; 23 % de 50.000 a
+  200.000 €; 27 % de 200.000 a 300.000 €; 30 % desde 300.000 € (último tramo a confirmar en la Agencia Tributaria).
+  Para pasar de 6.000 € de rendimiento a 12 meses harían falta unos 200.000 € al 3 %: fuera de nuestro usuario.
+- **Simplificación (se dice en la respuesta):** el rendimiento de esta inversión se trata como el único del ahorro en
+  ese año. Para 10.000 € a un 3 % son unos 300 €, así que el tipo es un 19 % en las tres opciones; la diferencia está
+  en **cuándo** se paga: retenido al cobrar en el depósito y en la declaración en las Letras.
+
+**Inflación y rentabilidad real**
+- Real = `(1 + neto %) / (1 + inflación) − 1` (Fisher exacta, no la resta).
+- Inflación: el **último IPC interanual publicado por el INE**, con su fecha. Supuesto que se dice: la inflación de
+  los próximos 12 meses es parecida a la última conocida.
+
+**Fechas, unidades y redondeo**
+- Cada cifra lleva unidad, fecha del dato y fuente (URL).
+- Euros con 2 decimales. Porcentajes con 2 decimales; los tipos de subasta con 3, como los publica el Tesoro.
+- Plazo «12 meses» = los días reales de la Letra (unos 364 o 371 según la emisión); para el depósito, 365.
 
 ## Contrato entre las partes (B, 2026-12-08)
 
@@ -32,21 +119,27 @@ panel con estas claves:
 | `key` | Qué es | `unit` |
 |---|---|---|
 | `treasury_bill_12m` | Tipo medio de la última subasta de Letras del Tesoro a 12 meses | `%` |
-| `deposit_12m` | Tipo medio de los depósitos nuevos de hogares, de 1 a 2 años | `% TAE` |
+| `deposit_12m` | Tipo medio de los depósitos nuevos de hogares, ~~de 1 a 2 años~~ **hasta 1 año** (cambio de A, #8) | `% TAE` |
+| `current_account` | **Nueva (A, #8):** tipo medio de los depósitos a la vista de hogares, para la opción «dejarlo en la cuenta» | `% TAE` |
 | `cpi_yoy` | IPC, variación anual | `%` |
 
 Cada métrica lleva `{"key", "name", "value", "unit", "date", "source", "url"}`. Es lo que hay ahora más `url`.
+Además, todas llevan `retrieved` (cuándo se descargó) y `treasury_bill_12m` lleva `price_pct`, `settlement_date`,
+`maturity_date`, `days` y `tae_pct`, para que el agente no tenga que calcular los días ni la TAE (añadidos por A, #8).
 
 Las herramientas nuevas, en `core/tools.py` con `@tool`, son dos:
 
 ```
-net_return(amount: number, annual_rate_pct: number, days: integer = 365, tax_pct: number = 19)
-  → {"amount", "annual_rate_pct", "days", "gross", "tax", "net", "net_pct", "unit": "EUR"}
+net_return(amount: number, annual_rate_pct: number, days: integer = 365, tax_pct: number = 19,
+           day_count: integer = 365)
+  → {"amount", "annual_rate_pct", "days", "day_count", "tax_pct", "gross", "tax", "net", "net_pct", "unit": "EUR"}
 
 real_return(net_pct: number, inflation_pct: number)
   → {"net_pct", "inflation_pct", "real_pct", "formula": "(1 + net) / (1 + inflation) - 1"}
 ```
 
+- **Cambio propuesto por A en el PR #8 (pendiente del visto bueno de B y C):** `day_count` opcional (360 en Letras,
+  365 por defecto) y `day_count` y `tax_pct` en la salida. No rompe nada: quien no lo pase tiene lo de antes.
 - Todas devuelven cifras con 2 decimales, para euros y porcentajes.
 - Si algo falla, devuelven `{"error": "..."}`, que el modelo lee y corrige. No lanzan excepciones.
 - **Lo decide A y lo apunta en «Convenciones del problema»:**
@@ -151,7 +244,7 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
 
 | Persona | Agente | Modelo |
 |---|---|---|
-| A | […] | […] |
+| A (mfdezvicente) | Claude Code (app de escritorio) | Claude Opus 5.5 |
 | B | […] | […] |
 | C | […] | […] |
 
@@ -169,6 +262,10 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   la dio por buena (la verificación de cifras no lo ve: no faltaba una cifra, faltaba media respuesta) → el arnés
   detecta llamadas escritas como texto y se las devuelve una vez; si insiste, sale «sin verificar». Gemini, con la
   misma clase de pregunta, sí llamó a las herramientas. Pendiente: medirlo con `scripts/evaluate.py` en los dos modelos.
+- 2026-12-08 · A (mfdezvicente) · Al escribir los tests de `net_return`, `core/verify.py` leía «100.000 €» como 100:
+  tomaba el punto de miles por un decimal. Una respuesta correcta con euros por encima de 999 salía «sin verificar» y
+  `scripts/evaluate.py` la contaba como fallo (habría estropeado la tabla de antes y después) → el texto que escribe
+  el modelo se lee en español (punto + tres cifras = miles); el JSON de las herramientas, igual que antes. Con test.
 - 2026-12-08 · B · Con `SELF_URL` en Vercel, el primer `tools/list` tardó 30 s y cayó a «por dentro». `/api/ask` es
   `async` y ejecutaba el agente (bloqueante) en el bucle de eventos: la instancia no podía contestar a su propio
   `/mcp` y cada mensaje esperaba hasta agotar el tiempo. Reproducido en local con un modelo de mentira (10 s, los dos
