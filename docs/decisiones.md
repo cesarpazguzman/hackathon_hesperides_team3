@@ -17,9 +17,9 @@ Una línea por decisión, con el porqué. Fecha y quién.
 
 - […]
 
-## Contrato entre las partes (borrador de B, 2026-12-08)
+## Contrato entre las partes (B, 2026-12-08)
 
-**Estado:** borrador, pendiente del visto bueno de A (§1) y de C (§3). Cuando esté aprobado, quien cambie algo de
+**Estado:** aprobado por A, B y C el 2026-12-08. Cuando esté aprobado, quien cambie algo de
 aquí abre un PR que lo diga, y los otros dos lo aprueban.
 
 Los nombres y las claves JSON van en inglés, como todo el código.
