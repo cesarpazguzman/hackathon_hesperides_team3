@@ -1,0 +1,189 @@
+{
+ "answer": "Con 10.000 € a un año, después de la retención del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
+ "verified": true,
+ "unsupported_numbers": [],
+ "incomplete": false,
+ "steps": [
+  {
+   "type": "tool",
+   "name": "get_metric",
+   "arguments": {
+    "key": "treasury_bill_12m"
+   },
+   "output": "{\"key\": \"treasury_bill_12m\", \"value\": 3.071, \"unit\": \"%\", \"name\": \"Letras del Tesoro a 12 meses: tipo medio de la última subasta (interés simple, base 360)\", \"date\": \"2026-12-01\", \"source\": \"Tesoro Público, resultado de la última subasta de Letras\", \"url\": \"https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/letras-del-tesoro\", \"retrieved\": \"2026-12-08\", \"price_pct\": 96.931, \"settlement_date\": \"2026-12-04\", \"maturity_date\": \"2027-12-10\", \"days\": 371, \"tae_pct\": 3.11, \"detail\": \"TAE 3,11 %: la que se compara con los depósitos\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "tool",
+   "name": "get_metric",
+   "arguments": {
+    "key": "deposit_12m"
+   },
+   "output": "{\"key\": \"deposit_12m\", \"value\": 2.39, \"date\": \"2026-10\", \"unit\": \"% TAE\", \"url\": \"https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv\", \"retrieved\": \"2026-12-08\", \"name\": \"Depósitos a plazo de hogares hasta 1 año: tipo medio de las nuevas operaciones\", \"source\": \"Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI2T0025 (TEDR)\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "tool",
+   "name": "get_metric",
+   "arguments": {
+    "key": "current_account"
+   },
+   "output": "{\"key\": \"current_account\", \"value\": 0.17, \"date\": \"2026-10\", \"unit\": \"% TAE\", \"url\": \"https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv\", \"retrieved\": \"2026-12-08\", \"name\": \"Depósitos a la vista de hogares (cuentas): tipo medio de las nuevas operaciones\", \"source\": \"Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI1T0010 (TEDR)\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "tool",
+   "name": "net_return",
+   "arguments": {
+    "amount": 10000,
+    "annual_rate_pct": 3.071,
+    "days": 371,
+    "day_count": 360
+   },
+   "output": "{\"amount\": 10000, \"annual_rate_pct\": 3.071, \"days\": 371, \"day_count\": 360, \"tax_pct\": 19, \"gross\": 316.48, \"tax\": 60.13, \"net\": 256.35, \"net_pct\": 2.56, \"unit\": \"EUR\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "tool",
+   "name": "net_return",
+   "arguments": {
+    "amount": 10000,
+    "annual_rate_pct": 2.39
+   },
+   "output": "{\"amount\": 10000, \"annual_rate_pct\": 2.39, \"days\": 365, \"day_count\": 365, \"tax_pct\": 19, \"gross\": 239.0, \"tax\": 45.41, \"net\": 193.59, \"net_pct\": 1.94, \"unit\": \"EUR\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "tool",
+   "name": "net_return",
+   "arguments": {
+    "amount": 10000,
+    "annual_rate_pct": 0.17
+   },
+   "output": "{\"amount\": 10000, \"annual_rate_pct\": 0.17, \"days\": 365, \"day_count\": 365, \"tax_pct\": 19, \"gross\": 17.0, \"tax\": 3.23, \"net\": 13.77, \"net_pct\": 0.14, \"unit\": \"EUR\"}",
+   "protocol": "MCP",
+   "seconds": 0.04
+  },
+  {
+   "type": "answer",
+   "text": "Con 10.000 € a un año, después de la retención del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
+   "unsupported_numbers": []
+  },
+  {
+   "type": "review",
+   "verdict": "approved",
+   "objections": []
+  }
+ ],
+ "tokens": {
+  "input": 7800,
+  "output": 900
+ },
+ "model": "respuesta-de-mentira",
+ "seconds": 7.05,
+ "review": {
+  "verdict": "approved",
+  "objections": [],
+  "checked_by": [
+   "code",
+   "llm"
+  ],
+  "model": "revisor-de-mentira",
+  "model_seconds": 2.1,
+  "seconds": 2.35,
+  "protocol": "A2A",
+  "corrected": false
+ },
+ "dialogue": [
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/list",
+   "summary": "5 herramientas",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "get_metric(key=\"treasury_bill_12m\")",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "get_metric(key=\"deposit_12m\")",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "get_metric(key=\"current_account\")",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "net_return(amount=10000, annual_rate_pct=3.071, days=371, day_count=360)",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "net_return(amount=10000, annual_rate_pct=2.39)",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "tools",
+   "protocol": "MCP",
+   "method": "tools/call",
+   "summary": "net_return(amount=10000, annual_rate_pct=0.17)",
+   "seconds": 0.04
+  },
+  {
+   "from": "analyst",
+   "to": "reviewer",
+   "protocol": "A2A",
+   "method": "message/send",
+   "summary": "Propuesta con 6 pruebas",
+   "seconds": 2.35,
+   "model_seconds": 2.1
+  },
+  {
+   "from": "reviewer",
+   "to": "analyst",
+   "protocol": "A2A",
+   "method": "result",
+   "summary": "Aprobada",
+   "seconds": 0
+  }
+ ],
+ "timing": {
+  "model_seconds": 6.4,
+  "transport_seconds": 0.53,
+  "harness_seconds": 0.12,
+  "total_seconds": 7.05,
+  "shares_pct": {
+   "model": 90.8,
+   "transport": 7.5,
+   "harness": 1.7
+  }
+ },
+ "sample": true
+}
