@@ -1,0 +1,54 @@
+{
+ "fetched_at": "2026-12-08T18:23:14.294884+00:00",
+ "value": {
+  "key": "hicp_headline_adjusted_index",
+  "name": "IPC armonizado general, índice desestacionalizado",
+  "unit": "índice",
+  "observations": [
+   {
+    "period": "2026-04",
+    "value": 102.64,
+    "provisional": false
+   },
+   {
+    "period": "2026-05",
+    "value": 102.64,
+    "provisional": false
+   },
+   {
+    "period": "2026-06",
+    "value": 102.56,
+    "provisional": false
+   },
+   {
+    "period": "2026-07",
+    "value": 103.04,
+    "provisional": false
+   },
+   {
+    "period": "2026-08",
+    "value": 103.52,
+    "provisional": false
+   },
+   {
+    "period": "2026-09",
+    "value": 104.17,
+    "provisional": false
+   },
+   {
+    "period": "2026-10",
+    "value": 104.54,
+    "provisional": false
+   },
+   {
+    "period": "2026-11",
+    "value": 104.43,
+    "provisional": false
+   }
+  ],
+  "provenance": {
+   "source": "BCE, portal de datos, serie HICP.M.U2.Y.000000.4F0.INX",
+   "url": "https://data-api.ecb.europa.eu/service/data/HICP/M.U2.Y.000000.4F0.INX?lastNObservations=8&format=csvdata"
+  }
+ }
+}

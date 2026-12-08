@@ -1,0 +1,37 @@
+{
+ "fetched_at": "2026-12-08T18:20:08.089093+00:00",
+ "value": {
+  "curve_id": "EUR.ESTR.1D",
+  "value_date": "2026-12-07",
+  "points": [
+   {
+    "tenor": "3M",
+    "maturity": "2027-03-07",
+    "days": 90,
+    "zero_rate_pct": 2.659273433078
+   },
+   {
+    "tenor": "6M",
+    "maturity": "2027-06-07",
+    "days": 182,
+    "zero_rate_pct": 2.754596995448
+   },
+   {
+    "tenor": "1Y",
+    "maturity": "2027-12-07",
+    "days": 365,
+    "zero_rate_pct": 2.859626551274
+   },
+   {
+    "tenor": "2Y",
+    "maturity": "2028-12-07",
+    "days": 731,
+    "zero_rate_pct": 2.890820285378
+   }
+  ],
+  "provenance": {
+   "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.ESTR.1D (tipo cero, capitalización continua, ACT/360)",
+   "url": "https://www.eurex.com/resource/blob/5815726/fb7f972ac421aa5fbbd1e4d301dd22c1/data/settlement-prices_20261207.csv"
+  }
+ }
+}

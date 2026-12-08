@@ -1,0 +1,54 @@
+{
+ "fetched_at": "2026-12-08T18:20:08.088614+00:00",
+ "value": {
+  "key": "hicp_core_adjusted_index",
+  "name": "IPC armonizado sin energía ni alimentos, índice desestacionalizado",
+  "unit": "índice",
+  "observations": [
+   {
+    "period": "2026-04",
+    "value": 101.89,
+    "provisional": false
+   },
+   {
+    "period": "2026-05",
+    "value": 102.09,
+    "provisional": false
+   },
+   {
+    "period": "2026-06",
+    "value": 102.27,
+    "provisional": false
+   },
+   {
+    "period": "2026-07",
+    "value": 102.56,
+    "provisional": false
+   },
+   {
+    "period": "2026-08",
+    "value": 102.76,
+    "provisional": false
+   },
+   {
+    "period": "2026-09",
+    "value": 103.01,
+    "provisional": false
+   },
+   {
+    "period": "2026-10",
+    "value": 103.24,
+    "provisional": false
+   },
+   {
+    "period": "2026-11",
+    "value": 103.25,
+    "provisional": false
+   }
+  ],
+  "provenance": {
+   "source": "BCE, portal de datos, serie HICP.M.U2.Y.XEF000.4F0.INX",
+   "url": "https://data-api.ecb.europa.eu/service/data/HICP/M.U2.Y.XEF000.4F0.INX?lastNObservations=8&format=csvdata"
+  }
+ }
+}

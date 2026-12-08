@@ -1,0 +1,164 @@
+{
+ "fetched_at": "2026-12-08T18:20:08.088717+00:00",
+ "value": {
+  "key": "unemployment_rate",
+  "name": "Tasa de paro, desestacionalizada",
+  "unit": "%",
+  "observations": [
+   {
+    "period": "2024-05",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2024-06",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2024-07",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2024-08",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2024-09",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2024-10",
+    "value": 6.2,
+    "provisional": false
+   },
+   {
+    "period": "2024-11",
+    "value": 6.2,
+    "provisional": false
+   },
+   {
+    "period": "2024-12",
+    "value": 6.2,
+    "provisional": false
+   },
+   {
+    "period": "2025-01",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-02",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-03",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-04",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-05",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-06",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-07",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-08",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-09",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-10",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-11",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-12",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2026-01",
+    "value": 6.3,
+    "provisional": false
+   },
+   {
+    "period": "2026-02",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-03",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-04",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-05",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-06",
+    "value": 6.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-07",
+    "value": 6.5,
+    "provisional": false
+   },
+   {
+    "period": "2026-08",
+    "value": 6.5,
+    "provisional": false
+   },
+   {
+    "period": "2026-09",
+    "value": 6.5,
+    "provisional": false
+   },
+   {
+    "period": "2026-10",
+    "value": 6.6,
+    "provisional": false
+   }
+  ],
+  "provenance": {
+   "source": "Eurostat, une_rt_m (geo=EA21, s_adj=SA, age=TOTAL, sex=T, unit=PC_ACT)",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?geo=EA21&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&lastTimePeriod=30"
+  }
+ }
+}

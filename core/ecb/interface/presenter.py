@@ -1,0 +1,147 @@
+"""La foto del día en JSON, tal como la verá un agente. Es el contrato de salida: si cambia su forma, se sube
+`SCHEMA_VERSION` (el analista y el revisor dependen de ella).
+
+Cada cifra lleva unidad, periodo, fuente, URL y estado («ok», «stale» o «missing»). Los valores se redondean aquí,
+al presentar, nunca antes. Los textos del BCE van resumidos: el texto completo es para el predictor, no para el
+analista (gastaría muchos tokens y cualquier número del texto pasaría por «verificado»).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from core.ecb.application.orchestrator import SourceKey
+from core.ecb.application.outlook import Outlook
+from core.ecb.application.refresh import SourceResult
+from core.ecb.domain.models import CentralBankText, Series, Status
+from core.ecb.domain.reports import (
+    GrowthMeasures, InflationMeasures, Measure, MeetingOdds, TaylorBand, UnemploymentMeasures,
+)
+
+SCHEMA_VERSION = "1.0"
+DECIMALS = 3
+EXCERPT_CHARS = 600
+
+
+def _round(value: float | None, decimals: int = DECIMALS) -> float | None:
+    return None if value is None else round(value, decimals)
+
+
+def _origin(result: SourceResult | None) -> dict[str, Any]:
+    """Fuente, URL y estado de la fuente de la que sale una cifra."""
+    if result is None or result.value is None:
+        return {"status": Status.MISSING.value}
+    provenance = getattr(result.value, "provenance", None)
+    origin = {"status": result.status.value}
+    if provenance is not None:
+        origin |= {"source": provenance.source, "url": provenance.url}
+    return origin
+
+
+def _measure(measure: Measure | None, result: SourceResult | None) -> dict[str, Any] | None:
+    if measure is None:
+        return None
+    return {"value": _round(measure.value), "unit": measure.unit, "period": measure.period,
+            "provisional": measure.provisional, **_origin(result)}
+
+
+def _latest(series: Series | None, result: SourceResult | None) -> dict[str, Any] | None:
+    if series is None:
+        return None
+    last = series.latest()
+    return {"value": _round(last.value), "unit": series.unit, "period": last.period, "name": series.name,
+            **_origin(result)}
+
+
+def _inflation(m: InflationMeasures | None, annual: SourceResult | None, index: SourceResult | None):
+    if m is None:
+        return None
+    return {"annual_rate": _measure(m.annual_rate, annual),
+            "annual_rate_change_3m": _measure(m.annual_rate_change_3m, annual),
+            "annual_rate_change_12m": _measure(m.annual_rate_change_12m, annual),
+            "annualized_3m": _measure(m.annualized_3m, index),
+            "annualized_3m_change": _measure(m.annualized_3m_change, index)}
+
+
+def _unemployment(m: UnemploymentMeasures | None, result: SourceResult | None):
+    if m is None:
+        return None
+    return {name: _measure(getattr(m, name), result) for name in (
+        "latest_month", "quarter_average", "quarter_change", "quarter_change_year", "annual_average", "annual_change")}
+
+
+def _growth(m: GrowthMeasures | None, result: SourceResult | None):
+    if m is None:
+        return None
+    return {name: _measure(getattr(m, name), result) for name in ("quarter_on_quarter", "annualized", "gap_to_trend")}
+
+
+def _band(band: TaylorBand) -> dict[str, Any]:
+    return {"inflation_measure": band.inflation_measure, "inflation_horizon": band.inflation_horizon,
+            "inflation_pct": _round(band.inflation.value), "inflation_period": band.inflation.period,
+            "growth_pct": _round(band.growth.value), "growth_period": band.growth.period,
+            "rate_low_pct": _round(band.low), "rate_central_pct": _round(band.central),
+            "rate_high_pct": _round(band.high),
+            "central_minus_deposit_rate_pp": _round(band.distance_to_policy_rate)}
+
+
+def _odds(odds: MeetingOdds) -> dict[str, Any]:
+    return {"venue": odds.venue, "meeting_date": odds.meeting_date.isoformat(), "url": odds.url,
+            "outcomes": [{"outcome": p.outcome.value, "probability_pct": _round(p.probability * 100, 1),
+                          "price": _round(p.price, 4), "bid": _round(p.bid, 4), "ask": _round(p.ask, 4),
+                          "volume": _round(p.volume, 0)} for p in odds.probabilities]}
+
+
+def _excerpt(text: str) -> str:
+    if len(text) <= EXCERPT_CHARS:
+        return text
+    cut = text[:EXCERPT_CHARS]
+    return cut[:cut.rfind(". ") + 1] or cut
+
+
+def _text(text: CentralBankText | None, result: SourceResult | None) -> dict[str, Any] | None:
+    if text is None:
+        return None
+    return {"title": text.title, "published": text.published.isoformat(), "meeting": text.meeting, "url": text.url,
+            "excerpt": _excerpt(text.text), "status": result.status.value if result else Status.MISSING.value}
+
+
+def present(outlook: Outlook) -> dict[str, Any]:
+    src = outlook.source
+    rule = outlook.taylor_rule
+    curve = outlook.ois_curve
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": outlook.generated_at.isoformat(),
+        "notes": list(outlook.notes),
+        "warnings": list(outlook.warnings()),
+        "policy": {
+            "deposit_facility_rate": _latest(outlook.deposit_facility_rate, src(SourceKey.DEPOSIT_RATE)),
+            "estr": _latest(outlook.estr, src(SourceKey.ESTR)),
+            "next_meetings": [d.isoformat() for d in outlook.next_meetings],
+        },
+        "ois_curve": None if curve is None else {
+            "curve_id": curve.curve_id, "value_date": curve.value_date.isoformat(),
+            "convention": "tipo cero, capitalización continua, base ACT/360",
+            "points": [{"tenor": p.tenor, "maturity": p.maturity.isoformat(), "days": p.days,
+                        "zero_rate_pct": _round(p.zero_rate_pct, 4)} for p in curve.points],
+            **_origin(src(SourceKey.OIS_CURVE))},
+        "inflation": {
+            "headline": _inflation(outlook.inflation.headline, src(SourceKey.HEADLINE_ANNUAL),
+                                   src(SourceKey.HEADLINE_INDEX)),
+            "core": _inflation(outlook.inflation.core, src(SourceKey.CORE_ANNUAL), src(SourceKey.CORE_INDEX))},
+        "unemployment": _unemployment(outlook.unemployment, src(SourceKey.UNEMPLOYMENT)),
+        "growth": _growth(outlook.growth, src(SourceKey.REAL_GDP)),
+        "taylor": {
+            "r_star_pct": {"low": rule.r_star_low, "central": rule.r_star_central, "high": rule.r_star_high},
+            "inflation_target_pct": rule.inflation_target, "trend_growth_pct": rule.trend_growth,
+            "bands": [_band(b) for b in outlook.taylor_bands]},
+        "prediction_markets": [_odds(o) for o in outlook.market_odds],
+        "central_bank_texts": {
+            "statement": _text(outlook.statement, src(SourceKey.STATEMENT)),
+            "account": _text(outlook.account, src(SourceKey.ACCOUNT))},
+        "sources": [{"key": s.key, "label": s.label, "status": s.status.value, "from_cache": s.from_cache,
+                     "fetched_at": s.fetched_at.isoformat() if s.fetched_at else None,
+                     "seconds": _round(s.seconds)} for s in outlook.sources],
+        "refresh_seconds": _round(outlook.refresh_seconds),
+    }
