@@ -37,6 +37,9 @@ function renderTrace(result) {
     const item = document.createElement("li");
     if (step.type === "tool") item.textContent = `${step.name}(${JSON.stringify(step.arguments)}) → ${step.output}`;
     else if (step.type === "warning") item.textContent = `Aviso del arnés: ${step.text}`;
+    else if (step.type === "review") item.textContent = step.verdict === "approved"
+      ? "Revisor (A2A): aprobada"
+      : `Revisor (A2A): ${step.objections.map((o) => `${o.claim} → ${o.reason}`).join("; ") || "sin veredicto"}`;
     else item.textContent = `Respuesta${step.unsupported_numbers.length ? " con cifras sin respaldo: " + step.unsupported_numbers.join(", ") : " comprobada"}`;
     return item;
   }));
