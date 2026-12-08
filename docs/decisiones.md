@@ -5,17 +5,67 @@ Una línea por decisión, con el porqué. Fecha y quién.
 
 ## Qué construimos
 
-- **Problema y usuario:** [una frase: «resuelve X para Y»]
-- **Qué entra:** […]
-- **Qué NO entra (a propósito):** […]
-- **Precalculado:** […]   **Al usarlo:** […]
-- **La persona hace falta en:** […]
+Decidido el 2026-12-08 a las 14:15 sobre la propuesta de `PLAN.md`. Lo escribe A (mfdezvicente).
+
+- **Problema y usuario:** resuelve **«¿dónde dejo mis ahorros a 12 meses?»** para un **ahorrador particular residente
+  en España** que tiene, por ejemplo, 10.000 € y duda entre **Letras del Tesoro a 12 meses, un depósito a plazo a 1
+  año o dejarlo en la cuenta**. La decisión que toma: en cuál de las tres lo pone.
+- **Qué entra:** las tres opciones, para el importe y el plazo del usuario, con lo que gana **bruto**, **neto**
+  (después de impuestos) y **real** (después de la inflación). Si el usuario escribe el tipo que le ofrece su banco,
+  se calcula con ese tipo.
+- **Qué NO entra (a propósito):** fondos, bolsa, cripto y bonos a más de 12 meses; recomendaciones personalizadas
+  («compra X»); la situación fiscal completa del usuario (ver la simplificación fiscal abajo); el punto 3 del
+  enunciado (varios agentes escribiendo a la vez). Menos es más.
+- **Precalculado:** los datos oficiales (tipo de la última subasta de Letras a 12 meses, tipo medio de los depósitos
+  nuevos a 1 año, IPC interanual), cada uno con URL y fecha, en `data/panel.json` con `scripts/precompute.py`.
+  **Al usarlo:** las cuentas para el importe y el plazo del usuario (`net_return`, `real_return`), la redacción del
+  analista y la revisión del revisor.
+- **La persona hace falta en:** la decisión final, que es del ahorrador: el producto compara, no recomienda. Y en
+  nuestro lado, en revisar a mano el banco de preguntas de evaluación antes de congelarlo.
 
 ## Convenciones del problema
 
 (Lo que en el chat dio Sharpes de 0,59, 0,70 y 0,72 según quién: fechas, precios, unidades, periodos, redondeo.)
+Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
 
-- […]
+**Letras del Tesoro**
+- Se emiten **al descuento**, con nominal de 1.000 € por letra: se paga menos y al vencimiento se cobran 1.000 €.
+- Precio por letra: `P = 1000 / (1 + i · d / 360)`, con `i` el **tipo medio** de la subasta (no el marginal) y `d`
+  los días reales entre el desembolso y el vencimiento (interés simple, base 360, plazo de hasta un año).
+- TAE: `(1000 / P) ^ (365 / d) − 1`.
+- **Comprobado con la subasta del 1-12-2026:** tipo medio 3,071 % y precio medio publicado 96,931 % del nominal. Con
+  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican.
+- Rendimiento = 1.000 € − precio pagado (menos comisiones, si el canal las cobra).
+
+**Depósito a plazo**
+- Se usa el **TIN** con interés simple y base 365, pagado al vencimiento: `bruto = importe · TIN · días / 365`. Si el
+  dato que tenemos es una TAE, se dice.
+- Cubierto por el Fondo de Garantía de Depósitos hasta 100.000 € por titular y entidad.
+
+**Cuenta**
+- Tipo de la cuenta, con la misma fórmula que el depósito. Liquidez inmediata: es la referencia.
+
+**Impuestos (lo que más se equivoca)**
+- La **retención no es el impuesto**: es un pago a cuenta del IRPF.
+- **Depósito y cuenta:** el banco retiene un 19 % al pagar los intereses.
+- **Letras del Tesoro:** para personas físicas **no llevan retención** (art. 75.3 del Reglamento del IRPF). Tributan
+  igual en la base del ahorro, en la declaración del año en que vencen.
+- Neto que enseñamos = bruto − **cuota del IRPF del ahorro** con la escala: 19 % hasta 6.000 €; 21 % de 6.000 a
+  50.000 €; 23 % de 50.000 a 200.000 €; 27 % de 200.000 a 300.000 €; 30 % desde 300.000 €. Escala a confirmar en la
+  Agencia Tributaria antes de la defensa.
+- **Simplificación (se dice en la respuesta):** el rendimiento de esta inversión se trata como el único del ahorro en
+  ese año. Para 10.000 € a un 3 % son unos 300 €, así que el tipo es un 19 % en las tres opciones; la diferencia está
+  en **cuándo** se paga: retenido al cobrar en el depósito y en la declaración en las Letras.
+
+**Inflación y rentabilidad real**
+- Real = `(1 + neto %) / (1 + inflación) − 1` (Fisher exacta, no la resta).
+- Inflación: el **último IPC interanual publicado por el INE**, con su fecha. Supuesto que se dice: la inflación de
+  los próximos 12 meses es parecida a la última conocida.
+
+**Fechas, unidades y redondeo**
+- Cada cifra lleva unidad, fecha del dato y fuente (URL).
+- Euros con 2 decimales. Porcentajes con 2 decimales; los tipos de subasta con 3, como los publica el Tesoro.
+- Plazo «12 meses» = los días reales de la Letra (unos 364 o 371 según la emisión); para el depósito, 365.
 
 ## Stack y alternativas
 
@@ -31,7 +81,7 @@ Una línea por decisión, con el porqué. Fecha y quién.
 
 | Persona | Agente | Modelo |
 |---|---|---|
-| A | […] | […] |
+| A (mfdezvicente) | Claude Code (app de escritorio) | Claude Opus 5.5 |
 | B | […] | […] |
 | C | […] | […] |
 
