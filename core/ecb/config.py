@@ -96,6 +96,24 @@ MARKETS_NOTE = ("Kalshi y Polymarket están bloqueados en España por la Direcci
                 "Las probabilidades están NORMALIZADAS (los resultados de cada reunión suman 100 %) a partir del "
                 "punto medio entre oferta y demanda; dependen de la liquidez de cada mercado.")
 
+# ---------- predictor (Kimi, de Moonshot) ----------
+# La clave, en la variable de entorno KIMI_API_KEY (.env de la raíz o Vercel). Nunca aquí.
+KIMI_API_BASE = "https://api.moonshot.ai/v1"
+KIMI_MODEL = "kimi-k3.1-pro"           # se puede cambiar con la variable de entorno KIMI_MODEL
+KIMI_MAX_TOKENS = 16000                # incluye el razonamiento del modelo, que cuenta como salida
+KIMI_TIMEOUT_SECONDS = 120.0           # entre dos trozos de la respuesta (se pide en streaming)
+KIMI_DEADLINE_SECONDS = 900.0          # tope total: razona durante minutos, por eso no se llama al preguntar
+KIMI_RETRIES = 0                       # nunca reintentar: un POST repetido se cobra dos veces
+PREDICTION_MAX_AGE_DAYS = 3            # a partir de aquí la predicción guardada sale como «stale»
+# De las actas, al predictor solo van las secciones de la decisión (encabezados del acta del 26-11-2026).
+ACCOUNT_SECTIONS = ("Monetary policy considerations and policy options",
+                    "Monetary policy stance and policy considerations",
+                    "Monetary policy decisions and communication")
+ACCOUNT_HEADINGS = ("Financial market developments",
+                    "The global environment and economic and monetary developments in the euro area",
+                    *ACCOUNT_SECTIONS, "Economic, monetary and financial analyses", "Members")
+MAX_DOCUMENT_CHARS = 40000
+
 # ---------- regla de Taylor (variante con brecha de crecimiento) ----------
 # r* real: banda de -0,5 % a +0,5 % (BCE, Economic Bulletin 1/2025, recuadro de Brand, Lisack y Mazelis).
 R_STAR_LOW, R_STAR_CENTRAL, R_STAR_HIGH = -0.5, 0.0, 0.5

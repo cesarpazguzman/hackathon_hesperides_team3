@@ -11,7 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
-from core.ecb.composition import build_orchestrator
+from core.ecb.composition import build_daily_prediction, build_orchestrator
 from core.ecb.interface.presenter import present
 
 
@@ -21,7 +21,8 @@ def main() -> None:
     parser.add_argument("--budget", type=float, help="segundos máximos para refrescar las fuentes")
     args = parser.parse_args()
     outlook = build_orchestrator(cache_directory=args.cache_dir, budget_seconds=args.budget).build()
-    print(json.dumps(present(outlook), ensure_ascii=False, indent=2))
+    prediction = build_daily_prediction(cache_directory=args.cache_dir).view()   # solo lee la guardada
+    print(json.dumps(present(outlook, prediction), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

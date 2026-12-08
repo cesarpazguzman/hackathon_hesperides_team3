@@ -65,6 +65,14 @@ class InflationSwapSource(Protocol):
     def hicp_inflation_swap_curve(self) -> InflationSwapCurve: ...
 
 
+class LanguageModel(Protocol):
+    """Un modelo que contesta con un objeto JSON (como texto). `model` lo identifica en la predicción guardada."""
+
+    model: str
+
+    def complete_json(self, system: str, user: str) -> str: ...
+
+
 class MeetingCalendarSource(Protocol):
     def meeting_calendar(self) -> MeetingCalendar: ...
 

@@ -1,0 +1,114 @@
+{
+ "fetched_at": "2026-12-08T21:12:48.350941+00:00",
+ "value": {
+  "as_of": "2026-12-08",
+  "snapshot_generated_at": "2026-12-08T21:07:29.530825+00:00",
+  "meeting_date": "2026-12-17",
+  "direction": "hike",
+  "confidence": 0.9,
+  "probabilities": {
+   "hike": 0.93,
+   "hold": 0.065,
+   "cut": 0.005
+  },
+  "summary": "Estimo que el BCE subirá el tipo de la facilidad de depósito en la reunión del 17 de diciembre de 2026. El sesgo restrictivo de las actas, la inflación general todavía muy por encima del objetivo y las contundentes señales de mercado pesan más que la reciente moderación de la inflación subyacente y los riesgos para el crecimiento. Es una estimación, no una certeza.",
+  "drivers": [
+   {
+    "explanation": "Las actas de la reunión del 28-29 de octubre, publicadas el 26 de noviembre, contienen la señal cualitativa más directa: un gran número de miembros ya habría podido apoyar una subida y se planteó esperar y reevaluar la situación en diciembre. La comunicación debía transmitir que otra subida probablemente sería necesaria salvo una mejora significativa de la perspectiva de inflación. El comunicado mantuvo el depósito en 2,50 % y evitó precomprometerse, pero la pausa parece principalmente una espera para disponer de más información, no un cambio de sesgo.",
+    "evidence": [
+     "central_bank_texts.account",
+     "central_bank_texts.statement",
+     "policy.deposit_facility_rate.value"
+    ]
+   },
+   {
+    "explanation": "La inflación general interanual fue del 3,7 % en noviembre de 2026, con aumentos de 0,5 pp en tres meses y de 1,6 pp en doce meses; la tasa a tres meses anualizada fue del 3,563 %. La subyacente interanual se mantuvo en el 2,4 %, por encima del objetivo. Aunque estos datos conviven con una desaceleración subyacente de corto plazo, la persistencia de la inflación general y los riesgos de efectos indirectos y de segunda ronda descritos por el BCE impiden considerar resuelto el problema inflacionario.",
+    "evidence": [
+     "inflation.headline.annual_rate.value",
+     "inflation.headline.annual_rate_change_3m.value",
+     "inflation.headline.annual_rate_change_12m.value",
+     "inflation.headline.annualized_3m.value",
+     "inflation.core.annual_rate.value",
+     "central_bank_texts.account"
+    ]
+   },
+   {
+    "explanation": "Los mercados de predicción para esta misma reunión respaldan con mucha fuerza una subida: las probabilidades normalizadas por dirección son del 95,6 % en Kalshi y del 97,6 % en Polymarket. Además, los resultados correspondientes a una subida de 25 pb concentran el 94,1 % y el 96,2 %, respectivamente. Son señales derivadas de precios y dependientes de la liquidez, pero su coincidencia refuerza la conclusión.",
+    "evidence": [
+     "prediction_markets[0].direction_probability_pct.hike",
+     "prediction_markets[1].direction_probability_pct.hike",
+     "prediction_markets[0].outcomes[2].probability_pct",
+     "prediction_markets[1].outcomes[3].probability_pct"
+    ]
+   },
+   {
+    "explanation": "La curva OIS también descuenta una senda ascendente de tipos. El forward del tramo 0M-3M es del 2,6593 %, un 0,2143 pp por encima del €STR actual y un 0,1593 pp por encima del tipo de depósito; los forwards posteriores son más altos. Esto es compatible con endurecimiento monetario, pero son tipos medios por tramo con primas a plazo: no representan probabilidades ni permiten asignar un tipo exacto a la fecha posterior a la reunión.",
+    "evidence": [
+     "ois_curve.forwards[0].forward_rate_pct",
+     "ois_curve.forwards[0].minus_estr_pp",
+     "ois_curve.forwards[0].minus_deposit_rate_pp",
+     "ois_curve.forwards[1].forward_rate_pct",
+     "policy.estr.value"
+    ]
+   },
+   {
+    "explanation": "Como referencia orientativa, y no como pronóstico, doy más peso a la banda de Taylor basada en la inflación subyacente interanual, porque las actas otorgan un papel central a la dinámica subyacente y a la estabilización de la inflación en el medio plazo. Su tipo central es del 2,637 %, solo 0,137 pp por encima del depósito. Las bandas con inflación general tienen centrales del 4,587 % y del 4,382 %, pero reflejan en gran medida el shock energético y no constituyen una prescripción de llevar los tipos a esos niveles. En conjunto, la referencia es compatible con un endurecimiento adicional y medido.",
+    "evidence": [
+     "taylor.bands[2].rate_central_pct",
+     "taylor.bands[2].central_minus_deposit_rate_pp",
+     "taylor.bands[0].rate_central_pct",
+     "taylor.bands[1].rate_central_pct"
+    ]
+   }
+  ],
+  "counterarguments": [
+   {
+    "explanation": "La inflación subyacente a tres meses anualizada bajó al 1,921 %, con una variación de -0,73 pp, mientras que la subyacente interanual no cambió en tres ni en doce meses. La banda de Taylor correspondiente a esa medida de corto plazo tiene un central del 1,919 %, 0,581 pp por debajo del depósito. Junto con la ausencia de una respuesta material de los salarios señalada en las actas, esto es el principal argumento para mantener tipos o actuar con cautela.",
+    "evidence": [
+     "inflation.core.annualized_3m.value",
+     "inflation.core.annualized_3m_change.value",
+     "inflation.core.annual_rate_change_3m.value",
+     "inflation.core.annual_rate_change_12m.value",
+     "taylor.bands[3].rate_central_pct",
+     "taylor.bands[3].central_minus_deposit_rate_pp",
+     "central_bank_texts.account"
+    ]
+   },
+   {
+    "explanation": "Los swaps sitúan la inflación implícita en el 2,097 % para 2026-09/2027-09 y en el 2,071 % para 2026-09/2028-09, apenas 0,097 pp y 0,071 pp por encima del objetivo. Esto respalda la idea de expectativas de medio plazo próximas al 2 % y reduce la necesidad de extrapolar indefinidamente el shock general. No obstante, incluyen primas, utilizan un índice con desfase y no son previsiones puras; el plazo de seis meses también contiene estacionalidad.",
+    "evidence": [
+     "inflation_swaps.tenors[1].implied_inflation.value",
+     "inflation_swaps.tenors[1].gap_to_target.value",
+     "inflation_swaps.tenors[2].implied_inflation.value",
+     "inflation_swaps.tenors[2].gap_to_target.value",
+     "inflation_swaps.tenors[0].implied_inflation.period"
+    ]
+   },
+   {
+    "explanation": "El crecimiento y el mercado laboral aconsejan evitar una respuesta excesiva. El PIB del tercer trimestre creció a un ritmo anualizado del 1,575 %, solo 0,075 pp por encima de la referencia de tendencia, mientras que el paro de octubre fue del 6,6 %, frente a una media trimestral del 6,5 % en el tercer trimestre. Las actas también destacan riesgos a la baja para el crecimiento y un endurecimiento de las condiciones financieras y crediticias que ya pesa sobre la demanda y la inflación.",
+    "evidence": [
+     "growth.annualized.value",
+     "growth.gap_to_trend.value",
+     "unemployment.latest_month.value",
+     "unemployment.quarter_average.value",
+     "unemployment.quarter_change.value",
+     "unemployment.quarter_change_year.value",
+     "central_bank_texts.account"
+    ]
+   }
+  ],
+  "market_comparison": "Coincido con la dirección dominante en Kalshi y Polymarket para el 17 de diciembre: una subida, con probabilidades normalizadas del 95,6 % y del 97,6 %, respectivamente. Mi estimación es algo menos taxativa porque la subyacente de corto plazo se ha moderado, persisten los riesgos de crecimiento y no se dispone todavía de las proyecciones de diciembre. La senda alcista de la curva OIS es compatible con esa lectura, pero no la trato como una probabilidad de subida ni como una cotización exacta del tipo posterior a la reunión.",
+  "uncertainties": [
+   "Las tasas interanuales de inflación general y subyacente de noviembre de 2026, así como sus variaciones, están marcadas como provisionales.",
+   "No se incluyen las nuevas proyecciones del Eurosistema de diciembre, a las que las actas atribuían relevancia para reevaluar la decisión, ni documentos del BCE posteriores a las actas publicadas el 26 de noviembre.",
+   "La curva OIS y los swaps tienen fecha de valor 2026-12-07. Los forwards contienen primas a plazo y abarcan varios meses, por lo que no aíslan la decisión de una reunión concreta.",
+   "La inflación implícita de los swaps contiene primas de riesgo y liquidez, parte de un índice base de septiembre de 2026 con tres meses de retraso y presenta estacionalidad en el plazo de seis meses.",
+   "Las probabilidades de Kalshi y Polymarket están normalizadas y pueden verse afectadas por la liquidez; no constituyen certezas."
+  ],
+  "model": "kimi-k3.1-pro",
+  "validation_notes": [
+   "Actas enviadas al modelo: secciones Monetary policy considerations and policy options, Monetary policy stance and policy considerations, Monetary policy decisions and communication (25689 de 74469 caracteres)."
+  ],
+  "unverified_numbers": []
+ }
+}

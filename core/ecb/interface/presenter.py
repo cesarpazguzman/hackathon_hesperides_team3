@@ -10,16 +10,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from core.ecb.application.daily_prediction import PredictionView
 from core.ecb.application.orchestrator import SourceKey
 from core.ecb.application.outlook import Outlook
 from core.ecb.application.refresh import SourceResult
 from core.ecb.domain.models import CentralBankText, InflationSwapCurve, Series, Status
+from core.ecb.domain.prediction import Argument
 from core.ecb.domain.reports import (
     GrowthMeasures, InflationExpectation, InflationMeasures, Measure, MeetingOdds, TaylorBand, UnemploymentMeasures,
 )
 
-SCHEMA_VERSION = "1.2"   # 1.1: «inflation_swaps». 1.2: forwards OIS frente a depósito/€STR, mercados por dirección
+SCHEMA_VERSION = "1.2"   # 1.1: «inflation_swaps». 1.2: forwards OIS frente a depósito/€STR, mercados por dirección,
+#                          «prediction»
 DECIMALS = 3
+PREDICTION_NOTE = ("Opinión de un modelo (Kimi) con la foto de datos de «as_of»: no es una previsión oficial ni una "
+                   "certeza, y sus probabilidades no están calibradas. Python comprobó sus rutas de evidencia y sus "
+                   "cifras (ver «validation_notes» y «unverified_numbers»).")
 EXCERPT_CHARS = 600
 
 
@@ -125,7 +131,31 @@ def _text(text: CentralBankText | None, result: SourceResult | None) -> dict[str
             "excerpt": _excerpt(text.text), "status": result.status.value if result else Status.MISSING.value}
 
 
-def present(outlook: Outlook) -> dict[str, Any]:
+def _arguments(arguments: tuple[Argument, ...]) -> list[dict[str, Any]]:
+    return [{"explanation": a.explanation, "evidence": list(a.evidence)} for a in arguments]
+
+
+def _prediction(view: PredictionView) -> dict[str, Any]:
+    section: dict[str, Any] = {"status": view.status.value, "warnings": list(view.warnings), "note": PREDICTION_NOTE}
+    p = view.prediction
+    if p is None:
+        return section
+    probabilities = p.probabilities
+    return section | {
+        "as_of": p.as_of.isoformat(), "model": p.model,
+        "made_at": view.fetched_at.isoformat() if view.fetched_at else None,
+        "meeting_date": p.meeting_date.isoformat() if p.meeting_date else None,
+        "direction": p.direction.value, "confidence": _round(p.confidence, 2),
+        "probabilities": None if probabilities is None else {
+            "hike": _round(probabilities.hike, 2), "hold": _round(probabilities.hold, 2),
+            "cut": _round(probabilities.cut, 2)},
+        "summary": p.summary, "drivers": _arguments(p.drivers), "counterarguments": _arguments(p.counterarguments),
+        "market_comparison": p.market_comparison, "uncertainties": list(p.uncertainties),
+        "validation_notes": list(p.validation_notes), "unverified_numbers": list(p.unverified_numbers)}
+
+
+def present(outlook: Outlook, prediction: PredictionView | None = None) -> dict[str, Any]:
+    """La foto del día. Con `prediction`, añade la de Kimi (el paquete que RECIBE Kimi se hace sin ella)."""
     src = outlook.source
     rule = outlook.taylor_rule
     curve = outlook.ois_curve
@@ -178,4 +208,6 @@ def present(outlook: Outlook) -> dict[str, Any]:
                      "seconds": _round(s.seconds)} for s in outlook.sources],
         "refresh_seconds": _round(outlook.refresh_seconds),
     }
+    if prediction is not None:
+        view["prediction"] = _prediction(prediction)
     return view

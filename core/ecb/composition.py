@@ -12,16 +12,20 @@ from pathlib import Path
 
 from core.ecb import config
 from core.ecb.application.orchestrator import EcbSources, OutlookOrchestrator
+from core.ecb.application.daily_prediction import DailyPrediction
 from core.ecb.application.ports import Clock
 from core.ecb.application.refresh import SourceRefresher
+from core.ecb.application.use_cases.predict import PredictNextDecision
 from core.ecb.domain.taylor import TaylorRule
+from core.ecb.domain.texts import SectionFocus
 from core.ecb.infrastructure.clock import SystemClock
 from core.ecb.infrastructure.ecb_data import EcbAdjustedPrices, EcbDataClient, EcbMonetaryRates
 from core.ecb.infrastructure.ecb_website import EcbWebsite
 from core.ecb.infrastructure.eurex import EurexInflationSwaps, EurexOisCurve
 from core.ecb.infrastructure.eurostat import EurostatClient, EurostatInflation, EurostatRealGdp, EurostatUnemployment
 from core.ecb.infrastructure.file_cache import JsonFileCache
-from core.ecb.infrastructure.http import HttpGateway, UrllibHttpGateway
+from core.ecb.infrastructure.http import HttpGateway, JsonPoster, UrllibHttpGateway
+from core.ecb.infrastructure.kimi import KimiChat
 from core.ecb.infrastructure.kalshi import KalshiEcbMarkets
 from core.ecb.infrastructure.polymarket import PolymarketEcbMarkets
 
@@ -77,3 +81,20 @@ def build_orchestrator(cache_directory: Path | None = None, budget_seconds: floa
         budget_seconds=config.REFRESH_BUDGET_SECONDS if budget_seconds is None else budget_seconds,
         notes=(config.COMPOSITION_NOTE, config.TAYLOR_NOTE, config.INFLATION_SWAPS_NOTE, config.MARKETS_NOTE),
     )
+
+
+def build_daily_prediction(cache_directory: Path | None = None, http: JsonPoster | None = None,
+                           clock: Clock | None = None) -> DailyPrediction:
+    """La predicción del día. Sin KIMI_API_KEY se puede leer la guardada, pero no hacer una nueva."""
+    api_key = os.environ.get("KIMI_API_KEY", "").strip()
+    predictor = None
+    if api_key:
+        http = http or UrllibHttpGateway(config.KIMI_TIMEOUT_SECONDS, config.KIMI_RETRIES,
+                                         config.HTTP_BACKOFF_SECONDS, config.HTTP_USER_AGENT)
+        model = os.environ.get("KIMI_MODEL", "").strip() or config.KIMI_MODEL
+        focus = SectionFocus(config.ACCOUNT_SECTIONS, config.ACCOUNT_HEADINGS, config.MAX_DOCUMENT_CHARS)
+        predictor = PredictNextDecision(
+            KimiChat(http, config.KIMI_API_BASE, api_key, model, config.KIMI_MAX_TOKENS,
+                     config.KIMI_DEADLINE_SECONDS), focus)
+    cache = JsonFileCache(cache_directory or default_cache_directory(), SEED_DIRECTORY)
+    return DailyPrediction(predictor, cache, clock or SystemClock(), config.PREDICTION_MAX_AGE_DAYS)

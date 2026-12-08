@@ -93,10 +93,16 @@ class SourceRefresher:
 
     def _load(self, spec: SourceSpec[T]) -> CacheEntry[T] | None:
         try:
-            return self._cache.load(spec.key, spec.value_type)
+            entry = self._cache.load(spec.key, spec.value_type)
         except Exception as error:  # noqa: BLE001 - una copia ilegible es como no tener copia
             print(f"[ecb] caché de {spec.key} ilegible: {error}", file=sys.stderr, flush=True)
             return None
+        if entry is not None and entry.fetched_at > self._clock.now():
+            # Una copia descargada «en el futuro» (p. ej. la semilla con un reloj en el pasado) traería datos
+            # posteriores a la fecha de corte: se ignora.
+            print(f"[ecb] caché de {spec.key} posterior al reloj: se ignora", file=sys.stderr, flush=True)
+            return None
+        return entry
 
     def _save(self, spec: SourceSpec[T], entry: CacheEntry[T]) -> None:
         try:
