@@ -34,8 +34,8 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
   los días reales entre el desembolso y el vencimiento (interés simple, base 360, plazo de hasta un año).
 - **Para compararla con la TAE de un depósito:** `TAE = (1000 / P) ^ (365 / d) − 1 = (1 + i · d / 360) ^ (365 / d) − 1`.
 - **Comprobado con la subasta del 1-12-2026:** tipo medio 3,071 % y precio medio publicado 96,931 % del nominal. Con
-  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican. **Ojo: `d = 371` está deducido del
-  precio, no de las fechas.** Pendiente de confirmar con las fechas de emisión y vencimiento del Tesoro.
+  `d = 371`, la fórmula da 96,932 % y una TAE del 3,113 %, la misma que publican. **`d = 371` confirmado con las
+  fechas del Tesoro:** liquidación el 04/12/2026 y vencimiento el 10/12/2027.
 - Con datos oficiales se usa el **precio medio publicado** (el Tesoro lo redondea a 3 decimales), no el recalculado.
   La fórmula solo se usa cuando el usuario da su propio tipo.
 - **En `net_return`, `amount` es lo que se paga** (el contrato) y las Letras van con `day_count=360`. Como
@@ -53,8 +53,22 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
   ese.
 - El dato del Banco de España llega con uno o dos meses de retraso: se enseña la **fecha del dato** y la de
   publicación.
-- **Pendiente de acordar con B:** en el contrato, `deposit_12m` es la serie «de 1 a 2 años». Para un depósito a 12
-  meses encaja mejor «hasta 1 año», que incluye el año justo. Lo propone A en el PR #8.
+- **Serie elegida: «hasta 1 año»**, no «de 1 a 2 años» como decía el contrato: un depósito a 12 meses está en la
+  primera. No es un detalle: en octubre de 2026 la primera da 2,39 % y la segunda 1,94 %. Propuesto por A en el PR #8.
+
+**Fuentes (las descarga `scripts/precompute.py`; copias en `data/raw/`)**
+
+| Cifra | Fuente | Cómo se obtiene | Último dato |
+|---|---|---|---|
+| Letras 12 meses | [Tesoro Público, resultado de la última subasta](https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/letras-del-tesoro) | A mano en `data/raw/tesoro_letras_12m.csv`: la web se pinta con JavaScript | Subasta 01/12/2026: 3,071 % |
+| Depósito hasta 1 año | [Banco de España, tabla 19.7](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv), serie `DN_1TI2T0025` (TEDR, hogares, nuevas operaciones) | CSV automático | Octubre 2026: 2,39 % |
+| Cuenta (a la vista) | La misma tabla, serie `DN_1TI1T0010` | CSV automático | Octubre 2026: 0,17 % |
+| IPC anual | [INE, API, serie IPC290750](https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290750?nult=1&tip=A) | JSON automático | Noviembre 2026 (indicador adelantado): 4,1 % |
+
+- Si una descarga falla, se usa la última copia de `data/raw/` y el panel lo dice (`"retrieved": "copia guardada"`).
+- El IPC de noviembre es el **indicador adelantado**; el definitivo sale a mediados de diciembre. Se dice en el nombre.
+- **Lo que cambia la decisión:** con la inflación al 4,1 %, las tres opciones dan **rentabilidad real negativa**. El
+  producto no puede decir «ganas dinero»: dice cuál pierde menos poder de compra.
 - Cubierto por el Fondo de Garantía de Depósitos hasta 100.000 € por titular y entidad.
 
 **Unidades en las herramientas (para que la verificación de cifras no falle)**
@@ -105,10 +119,13 @@ panel con estas claves:
 | `key` | Qué es | `unit` |
 |---|---|---|
 | `treasury_bill_12m` | Tipo medio de la última subasta de Letras del Tesoro a 12 meses | `%` |
-| `deposit_12m` | Tipo medio de los depósitos nuevos de hogares, de 1 a 2 años | `% TAE` |
+| `deposit_12m` | Tipo medio de los depósitos nuevos de hogares, ~~de 1 a 2 años~~ **hasta 1 año** (cambio de A, #8) | `% TAE` |
+| `current_account` | **Nueva (A, #8):** tipo medio de los depósitos a la vista de hogares, para la opción «dejarlo en la cuenta» | `% TAE` |
 | `cpi_yoy` | IPC, variación anual | `%` |
 
 Cada métrica lleva `{"key", "name", "value", "unit", "date", "source", "url"}`. Es lo que hay ahora más `url`.
+Además, todas llevan `retrieved` (cuándo se descargó) y `treasury_bill_12m` lleva `price_pct`, `settlement_date`,
+`maturity_date`, `days` y `tae_pct`, para que el agente no tenga que calcular los días ni la TAE (añadidos por A, #8).
 
 Las herramientas nuevas, en `core/tools.py` con `@tool`, son dos:
 
