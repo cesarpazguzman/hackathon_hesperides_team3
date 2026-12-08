@@ -9,19 +9,23 @@ El problema está en `docs/enunciado.md`; lo que hemos decidido construir, en `d
 proponer nada.** Si contradicen este archivo, manda `docs/decisiones.md`.
 
 Una web en Vercel (FastAPI + HTML) con dos partes:
-- **Precalculado** (`precalcular.py` -> `datos/panel.json`): Python, sin modelo y sin tokens. La web lo pinta.
-- **Al usarlo** (`/api/preguntar`): `agente.py`, un bucle con herramientas; `verificar.py` comprueba sus cifras.
-- Las mismas herramientas se publican por **MCP** en `/mcp` (`servidor_mcp.py`).
+- **Precalculado** (`scripts/precompute.py` -> `data/panel.json`): Python, sin modelo y sin tokens. La web lo pinta.
+- **Al usarlo** (`/api/ask`): `core/agent.py`, un bucle con herramientas; `core/verify.py` comprueba sus cifras.
+- Las mismas herramientas se publican por **MCP** en `/mcp` (`core/mcp_server.py`).
 
 ## Reglas
 
+- **Idioma:** el código en inglés (archivos, carpetas, funciones, variables, rutas de la API, claves JSON, ids de
+  HTML, commits y ramas). Comentarios, docstrings, prompts, textos que ve el usuario y `.md`, en español.
+- **Dónde va cada cosa:** `app.py` se queda en la raíz (Vercel lo busca ahí). La lógica, en `core/`. Lo que se
+  ejecuta a mano, en `scripts/` y se lanza con `python -m scripts.<nombre>`.
 - Python con FastAPI y la biblioteca estándar. Otro paquete: pregunta antes y añádelo a `requirements.txt` con su
   versión exacta (Vercel instala eso y nada más).
-- Las cuentas las hace Python (en `precalcular.py` o en una herramienta). El LLM elige herramientas y redacta. Nunca
+- Las cuentas las hace Python (en `scripts/precompute.py` o en una herramienta). El LLM elige herramientas y redacta. Nunca
   le pidas al modelo que calcule.
-- Una herramienta nueva es una función con `@herramienta` en `herramientas.py`. Así la ven el agente y MCP a la vez.
+- Una herramienta nueva es una función con `@tool` en `core/tools.py`. Así la ven el agente y MCP a la vez.
 - La página (`web/`) solo pinta lo que le da la API. Sin cuentas en JavaScript.
-- En `agente.py`, las `tool_calls` del modelo se reenvían tal cual en la siguiente vuelta. No las limpies ni las
+- En `core/agent.py`, las `tool_calls` del modelo se reenvían tal cual en la siguiente vuelta. No las limpies ni las
   reconstruyas: Gemini 3 mete una `thought_signature` que hay que devolver, o rechaza la petición (hay un test).
 - Los errores del proveedor van a los logs (`stderr`), nunca a la respuesta de la API.
 - Cada cifra que ve el usuario lleva unidad, fecha y fuente.
@@ -46,8 +50,8 @@ Una web en Vercel (FastAPI + HTML) con dos partes:
 ```bash
 uv venv .venv && uv pip install -p .venv -r requirements.txt   # o python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -q                       # sin red ni tokens
-.venv/bin/python precalcular.py           # regenera datos/panel.json
-.venv/bin/python servir.py                # http://127.0.0.1:8000
-.venv/bin/python agente.py "pregunta"     # el agente por consola (gasta tokens)
-.venv/bin/python medir.py --etiqueta antes
+.venv/bin/python -m scripts.precompute           # regenera data/panel.json
+.venv/bin/python -m scripts.serve                # http://127.0.0.1:8000
+.venv/bin/python -m core.agent "pregunta"     # el agente por consola (gasta tokens)
+.venv/bin/python -m scripts.evaluate --label before
 ```

@@ -1,0 +1,5 @@
+[
+  {"id": "q01", "question": "¿Cuánto ha cambiado la cifra A respecto a la B, en porcentaje?", "expected": 6.59, "tolerance": 0.01},
+  {"id": "q02", "question": "¿Cuánto vale la cifra B y de qué fecha es?", "expected": 98.7, "tolerance": 0.001},
+  {"id": "q03", "question": "¿Cuál es la cifra C?", "expected": null, "note": "No existe: la respuesta buena es decir que no está"}
+]

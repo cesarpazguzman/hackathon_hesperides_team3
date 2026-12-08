@@ -1,0 +1,168 @@
+"""Tests sin red ni tokens: el agente corre con un modelo de mentira.
+
+Comprobad que pillan algo: romped a propósito una línea (p. ej. quitad la llamada a verify en core/agent.py) y
+mirad que alguno se pone en rojo (sesión 7: «hay tests que no cazan nada»).
+"""
+
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import app
+from core import agent, rate_limit, tools, verify
+
+client = TestClient(app)
+
+
+# ---------- verify ----------
+
+def test_extract_numbers_normalizes_formats():
+    assert verify.extract_numbers("3,25 y 3.25 y 19.336,30 y 2,50") == ["3,25", "3,25", "19336,3", "2,5"]
+
+
+def test_unsupported_numbers_accepts_roundings_and_flags_invented_ones():
+    sources = ['{"result": 6.585613}']
+    assert verify.unsupported_numbers("Ha subido un 6,59 %", sources) == []
+    assert verify.unsupported_numbers("Ha subido un 8 %", sources) == ["8"]
+
+
+# ---------- tools ----------
+
+def test_calculate_is_exact_and_does_not_run_code():
+    assert json.loads(tools.run("calculate", {"expression": "(105.2 - 98.7) / 98.7 * 100"}))[
+        "result"] == pytest.approx(6.585613, abs=1e-6)
+    assert "error" in json.loads(tools.run("calculate", {"expression": "__import__('os')"}))
+
+
+def test_unknown_tool_returns_error_to_the_model():
+    assert "error" in json.loads(tools.run("does_not_exist", {}))
+
+
+def test_get_metric_reads_the_panel():
+    keys = json.loads(tools.run("get_metric", {}))["keys"]
+    assert keys
+    assert "value" in json.loads(tools.run("get_metric", {"key": keys[0]}))
+
+
+# ---------- agent with a fake model ----------
+
+def scripted(*messages):
+    """A fake `chat` that returns the given messages in order."""
+    queue = list(messages)
+
+    def chat(_messages, _tools=None):
+        return {"message": queue.pop(0), "model": "fake", "input_tokens": 10, "output_tokens": 5}
+    return chat
+
+
+def tool_call(name, arguments):
+    return {"content": "", "tool_calls": [{"id": "c1", "type": "function",
+                                           "function": {"name": name, "arguments": json.dumps(arguments)}}]}
+
+
+def test_agent_uses_a_tool_and_verifies():
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42."}))
+    assert r["verified"] and r["answer"] == "Son 42."
+    assert [s["type"] for s in r["steps"]] == ["tool", "answer"]
+    assert r["tokens"] == {"input": 20, "output": 10}
+
+
+def test_agent_flags_invented_number_if_it_insists():
+    r = agent.run("¿Cuánto es?", scripted({"content": "Son 999."}, {"content": "Insisto: 999."}))
+    assert not r["verified"] and r["unsupported_numbers"] == ["999"]
+
+
+def test_agent_fixes_answer_after_warning():
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        {"content": "Son 43."}, tool_call("calculate", {"expression": "2*21"}), {"content": "Son 42."}))
+    assert r["verified"]
+
+
+def test_agent_pushes_back_tool_call_written_as_text():
+    # Lo que hizo gpt-oss en Vercel: escribió {"tool": "today"} en la respuesta en vez de llamar a la herramienta.
+    r = agent.run("¿Qué día es hoy?", scripted(
+        {"content": 'Lo consulto:\n```json\n{"tool": "today", "params": {}}\n```'},
+        tool_call("today", {}),
+        {"content": "Hoy es el día que dice la herramienta."}))
+    assert [s["type"] for s in r["steps"]] == ["warning", "tool", "answer"]
+    assert r["verified"]
+
+
+def test_agent_marks_unverified_if_it_keeps_writing_the_call():
+    written = {"content": '{"tool": "today"}'}
+    r = agent.run("¿Qué día es hoy?", scripted(written, written))
+    assert not r["verified"]
+
+
+def test_agent_forwards_tool_calls_untouched():
+    # Gemini 3 mete una thought_signature en cada tool_call; si no se devuelve igual, la API rechaza la vuelta.
+    seen = []
+    signed = tool_call("today", {})
+    signed["tool_calls"][0]["extra_content"] = {"google": {"thought_signature": "sig"}}
+    queue = [signed, {"content": "Hecho."}]
+
+    def chat(messages, _tools=None):
+        seen.append([dict(m) for m in messages])
+        return {"message": queue.pop(0), "model": "fake", "input_tokens": 0, "output_tokens": 0}
+
+    agent.run("¿Qué día es hoy?", chat)
+    assistant = next(m for m in seen[1] if m["role"] == "assistant")
+    assert assistant["tool_calls"][0]["extra_content"]["google"]["thought_signature"] == "sig"
+
+
+def test_agent_respects_step_budget():
+    r = agent.run("?", scripted(*[tool_call("today", {})] * 3), max_steps=3)
+    assert r["incomplete"] and not r["verified"]
+
+
+# ---------- API and MCP ----------
+
+def mcp(method, params=None, request_id=1):
+    message = {"jsonrpc": "2.0", "method": method, **({"params": params} if params else {})}
+    if request_id is not None:
+        message["id"] = request_id
+    return client.post("/mcp", json=message)
+
+
+def test_health_and_panel():
+    assert client.get("/api/health").json()["ok"]
+    assert client.get("/api/panel").json()["metrics"]
+
+
+def test_mcp_initialize_list_call():
+    r = mcp("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                           "clientInfo": {"name": "test", "version": "0"}}).json()
+    assert r["result"]["capabilities"]["tools"] is not None
+    assert mcp("notifications/initialized", request_id=None).status_code == 202
+    names = [t["name"] for t in mcp("tools/list").json()["result"]["tools"]]
+    assert {"today", "calculate", "get_metric"} <= set(names)
+    result = mcp("tools/call", {"name": "calculate", "arguments": {"expression": "1+1"}}).json()["result"]
+    assert json.loads(result["content"][0]["text"])["result"] == 2 and not result["isError"]
+
+
+def test_mcp_unknown_method():
+    assert mcp("does/not_exist").json()["error"]["code"] == -32601
+
+
+def test_ask_validates_and_rate_limits(monkeypatch):
+    rate_limit.reset()
+    assert client.post("/api/ask", json={"question": ""}).status_code == 400
+    monkeypatch.setattr(agent, "run", lambda q: {"answer": "ok", "verified": True})
+    codes = [client.post("/api/ask", json={"question": "hola"}).status_code
+             for _ in range(rate_limit.PER_MINUTE + 1)]
+    assert codes[-1] == 429 and codes[0] == 200
+    rate_limit.reset()
+
+
+def test_ask_does_not_leak_provider_errors(monkeypatch):
+    rate_limit.reset()
+
+    def fail(_question):
+        raise RuntimeError("groq: api.groq.com respondió 401: Invalid API Key")
+    monkeypatch.setattr(agent, "run", fail)
+    r = client.post("/api/ask", json={"question": "hola"})
+    assert r.status_code == 503 and "groq" not in r.json()["error"]
+    rate_limit.reset()

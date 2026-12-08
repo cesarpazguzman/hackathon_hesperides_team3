@@ -1,86 +1,86 @@
 // La página solo pinta lo que le llega de la API. Ninguna cuenta aquí: las hace Python.
 
-const EJEMPLOS = [
+const EXAMPLES = [
   "¿Qué día es hoy?",
   "¿Cuánto ha cambiado la cifra A respecto a la B, en %?",
 ];
 
 const $ = (id) => document.getElementById(id);
-const numero = (v) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(v);
+const formatNumber = (v) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(v);
 
-async function cargarPanel() {
+async function loadPanel() {
   try {
-    const r = await fetch("/api/panel");
-    const panel = await r.json();
-    $("titulo").textContent = panel.titulo;
-    $("subtitulo").textContent = panel.subtitulo || "";
-    $("generado").textContent = `Calculado el ${panel.generado}.`;
-    $("cifras").replaceChildren(...panel.cifras.map((c) => {
-      const div = document.createElement("div");
-      div.className = "cifra";
-      div.innerHTML = `<span class="nombre"></span><strong></strong><span class="suave"></span>`;
-      div.children[0].textContent = c.nombre;
-      div.children[1].textContent = `${numero(c.valor)} ${c.unidad}`;
-      div.children[2].textContent = `${c.fecha} · ${c.fuente}`;
-      return div;
+    const response = await fetch("/api/panel");
+    const panel = await response.json();
+    $("title").textContent = panel.title;
+    $("subtitle").textContent = panel.subtitle || "";
+    $("generated").textContent = `Calculado el ${panel.generated}.`;
+    $("metrics").replaceChildren(...panel.metrics.map((m) => {
+      const card = document.createElement("div");
+      card.className = "metric";
+      card.innerHTML = `<span class="name"></span><strong></strong><span class="muted"></span>`;
+      card.children[0].textContent = m.name;
+      card.children[1].textContent = `${formatNumber(m.value)} ${m.unit}`;
+      card.children[2].textContent = `${m.date} · ${m.source}`;
+      return card;
     }));
   } catch (e) {
-    $("titulo").textContent = "No se ha podido cargar el panel";
+    $("title").textContent = "No se ha podido cargar el panel";
   }
 }
 
-function pintarTraza(r) {
-  const herramientas = r.pasos.filter((p) => p.tipo === "herramienta");
-  $("resumen-traza").textContent =
-    `${herramientas.length} herramientas · ${r.tokens.entrada + r.tokens.salida} tokens · ${r.segundos} s · ${r.modelo || "—"}`;
-  $("traza").replaceChildren(...r.pasos.map((p) => {
-    const li = document.createElement("li");
-    if (p.tipo === "herramienta") li.textContent = `${p.nombre}(${JSON.stringify(p.argumentos)}) → ${p.salida}`;
-    else if (p.tipo === "aviso") li.textContent = `Aviso del arnés: ${p.texto}`;
-    else li.textContent = `Respuesta${p.cifras_sin_respaldo.length ? " con cifras sin respaldo: " + p.cifras_sin_respaldo.join(", ") : " comprobada"}`;
-    return li;
+function renderTrace(result) {
+  const toolSteps = result.steps.filter((s) => s.type === "tool");
+  $("trace-summary").textContent =
+    `${toolSteps.length} herramientas · ${result.tokens.input + result.tokens.output} tokens · ${result.seconds} s · ${result.model || "—"}`;
+  $("trace").replaceChildren(...result.steps.map((step) => {
+    const item = document.createElement("li");
+    if (step.type === "tool") item.textContent = `${step.name}(${JSON.stringify(step.arguments)}) → ${step.output}`;
+    else if (step.type === "warning") item.textContent = `Aviso del arnés: ${step.text}`;
+    else item.textContent = `Respuesta${step.unsupported_numbers.length ? " con cifras sin respaldo: " + step.unsupported_numbers.join(", ") : " comprobada"}`;
+    return item;
   }));
 }
 
-async function preguntar(evento) {
-  evento.preventDefault();
-  const boton = evento.submitter || document.querySelector("button");
-  boton.disabled = true;
-  $("respuesta").hidden = false;
-  $("sello").className = "";
-  $("sello").textContent = "Pensando…";
-  $("texto").textContent = "";
-  $("traza").replaceChildren();
-  $("resumen-traza").textContent = "";
+async function ask(event) {
+  event.preventDefault();
+  const button = event.submitter || document.querySelector("button");
+  button.disabled = true;
+  $("answer").hidden = false;
+  $("badge").className = "";
+  $("badge").textContent = "Pensando…";
+  $("answer-text").textContent = "";
+  $("trace").replaceChildren();
+  $("trace-summary").textContent = "";
   try {
-    const r = await fetch("/api/preguntar", {
+    const response = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pregunta: $("pregunta").value }),
+      body: JSON.stringify({ question: $("question").value }),
     });
-    const datos = await r.json();
-    if (!r.ok) throw new Error(datos.error || `Error ${r.status}`);
-    $("sello").className = datos.verificada ? "ok" : "aviso";
-    $("sello").textContent = datos.verificada
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `Error ${response.status}`);
+    $("badge").className = result.verified ? "ok" : "warning";
+    $("badge").textContent = result.verified
       ? "✓ Cada cifra sale de una herramienta"
-      : `⚠ Sin verificar${datos.cifras_sin_respaldo.length ? ": " + datos.cifras_sin_respaldo.join(", ") : ""}`;
-    $("texto").textContent = datos.respuesta;
-    pintarTraza(datos);
+      : `⚠ Sin verificar${result.unsupported_numbers.length ? ": " + result.unsupported_numbers.join(", ") : ""}`;
+    $("answer-text").textContent = result.answer;
+    renderTrace(result);
   } catch (e) {
-    $("sello").className = "aviso";
-    $("sello").textContent = e.message;
+    $("badge").className = "warning";
+    $("badge").textContent = e.message;
   } finally {
-    boton.disabled = false;
+    button.disabled = false;
   }
 }
 
-$("ejemplos").replaceChildren(...EJEMPLOS.map((t) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "ejemplo";
-  b.textContent = t;
-  b.onclick = () => { $("pregunta").value = t; };
-  return b;
+$("examples").replaceChildren(...EXAMPLES.map((text) => {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "example";
+  chip.textContent = text;
+  chip.onclick = () => { $("question").value = text; };
+  return chip;
 }));
-$("formulario").addEventListener("submit", preguntar);
-cargarPanel();
+$("ask-form").addEventListener("submit", ask);
+loadPanel();
