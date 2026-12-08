@@ -10,9 +10,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
-from core import agent, mcp_client, rate_limit, tools, verify
+from core import agent, llm, mcp_client, rate_limit, reviewer, tools, verify
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def no_real_llm(monkeypatch):
+    """Ningún test llama a un LLM de verdad, aunque haya claves en .env: el revisor solo revisa con código."""
+    monkeypatch.setattr(reviewer, "default_chat", lambda: None)
+    monkeypatch.delenv("A2A_TOKEN", raising=False)
+    rate_limit.reset()
 
 
 # ---------- verify ----------
@@ -203,7 +211,7 @@ def test_agent_card_describes_the_reviewer():
 def test_reviewer_approves_numbers_backed_by_evidence():
     evidence = [{"tool": "calculate", "arguments": {"expression": "2*21"}, "output": '{"result": 42}'}]
     verdict = verdict_of(a2a_send({"question": "¿2 por 21?", "answer": "Son 42.", "evidence": evidence}))
-    assert verdict == {"verdict": "approved", "objections": []}
+    assert verdict["verdict"] == "approved" and verdict["objections"] == [] and verdict["checked_by"] == ["code"]
 
 
 def test_reviewer_objects_to_invented_numbers():
@@ -217,6 +225,49 @@ def test_a2a_rejects_message_without_proposal_and_unknown_methods():
     assert bad["error"]["code"] == -32602
     unknown = client.post("/a2a", json={"jsonrpc": "2.0", "id": 2, "method": "nope"}).json()
     assert unknown["error"]["code"] == -32601
+
+
+def test_reviewer_llm_adds_objections_the_code_cannot_see():
+    proposal = {"question": "¿Cuánto me queda?", "answer": "Te quedan 200 € netos.",
+                "evidence": [{"tool": "net_return", "output": {"gross": 200, "net": 162}}]}
+    r = reviewer.review(proposal, scripted({"content": '{"verdict": "objections", "objections": '
+                                                       '[{"claim": "200 € netos", "reason": "200 es el bruto"}]}'}))
+    assert r["verdict"] == "objections" and r["checked_by"] == ["code", "llm"]
+    assert r["objections"] == [{"claim": "200 € netos", "reason": "200 es el bruto"}]
+
+
+def test_reviewer_llm_can_recalculate_with_tools(monkeypatch):
+    monkeypatch.delenv("SELF_URL", raising=False)
+    proposal = {"question": "¿2 por 21?", "answer": "Son 42.", "evidence": [{"tool": "calculate", "output": '{"result": 42}'}]}
+    seen = []
+    replies = [tool_call("calculate", {"expression": "2*21"}), {"content": '{"verdict": "approved", "objections": []}'}]
+
+    def chat(messages, _tools=None):
+        seen.append(messages[-1])
+        return {"message": replies.pop(0), "model": "fake", "input_tokens": 0, "output_tokens": 0}
+    r = reviewer.review(proposal, chat)
+    assert r["verdict"] == "approved" and r["model"] == "fake"
+    assert seen[-1]["role"] == "tool" and json.loads(seen[-1]["content"])["result"] == 42
+
+
+def test_reviewer_falls_back_to_code_if_llm_answer_is_not_json():
+    r = reviewer.review({"question": "q", "answer": "Son 43.", "evidence": []}, scripted({"content": "Me parece bien"}))
+    assert r["checked_by"] == ["code"] and r["objections"][0]["claim"] == "43"
+
+
+def test_reviewer_starts_with_another_provider(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("GEMINI_API_KEY", "y")
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert llm.available_providers() == ["groq", "gemini"]
+    assert llm.available_providers(first="gemini") == ["gemini", "groq"]
+
+
+def test_a2a_token_is_required_when_set(monkeypatch):
+    monkeypatch.setenv("A2A_TOKEN", "secret")
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tasks/get"}
+    assert client.post("/a2a", json=body).status_code == 401
+    assert client.post("/a2a", json=body, headers={"Authorization": "Bearer secret"}).status_code == 200
 
 
 def test_a2a_failure_does_not_leak_details(monkeypatch):
