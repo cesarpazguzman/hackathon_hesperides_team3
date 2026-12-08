@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipo 3 · Hackathon</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="titulo">Cargando…</h1>
+      <p id="subtitulo" class="suave"></p>
+    </header>
+
+    <section aria-labelledby="h-cifras">
+      <h2 id="h-cifras">Las cifras <span class="etiqueta">calculadas de antemano por Python</span></h2>
+      <div id="cifras" class="cifras"></div>
+      <p id="generado" class="suave"></p>
+    </section>
+
+    <section aria-labelledby="h-preguntar">
+      <h2 id="h-preguntar">Pregunta <span class="etiqueta">se calcula al usarlo: agente + herramientas</span></h2>
+      <form id="formulario">
+        <input id="pregunta" maxlength="500" autocomplete="off"
+               placeholder="Ej.: ¿Cuánto ha cambiado la cifra A respecto a la B, en %?" required>
+        <button type="submit">Preguntar</button>
+      </form>
+      <div id="ejemplos" class="ejemplos"></div>
+      <article id="respuesta" hidden>
+        <p id="sello"></p>
+        <p id="texto"></p>
+        <details>
+          <summary>Cómo lo ha sacado: <span id="resumen-traza"></span></summary>
+          <ol id="traza"></ol>
+        </details>
+      </article>
+    </section>
+
+    <footer class="suave">
+      <a href="presentacion.html">Presentación</a> ·
+      Las herramientas también están disponibles por <abbr title="Model Context Protocol">MCP</abbr> en <code>/mcp</code>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
