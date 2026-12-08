@@ -1,5 +1,6 @@
 """Tests de la aplicación: el refresco de cada fuente y el orquestador, con fakes (sin red, sin archivos)."""
 
+import math
 import time
 from datetime import date, datetime, timedelta, timezone
 
@@ -11,8 +12,8 @@ from core.ecb.application.ports import CacheEntry
 from core.ecb.application.refresh import SourceRefresher, SourceSpec
 from core.ecb.domain.freshness import FreshnessPolicy
 from core.ecb.domain.models import (
-    CentralBankText, CurvePoint, MeetingCalendar, MeetingMarket, Observation, OisCurve, Outcome, OutcomeQuote,
-    Provenance, Series, Status, TextKind,
+    CentralBankText, CurvePoint, InflationSwapCurve, InflationSwapPoint, MeetingCalendar, MeetingMarket, Observation,
+    OisCurve, Outcome, OutcomeQuote, Provenance, Series, Status, TextKind,
 )
 from core.ecb.domain.periods import shift_month, shift_quarter
 from core.ecb.domain.taylor import TaylorRule
@@ -138,6 +139,11 @@ class FakeSources:
         return OisCurve("EUR.ESTR.1D", date(2026, 12, 7),
                         (CurvePoint("1Y", date(2027, 12, 7), 365, 2.8596),), SOURCE)
 
+    def hicp_inflation_swap_curve(self):
+        self._guard("swaps")
+        return InflationSwapCurve("EUR.HICPXT.0D", date(2026, 12, 7), date(2026, 9, 1), 100.0,
+                                  (InflationSwapPoint("1Y", 12, date(2027, 12, 7), 100.0 * math.exp(0.03)),), SOURCE)
+
     def meeting_calendar(self):
         return MeetingCalendar((date(2026, 10, 29), date(2026, 12, 17), date(2027, 2, 4)), SOURCE)
 
@@ -160,7 +166,8 @@ def orchestrator(sources: FakeSources, budget: float = 5.0, cache=None) -> Outlo
     policies = {k: FreshnessPolicy(400) for k in vars(SourceKey).values() if isinstance(k, str)}
     clock = FixedClock(NOW)
     return OutlookOrchestrator(
-        EcbSources(sources, sources, sources, sources, sources, sources, sources, sources, sources, (sources,)),
+        EcbSources(sources, sources, sources, sources, sources, sources, sources, sources, sources, sources,
+                   (sources,)),
         SourceRefresher(cache or DictCache(), clock), clock, policies, TaylorRule(-0.5, 0.0, 0.5), budget,
         notes=("nota",))
 
@@ -180,6 +187,16 @@ def test_orchestrator_builds_every_section_from_the_sources():
     assert outlook.next_meetings == (date(2026, 12, 17), date(2027, 2, 4))
     assert [o.meeting_date for o in outlook.market_odds] == [date(2026, 12, 17)]
     assert all(s.status is Status.OK for s in outlook.sources) and not outlook.warnings()
+
+
+def test_orchestrator_measures_inflation_swaps_against_the_target():
+    # 1Y: base 100 -> 100·e^0,03: 3 % continuo; objetivo 2 % (el de la regla de Taylor) -> +1 pp, pérdida 1 pp².
+    (one_year,) = orchestrator(FakeSources()).build().inflation_expectations
+    assert one_year.implied.value == pytest.approx(3.0)
+    assert one_year.gap_to_target.value == pytest.approx(1.0) and one_year.loss.value == pytest.approx(1.0)
+    outlook = orchestrator(FakeSources(fail={"swaps"})).build()
+    assert outlook.inflation_expectations == () and outlook.inflation_swaps is None
+    assert outlook.source(SourceKey.INFLATION_SWAPS).status is Status.MISSING
 
 
 def test_one_source_down_does_not_break_the_rest():

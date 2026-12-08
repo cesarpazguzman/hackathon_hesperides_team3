@@ -13,12 +13,12 @@ from typing import Any
 from core.ecb.application.orchestrator import SourceKey
 from core.ecb.application.outlook import Outlook
 from core.ecb.application.refresh import SourceResult
-from core.ecb.domain.models import CentralBankText, Series, Status
+from core.ecb.domain.models import CentralBankText, InflationSwapCurve, Series, Status
 from core.ecb.domain.reports import (
-    GrowthMeasures, InflationMeasures, Measure, MeetingOdds, TaylorBand, UnemploymentMeasures,
+    GrowthMeasures, InflationExpectation, InflationMeasures, Measure, MeetingOdds, TaylorBand, UnemploymentMeasures,
 )
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"   # 1.1: sección «inflation_swaps»
 DECIMALS = 3
 EXCERPT_CHARS = 600
 
@@ -85,6 +85,24 @@ def _band(band: TaylorBand) -> dict[str, Any]:
             "central_minus_deposit_rate_pp": _round(band.distance_to_policy_rate)}
 
 
+def _inflation_swaps(curve: InflationSwapCurve | None, expectations: tuple[InflationExpectation, ...],
+                     target_pct: float, result: SourceResult | None) -> dict[str, Any] | None:
+    if curve is None:
+        return None
+    levels = {p.tenor: p for p in curve.points}
+    return {
+        "curve_id": curve.curve_id, "value_date": curve.value_date.isoformat(),
+        "base_index": {"period": f"{curve.base_month:%Y-%m}", "value": curve.base_level},
+        "convention": "π = ln(I_T / I_0) / τ, capitalización continua; τ en años exactos de meses del índice",
+        "inflation_target_pct": target_pct,
+        "tenors": [{"tenor": e.tenor, "years": e.years, "maturity": levels[e.tenor].maturity.isoformat(),
+                    "index_level": _round(levels[e.tenor].index_level, 4),
+                    "implied_inflation": _measure(e.implied, result),
+                    "gap_to_target": _measure(e.gap_to_target, result),
+                    "quadratic_loss": _measure(e.loss, result)} for e in expectations],
+        **_origin(result)}
+
+
 def _odds(odds: MeetingOdds) -> dict[str, Any]:
     return {"venue": odds.venue, "meeting_date": odds.meeting_date.isoformat(), "url": odds.url,
             "outcomes": [{"outcome": p.outcome.value, "probability_pct": _round(p.probability * 100, 1),
@@ -126,6 +144,8 @@ def present(outlook: Outlook) -> dict[str, Any]:
             "points": [{"tenor": p.tenor, "maturity": p.maturity.isoformat(), "days": p.days,
                         "zero_rate_pct": _round(p.zero_rate_pct, 4)} for p in curve.points],
             **_origin(src(SourceKey.OIS_CURVE))},
+        "inflation_swaps": _inflation_swaps(outlook.inflation_swaps, outlook.inflation_expectations,
+                                            rule.inflation_target, src(SourceKey.INFLATION_SWAPS)),
         "inflation": {
             "headline": _inflation(outlook.inflation.headline, src(SourceKey.HEADLINE_ANNUAL),
                                    src(SourceKey.HEADLINE_INDEX)),

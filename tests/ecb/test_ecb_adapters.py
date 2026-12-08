@@ -13,7 +13,7 @@ from core.ecb.domain.models import Outcome, TextKind
 from core.ecb.domain.odds import meeting_odds
 from core.ecb.infrastructure.ecb_data import EcbAdjustedPrices, EcbDataClient, EcbMonetaryRates
 from core.ecb.infrastructure.ecb_website import EcbWebsite
-from core.ecb.infrastructure.eurex import EurexOisCurve
+from core.ecb.infrastructure.eurex import EurexInflationSwaps, EurexOisCurve
 from core.ecb.infrastructure.eurostat import EurostatClient, EurostatInflation, EurostatRealGdp, EurostatUnemployment
 from core.ecb.infrastructure.kalshi import KalshiEcbMarkets
 from core.ecb.infrastructure.polymarket import PolymarketEcbMarkets
@@ -102,6 +102,28 @@ def test_eurex_takes_the_csv_linked_today_and_reads_only_the_estr_block(http):
     assert points["2Y"].days == 731   # 2028 es bisiesto
     total_lines = sum(1 for _ in (http._file(result.provenance.url)).open())
     assert http.lines_read < total_lines   # dejó de leer al terminar el bloque de la curva
+
+
+def inflation_swaps(http, lag_months: int = config.INFLATION_SWAP_LAG_MONTHS) -> EurexInflationSwaps:
+    return EurexInflationSwaps(http, config.EUREX_SETTLEMENT_PAGE, config.HICP_SWAP_CURVE_ID,
+                               config.INFLATION_SWAP_TENORS_MONTHS, lag_months)
+
+
+def test_eurex_inflation_swaps_take_the_base_index_and_the_level_of_each_payment_date(http):
+    curve = inflation_swaps(http).hicp_inflation_swap_curve()
+    # Archivo del 2026-12-07: base = índice de sep-26 (104,29, publicado); pagos a 182, 365 y 731 días.
+    assert (curve.value_date, curve.base_month, curve.base_level) == (date(2026, 12, 7), date(2026, 9, 1), 104.29)
+    points = {p.tenor: p for p in curve.points}
+    assert points["6M"].maturity == date(2027, 6, 7) and points["6M"].index_level == 105.53185542799206
+    assert points["1Y"].index_level == 106.499644375 and points["2Y"].index_level == 108.70020046313127
+    assert "HICPXT" in curve.provenance.source and "settlement-prices_20261207.csv" in curve.provenance.url
+    total_lines = sum(1 for _ in (http._file(curve.provenance.url)).open())
+    assert http.lines_read < total_lines   # dejó de leer al terminar el bloque de la curva
+
+
+def test_eurex_inflation_swaps_fail_if_the_lag_convention_changes(http):
+    with pytest.raises(ValueError, match="convención"):
+        inflation_swaps(http, lag_months=2).hicp_inflation_swap_curve()
 
 
 # ---------- mercados de predicción ----------

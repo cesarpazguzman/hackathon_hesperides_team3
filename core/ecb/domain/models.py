@@ -80,6 +80,32 @@ class OisCurve:
     provenance: Provenance
 
 
+@dataclass(frozen=True)
+class InflationSwapPoint:
+    """Un plazo de la curva de inflación: el índice que se proyecta para el pago a `months` meses.
+
+    Con el retraso de los swaps de inflación del euro (3 meses), el índice de referencia de un pago es el de
+    `months` meses después del índice base: el de la base más el plazo.
+    """
+
+    tenor: str
+    months: int
+    maturity: date          # fecha de pago: valoración + plazo
+    index_level: float
+
+
+@dataclass(frozen=True)
+class InflationSwapCurve:
+    """La curva de los swaps de inflación cupón cero: el índice proyectado en una fecha de valoración."""
+
+    curve_id: str
+    value_date: date
+    base_month: date        # primer día del mes del índice base (el de la valoración menos el retraso)
+    base_level: float
+    points: tuple[InflationSwapPoint, ...]
+    provenance: Provenance
+
+
 class Outcome(str, Enum):
     """Los resultados posibles de una reunión, iguales para todos los mercados de predicción."""
 

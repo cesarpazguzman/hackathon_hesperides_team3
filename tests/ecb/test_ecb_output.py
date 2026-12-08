@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from test_ecb_application import FakeSources, orchestrator
 
 from core.ecb.application.ports import CacheEntry
-from core.ecb.domain.models import MeetingMarket, OisCurve, Series, Status
+from core.ecb.domain.models import InflationSwapCurve, MeetingMarket, OisCurve, Series, Status
 from core.ecb.infrastructure.file_cache import JsonFileCache
 from core.ecb.interface.presenter import SCHEMA_VERSION, present
 
@@ -18,6 +18,7 @@ def test_cache_round_trip_keeps_every_type(tmp_path):
     cache = JsonFileCache(tmp_path)
     for key, value, value_type in (("s", fake.headline_annual_rate(), Series),
                                    ("c", fake.estr_ois_curve(), OisCurve),
+                                   ("i", fake.hicp_inflation_swap_curve(), InflationSwapCurve),
                                    ("m", fake.ecb_meetings(), tuple[MeetingMarket, ...])):
         cache.save(key, CacheEntry(value, NOW))
         loaded = cache.load(key, value_type)
@@ -43,6 +44,16 @@ def test_presented_outlook_is_json_and_every_number_has_unit_period_and_source()
     assert view["policy"]["next_meetings"] == ["2026-12-17", "2027-02-04"]
     hike = view["prediction_markets"][0]["outcomes"][0]
     assert hike["outcome"] == "hike_25bp" and hike["probability_pct"] == 96.0   # 0,96 / (0,96 + 0,04)
+
+
+def test_presented_inflation_swaps_carry_unit_period_and_source():
+    swaps = present(orchestrator(FakeSources()).build())["inflation_swaps"]
+    assert swaps["base_index"] == {"period": "2026-09", "value": 100.0} and swaps["inflation_target_pct"] == 2.0
+    (one_year,) = swaps["tenors"]
+    assert one_year["tenor"] == "1Y" and one_year["maturity"] == "2027-12-07"
+    implied, loss = one_year["implied_inflation"], one_year["quadratic_loss"]
+    assert implied["value"] == 3.0 and implied["unit"] == "%" and implied["period"] == "2026-09/2027-09"
+    assert loss["value"] == 1.0 and loss["unit"] == "pp²" and {"source", "url", "status"} <= set(loss)
 
 
 def test_presented_outlook_marks_missing_sources():

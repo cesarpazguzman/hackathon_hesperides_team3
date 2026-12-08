@@ -4,16 +4,20 @@ Los valores esperados están calculados a mano (o vienen de una fuente independi
 Eurex), nunca con la función que se prueba.
 """
 
+import math
 from datetime import date, datetime
 
 import pytest
 
+from core.ecb.domain.breakeven import implied_inflation, inflation_expectations, quadratic_loss
 from core.ecb.domain.curve import tenor_points, zero_rate_from_discount_factor
 from core.ecb.domain.freshness import FreshnessPolicy
 from core.ecb.domain.growth import growth_measures
 from core.ecb.domain.inflation import inflation_measures
 from core.ecb.domain.labour import unemployment_measures
-from core.ecb.domain.models import MeetingMarket, Observation, Outcome, OutcomeQuote, Provenance, Series
+from core.ecb.domain.models import (
+    InflationSwapCurve, InflationSwapPoint, MeetingMarket, Observation, Outcome, OutcomeQuote, Provenance, Series,
+)
 from core.ecb.domain.odds import meeting_odds
 from core.ecb.domain.periods import add_months, last_complete_quarter, period_end, shift_month, shift_quarter
 from core.ecb.domain.reports import Measure
@@ -145,6 +149,40 @@ def test_tenor_points_prefer_z_and_fall_back_to_the_discount_factor():
     assert by_tenor["3M"].days == 90 and by_tenor["3M"].zero_rate_pct == pytest.approx(2.66)
     assert by_tenor["6M"].zero_rate_pct == pytest.approx(2.7546, abs=1e-4)   # Z de Eurex a 182 días
     assert "1Y" not in by_tenor   # sin dato para ese día: se omite, no se interpola
+
+
+# ---------- swaps de inflación ----------
+
+def test_implied_inflation_is_continuously_compounded():
+    # Base 100 e índice 100·e^0,03 a 1 año -> ln(e^0,03) / 1 = 3 %. A 6 meses, 100·e^0,01 -> 0,01 / 0,5 = 2 %.
+    assert implied_inflation(100.0, 100.0 * math.exp(0.03), 1.0) == pytest.approx(3.0)
+    assert implied_inflation(100.0, 100.0 * math.exp(0.01), 0.5) == pytest.approx(2.0)
+    # Archivo de Eurex del 2026-12-07: 104,29 (sep-26) -> 106,49964 (sep-27). ln(1,021187) = 0,020966.
+    assert implied_inflation(104.29, 106.499644375, 1.0) == pytest.approx(2.0966, abs=1e-4)
+    with pytest.raises(ValueError):
+        implied_inflation(0.0, 101.0, 1.0)
+
+
+def test_quadratic_loss_is_symmetric_around_the_target():
+    assert quadratic_loss(2.5, 2.0) == pytest.approx(0.25)
+    assert quadratic_loss(1.5, 2.0) == pytest.approx(0.25)
+    assert quadratic_loss(2.0, 2.0) == 0.0
+
+
+def test_inflation_expectations_by_tenor():
+    # 6M: 100·e^0,01 -> 2 %, distancia 0, pérdida 0. 2Y: 100·e^0,05 -> 0,05 / 2 = 2,5 %, distancia +0,5,
+    # pérdida 0,25.
+    curve = InflationSwapCurve("EUR.HICPXT.0D", date(2026, 12, 7), date(2026, 9, 1), 100.0, (
+        InflationSwapPoint("6M", 6, date(2027, 6, 7), 100.0 * math.exp(0.01)),
+        InflationSwapPoint("2Y", 24, date(2028, 12, 7), 100.0 * math.exp(0.05)),
+    ), SOURCE)
+    six, two = inflation_expectations(curve, target_pct=2.0)
+    assert (six.tenor, six.years, six.implied.value) == ("6M", 0.5, pytest.approx(2.0))
+    assert six.gap_to_target.value == pytest.approx(0.0, abs=1e-12) and six.loss.value == pytest.approx(0.0)
+    assert six.implied.period == "2026-09/2027-03"   # índices de sep-26 y mar-27, no de hoy
+    assert two.implied.value == pytest.approx(2.5) and two.gap_to_target.value == pytest.approx(0.5)
+    assert two.loss.value == pytest.approx(0.25) and two.loss.unit == "pp²"
+    assert two.gap_to_target.unit == "pp" and two.implied.period == "2026-09/2028-09"
 
 
 # ---------- mercados de predicción ----------

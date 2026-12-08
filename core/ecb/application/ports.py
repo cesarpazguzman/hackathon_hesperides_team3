@@ -14,7 +14,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Generic, Protocol, TypeVar
 
-from core.ecb.domain.models import CentralBankText, MeetingCalendar, MeetingMarket, OisCurve, Series
+from core.ecb.domain.models import (
+    CentralBankText, InflationSwapCurve, MeetingCalendar, MeetingMarket, OisCurve, Series,
+)
 
 T = TypeVar("T")
 
@@ -55,6 +57,12 @@ class OvernightRateSource(Protocol):
 
 class OisCurveSource(Protocol):
     def estr_ois_curve(self) -> OisCurve: ...
+
+
+class InflationSwapSource(Protocol):
+    """La curva de los swaps de inflación cupón cero sobre el HICP de la zona del euro (índice proyectado)."""
+
+    def hicp_inflation_swap_curve(self) -> InflationSwapCurve: ...
 
 
 class MeetingCalendarSource(Protocol):

@@ -22,6 +22,7 @@ producto lo enseña como contexto, con su fuente, y la decisión sigue siendo de
 | Tipo de la facilidad de depósito | Portal de datos del BCE | `FM.D.U2.EUR.4F.KR.DFR.LEV` | Diaria | 5 días |
 | €STR | Portal de datos del BCE | `EST.B.EU000A2X2A25.WT` | Días hábiles | 5 días |
 | Curva OIS €STR (3M, 6M, 1Y, 2Y) | Eurex Clearing, precios de liquidación OTC | curva `EUR.ESTR.1D` | Diaria | 5 días |
+| Swaps de inflación (6M, 1Y, 2Y) | Eurex Clearing, mismo archivo | curva `EUR.HICPXT.0D` (HICP sin tabaco, índice proyectado) | Diaria | 5 días |
 | Calendario de reuniones | Web del BCE | calendario del Consejo de Gobierno | Anual | — |
 | Comunicado de la última decisión | Web del BCE | listado `govcdec/mopo/{año}` | Cada reunión (6-7 semanas) | 60 días |
 | Actas de la última reunión | Web del BCE | listado `accounts/{año}` | ~4 semanas después de cada reunión | 75 días |
@@ -40,6 +41,8 @@ Cada fuente se consulta **como mucho una vez al día**. Si falla, se usa la últ
 | Paro anual | Media de los 12 meses que acaban con ese trimestre; variación frente a los 12 anteriores (pp) |
 | PIB trimestral anualizado | `(L_t / L_t-1)^4 - 1` con los niveles (la tasa publicada solo tiene un decimal) |
 | Regla de Taylor | `i = r* + π + 0,5·(π − 2) + 0,5·(g − 1,5)`, con r* real de −0,5 / 0 / +0,5 (BCE, Economic Bulletin 1/2025) |
+| Inflación implícita en los swaps | `π = ln(I_T / I_0) / τ` (continua), con I_0 el índice base y τ = meses / 12 |
+| Pérdida frente al objetivo | `(π − 2)²` en pp² para 6M, 1Y y 2Y; se da también la distancia `π − 2` con signo |
 | Mercados | Precio medio entre oferta y demanda, normalizado para que los resultados de cada reunión sumen 100 % |
 
 La regla de Taylor se calcula con **las cuatro medidas** de inflación (general o subyacente; interanual o
@@ -57,6 +60,14 @@ original con brecha de producción en nivel, y es una referencia, no una previsi
 - **El enlace de Eurex cambia cada día** (`settlement-prices_AAAAMMDD.csv`): se lee la página y se toma el más
   reciente. El archivo pesa ~64 MB; leyéndolo por líneas y cortando al terminar la curva, 3-7 s en vez de ~40 s.
 - **Tipo cero de Eurex** comprobado sobre sus 22.335 puntos: es exactamente `−ln(DF) / (t / 360)`.
+- **Swaps de inflación en el mismo CSV de Eurex.** La curva `EUR.HICPXT.0D` no trae el tipo del swap sino el
+  índice proyectado (HICP de la zona del euro sin tabaco, el de los swaps del euro) con **3 meses de retraso**: la fila
+  de la valoración es el índice base ya publicado (sep-26 = 104,29 el 07-12-2026) y cada fecha de pago lleva el índice
+  de 3 meses antes. Se ve en la estacionalidad: la caída de enero por las rebajas sale en la fila de abril. El
+  adaptador comprueba que el mes base sea el de la valoración menos 3 y, si no, falla. τ sale exacto de los meses del
+  índice. Avisos para el agente: el 6M lleva estacionalidad (índice sin desestacionalizar), el plazo empieza 3 meses
+  atrás y la inflación implícita incluye primas de riesgo y de liquidez. Pendiente: contrastar 104,29 con el índice
+  publicado (el portal del BCE daba 503 el 08-12).
 - **Las actas del BCE son HTML, no PDF:** se leen con la biblioteca estándar (MinerU, pensado para PDF, no hace falta).
 - **Kalshi y Polymarket están bloqueados en España** por la Dirección General de Ordenación del Juego (el DNS
   devuelve un certificado de `*.juegoilegal.es`). No se salta el bloqueo. En Vercel (fuera de España) responden;

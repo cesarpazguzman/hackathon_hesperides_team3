@@ -2,7 +2,8 @@
 
     1. Refresca todas las fuentes EN PARALELO, cada una según su política (una consulta al día).
     2. Si el presupuesto de tiempo se acaba, lo que no haya llegado se sirve de la caché, marcado.
-    3. Calcula las variables derivadas con los casos de uso (inflación, paro, PIB, Taylor, mercados).
+    3. Calcula las variables derivadas con los casos de uso (inflación, paro, PIB, Taylor, swaps de inflación,
+       mercados).
     4. Devuelve un `Outlook` con cada dato, su estado y los avisos.
 
 Qué series, qué enlaces y qué fechas se usan lo decide este código; quien llama no pasa ningún parámetro.
@@ -18,17 +19,21 @@ from typing import Any, Mapping
 
 from core.ecb.application.outlook import Outlook
 from core.ecb.application.ports import (
-    AdjustedPriceIndexSource, AnnualInflationSource, CentralBankTextSource, Clock, MeetingCalendarSource,
-    OisCurveSource, OvernightRateSource, PolicyRateSource, PredictionMarketSource, RealGdpSource, UnemploymentSource,
+    AdjustedPriceIndexSource, AnnualInflationSource, CentralBankTextSource, Clock, InflationSwapSource,
+    MeetingCalendarSource, OisCurveSource, OvernightRateSource, PolicyRateSource, PredictionMarketSource, RealGdpSource,
+    UnemploymentSource,
 )
 from core.ecb.application.refresh import SourceRefresher, SourceResult, SourceSpec
 from core.ecb.application.use_cases.growth import ComputeGrowth
 from core.ecb.application.use_cases.inflation import ComputeInflation
+from core.ecb.application.use_cases.inflation_swaps import ComputeInflationExpectations
 from core.ecb.application.use_cases.markets import ComputeMarketOdds
 from core.ecb.application.use_cases.taylor import ComputeTaylorBands
 from core.ecb.application.use_cases.unemployment import ComputeUnemployment
 from core.ecb.domain.freshness import FreshnessPolicy
-from core.ecb.domain.models import CentralBankText, MeetingCalendar, MeetingMarket, OisCurve, Series
+from core.ecb.domain.models import (
+    CentralBankText, InflationSwapCurve, MeetingCalendar, MeetingMarket, OisCurve, Series,
+)
 from core.ecb.domain.periods import period_end
 from core.ecb.domain.taylor import TaylorRule
 
@@ -47,6 +52,7 @@ class SourceKey:
     DEPOSIT_RATE = "deposit_facility_rate"
     ESTR = "estr"
     OIS_CURVE = "estr_ois_curve"
+    INFLATION_SWAPS = "hicp_inflation_swaps"
     CALENDAR = "meeting_calendar"
     STATEMENT = "monetary_policy_statement"
     ACCOUNT = "monetary_policy_account"
@@ -68,6 +74,7 @@ class EcbSources:
     policy_rate: PolicyRateSource
     overnight_rate: OvernightRateSource
     ois_curve: OisCurveSource
+    inflation_swaps: InflationSwapSource
     calendar: MeetingCalendarSource
     texts: CentralBankTextSource
     markets: tuple[PredictionMarketSource, ...]
@@ -96,6 +103,7 @@ class OutlookOrchestrator:
         self._unemployment = ComputeUnemployment()
         self._growth = ComputeGrowth(taylor_rule.trend_growth)
         self._taylor = ComputeTaylorBands(taylor_rule)
+        self._inflation_expectations = ComputeInflationExpectations(taylor_rule.inflation_target)
         self._markets = ComputeMarketOdds()
 
     def build(self) -> Outlook:
@@ -128,6 +136,8 @@ class OutlookOrchestrator:
             deposit_facility_rate=dfr,
             estr=value(SourceKey.ESTR),
             ois_curve=value(SourceKey.OIS_CURVE),
+            inflation_swaps=value(SourceKey.INFLATION_SWAPS),
+            inflation_expectations=self._inflation_expectations.execute(value(SourceKey.INFLATION_SWAPS)),
             next_meetings=next_meetings,
             inflation=inflation,
             unemployment=self._unemployment.execute(value(SourceKey.UNEMPLOYMENT)),
@@ -175,6 +185,9 @@ class OutlookOrchestrator:
             SourceSpec(k.ESTR, "€STR", s.overnight_rate.estr, Series, _series_as_of, p[k.ESTR]),
             SourceSpec(k.OIS_CURVE, "Curva OIS sobre el €STR (Eurex)",
                        s.ois_curve.estr_ois_curve, OisCurve, lambda c: c.value_date, p[k.OIS_CURVE]),
+            SourceSpec(k.INFLATION_SWAPS, "Swaps de inflación sobre el HICP de la zona del euro (Eurex)",
+                       s.inflation_swaps.hicp_inflation_swap_curve, InflationSwapCurve, lambda c: c.value_date,
+                       p[k.INFLATION_SWAPS]),
             SourceSpec(k.CALENDAR, "Calendario de reuniones del BCE",
                        s.calendar.meeting_calendar, MeetingCalendar, _never_outdated, p[k.CALENDAR]),
             SourceSpec(k.STATEMENT, "Comunicado de la última decisión del BCE",

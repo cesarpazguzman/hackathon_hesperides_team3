@@ -6,7 +6,7 @@ las decisiones, explicadas para personas, están en `docs/bce.md`.
 ## Qué es
 
 La foto del día de la política monetaria del BCE para el servidor MCP: inflación, paro, PIB, regla de Taylor,
-tipo de depósito, €STR, curva OIS, calendario, comunicado, actas y mercados de predicción. **El código decide qué
+tipo de depósito, €STR, curva OIS, swaps de inflación, calendario, comunicado, actas y mercados de predicción. **El código decide qué
 datos se sirven y cuándo se refrescan; ningún agente elige series, fechas ni enlaces.**
 
 ## Arquitectura (hexagonal)
@@ -44,6 +44,8 @@ composition.py   el único sitio que conoce las clases concretas y las une.
 - No redondear al calcular; solo en `interface/presenter.py`.
 - `%` para niveles y tasas; `pp` para variaciones de una tasa.
 - Curva: tipo cero en capitalización continua, base ACT/360 (`Z = -ln(DF) / (t / 360)`).
+- Swaps de inflación: `π = ln(I_T / I_0) / τ` con τ = meses / 12 (índices mensuales, 3 meses de retraso);
+  pérdida `(π − 2)²` en pp², siempre con la distancia con signo al lado.
 - Anualización compuesta: trimestral `(1 + q)^4 - 1`; índice `(I_t / I_t-3)^4 - 1` sobre índice desestacionalizado.
 - Taylor: variante con brecha de CRECIMIENTO (no la original), banda de r*, todas las medidas de inflación.
 

@@ -63,6 +63,18 @@ EUREX_SETTLEMENT_PAGE = "https://www.eurex.com/ec-en/clear/eurex-otc-clear/settl
 ESTR_CURVE_ID = "EUR.ESTR.1D"
 CURVE_TENORS_MONTHS = {"3M": 3, "6M": 6, "1Y": 12, "2Y": 24}
 
+# ---------- swaps de inflación (mismo archivo de Eurex) ----------
+# HICP de la zona del euro sin tabaco (el índice de los swaps de inflación del euro), con 3 meses de retraso.
+HICP_SWAP_CURVE_ID = "EUR.HICPXT.0D"
+INFLATION_SWAP_TENORS_MONTHS = {"6M": 6, "1Y": 12, "2Y": 24}
+INFLATION_SWAP_LAG_MONTHS = 3
+INFLATION_SWAPS_NOTE = ("Swaps de inflación (Eurex, HICP de la zona del euro sin tabaco): π = ln(I_T/I_0)/τ en "
+                        "capitalización continua y pérdida = (π − 2)² en pp². Por el retraso de 3 meses, cada plazo "
+                        "mide la inflación entre índices de hace 3 meses y de dentro de τ − 3 meses (ver «period»), "
+                        "no desde hoy. El índice NO está desestacionalizado: el plazo de 6 meses lleva "
+                        "estacionalidad. La inflación implícita incluye primas de riesgo y de liquidez: es lo que "
+                        "descuenta el mercado, no una previsión pura.")
+
 # ---------- web del BCE ----------
 ECB_WEBSITE = "https://www.ecb.europa.eu"
 ECB_CALENDAR_PATH = "/press/calendars/mgcgc/html/index.en.html"
@@ -100,6 +112,7 @@ POLICIES = {
     SourceKey.DEPOSIT_RATE: FreshnessPolicy(max_age_days=5),
     SourceKey.ESTR: FreshnessPolicy(max_age_days=5),
     SourceKey.OIS_CURVE: FreshnessPolicy(max_age_days=5),          # diario, días hábiles
+    SourceKey.INFLATION_SWAPS: FreshnessPolicy(max_age_days=5),    # mismo archivo diario de Eurex
     SourceKey.CALENDAR: FreshnessPolicy(max_age_days=365),
     SourceKey.STATEMENT: FreshnessPolicy(max_age_days=60),         # una reunión cada 6-7 semanas
     SourceKey.ACCOUNT: FreshnessPolicy(max_age_days=75),

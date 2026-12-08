@@ -18,7 +18,7 @@ from core.ecb.domain.taylor import TaylorRule
 from core.ecb.infrastructure.clock import SystemClock
 from core.ecb.infrastructure.ecb_data import EcbAdjustedPrices, EcbDataClient, EcbMonetaryRates
 from core.ecb.infrastructure.ecb_website import EcbWebsite
-from core.ecb.infrastructure.eurex import EurexOisCurve
+from core.ecb.infrastructure.eurex import EurexInflationSwaps, EurexOisCurve
 from core.ecb.infrastructure.eurostat import EurostatClient, EurostatInflation, EurostatRealGdp, EurostatUnemployment
 from core.ecb.infrastructure.file_cache import JsonFileCache
 from core.ecb.infrastructure.http import HttpGateway, UrllibHttpGateway
@@ -48,6 +48,8 @@ def build_sources(http: HttpGateway, clock: Clock) -> EcbSources:
         overnight_rate=rates,
         ois_curve=EurexOisCurve(http, config.EUREX_SETTLEMENT_PAGE, config.ESTR_CURVE_ID,
                                 config.CURVE_TENORS_MONTHS),
+        inflation_swaps=EurexInflationSwaps(http, config.EUREX_SETTLEMENT_PAGE, config.HICP_SWAP_CURVE_ID,
+                                            config.INFLATION_SWAP_TENORS_MONTHS, config.INFLATION_SWAP_LAG_MONTHS),
         calendar=website,
         texts=website,
         markets=(
@@ -72,5 +74,5 @@ def build_orchestrator(cache_directory: Path | None = None, budget_seconds: floa
         taylor_rule=TaylorRule(config.R_STAR_LOW, config.R_STAR_CENTRAL, config.R_STAR_HIGH,
                                config.INFLATION_TARGET, config.TREND_GROWTH),
         budget_seconds=config.REFRESH_BUDGET_SECONDS if budget_seconds is None else budget_seconds,
-        notes=(config.COMPOSITION_NOTE, config.TAYLOR_NOTE, config.MARKETS_NOTE),
+        notes=(config.COMPOSITION_NOTE, config.TAYLOR_NOTE, config.INFLATION_SWAPS_NOTE, config.MARKETS_NOTE),
     )

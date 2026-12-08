@@ -13,6 +13,7 @@ from core.ecb.domain.models import Outcome
 
 PERCENT = "%"
 PERCENTAGE_POINTS = "pp"
+SQUARED_PERCENTAGE_POINTS = "pp²"
 
 
 @dataclass(frozen=True)
@@ -77,6 +78,20 @@ class TaylorBand:
     central: float
     high: float
     distance_to_policy_rate: float | None   # central - tipo de depósito, en pp
+
+
+@dataclass(frozen=True)
+class InflationExpectation:
+    """Lo que descuentan los swaps de inflación para un plazo, frente al objetivo del BCE.
+
+    El periodo de las tres medidas es el de los índices que se comparan («2026-09/2027-03»), no el de hoy.
+    """
+
+    tenor: str
+    years: float
+    implied: Measure          # % anual, capitalización continua
+    gap_to_target: Measure    # pp: implícita - objetivo (con signo, para saber hacia dónde)
+    loss: Measure             # pp²: (implícita - objetivo)²
 
 
 @dataclass(frozen=True)
