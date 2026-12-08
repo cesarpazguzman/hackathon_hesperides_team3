@@ -13,17 +13,22 @@ va a los logs: el usuario recibe su respuesta igual.
 No mandamos `initialize`: nuestro servidor no guarda sesión y lo controlamos nosotros, así que nos ahorramos un viaje
 de ida y vuelta por pregunta. Contra un servidor MCP de otro habría que empezar por ahí.
 
-Cada llamada abre una conexión HTTP nueva (urllib). Es el «antes» del extra de velocidad: reutilizar la conexión es
-un cambio candidato para medir otra vez.
+La conexión HTTP se reutiliza (keep-alive): una por hilo y por servidor. Antes se abría una nueva en cada mensaje
+(urllib), con su negociación TLS: era el «antes» del extra de velocidad (docs/medicion.md). Si una conexión guardada
+se ha cerrado por el otro lado, se repite el mensaje UNA vez con una nueva; las herramientas solo leen o calculan,
+así que repetir un mensaje no cambia nada.
 """
 
 from __future__ import annotations
 
+import http.client
 import itertools
 import json
 import os
 import sys
+import threading
 import time
+from urllib.parse import urlsplit
 
 from core import llm, mcp_server, tools
 
@@ -40,9 +45,50 @@ def base_url() -> str | None:
     return (os.environ.get("SELF_URL") or "").rstrip("/") or None
 
 
+_connections = threading.local()   # una conexión por hilo: /api/ask corre cada pregunta en un hilo del pool
+
+
+def _connection(scheme: str, host: str) -> http.client.HTTPConnection:
+    pool = _connections.__dict__.setdefault("pool", {})
+    if (scheme, host) not in pool:
+        pool[(scheme, host)] = (
+            http.client.HTTPSConnection(host, timeout=TIMEOUT_SECONDS, context=llm.SSL_CONTEXT) if scheme == "https"
+            else http.client.HTTPConnection(host, timeout=TIMEOUT_SECONDS))
+    return pool[(scheme, host)]
+
+
+def _drop(scheme: str, host: str) -> None:
+    connection = _connections.__dict__.get("pool", {}).pop((scheme, host), None)
+    if connection:
+        connection.close()
+
+
 def post(url: str, body: dict, headers: dict) -> dict:
-    """El transporte: un POST con JSON. Los tests lo sustituyen por el TestClient de FastAPI (sin red)."""
-    return llm.post_json(url, body, headers, timeout=TIMEOUT_SECONDS)
+    """El transporte: un POST con JSON por una conexión reutilizada. Los tests lo sustituyen por el TestClient de
+    FastAPI (sin red). Mismos errores que `llm.post_json`: ProviderUnavailable si no llega o hay 429/5xx."""
+    parts = urlsplit(url)
+    path = parts.path + (f"?{parts.query}" if parts.query else "")
+    data = json.dumps(body).encode("utf-8")
+    headers = {"Content-Type": "application/json", "User-Agent": "hackathon-team3", **headers}
+    for attempt in (1, 2):
+        connection = _connection(parts.scheme, parts.netloc)
+        try:
+            connection.request("POST", path, data, headers)
+            response = connection.getresponse()
+            payload = response.read()
+        except (OSError, http.client.HTTPException) as e:
+            _drop(parts.scheme, parts.netloc)
+            if attempt == 2:
+                raise llm.ProviderUnavailable(f"{parts.netloc} no responde: {e}") from None
+            continue   # la conexión guardada estaba cerrada: otra vez con una nueva
+        if response.will_close:
+            _drop(parts.scheme, parts.netloc)
+        if response.status >= 400:
+            detail = payload.decode("utf-8", errors="replace")[:300]
+            error = llm.ProviderUnavailable if response.status in (413, 429) or response.status >= 500 else RuntimeError
+            raise error(f"{parts.netloc} respondió {response.status}: {detail}")
+        return json.loads(payload)
+    raise AssertionError("inalcanzable")
 
 
 def _send(method: str, params: dict) -> dict:

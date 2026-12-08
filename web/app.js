@@ -53,6 +53,67 @@ function renderTrace(result) {
   }));
 }
 
+// Quién habla con quién. Los segundos y los porcentajes llegan hechos de Python (core/agent.py): aquí solo se pintan.
+const ACTORS = { analyst: "Analista", tools: "Herramientas", reviewer: "Revisor" };
+const TIME_PARTS = [
+  ["model", "model_seconds", "Modelo (analista y revisor)"],
+  ["transport", "transport_seconds", "Mensajes MCP y A2A"],
+  ["harness", "harness_seconds", "Resto (Python: verificar y preparar)"],
+];
+// ?sample en la URL: pinta web/sample-answer.json (de mentira) sin llamar a ningún modelo.
+const SAMPLE = new URLSearchParams(location.search).has("sample");
+
+function renderDialogue(dialogue) {
+  $("dialogue").replaceChildren(...dialogue.map((message) => {
+    const item = document.createElement("li");
+    item.className = `message from-${message.from}`;
+    item.innerHTML = `<span class="route"></span><span class="protocol"></span><span class="summary"></span><span class="seconds"></span>`;
+    item.children[0].textContent = `${ACTORS[message.from] || message.from} → ${ACTORS[message.to] || message.to}`;
+    item.children[1].textContent = `${message.protocol} · ${message.method}`;
+    item.children[2].textContent = message.summary;
+    item.children[3].textContent = message.model_seconds
+      ? `${formatNumber(message.seconds)} s (su modelo: ${formatNumber(message.model_seconds)} s)`
+      : message.method === "result" ? "" : `${formatNumber(message.seconds)} s`;
+    return item;
+  }));
+}
+
+function renderTiming(timing) {
+  $("timing-total").textContent = `${formatNumber(timing.total_seconds)} s en total`;
+  $("timing-bar").setAttribute("aria-label", TIME_PARTS
+    .map(([key, , label]) => `${label}: ${formatNumber(timing.shares_pct[key])} %`).join("; "));
+  $("timing-bar").replaceChildren(...TIME_PARTS.map(([key]) => {
+    const segment = document.createElement("span");
+    segment.className = `segment ${key}`;
+    segment.style.width = `${timing.shares_pct[key]}%`;
+    return segment;
+  }));
+  $("timing-legend").replaceChildren(...TIME_PARTS.map(([key, seconds, label]) => {
+    const item = document.createElement("li");
+    item.innerHTML = `<span class="swatch ${key}"></span><span></span>`;
+    item.children[1].textContent =
+      `${label}: ${formatNumber(timing[seconds])} s (${formatNumber(timing.shares_pct[key])} %)`;
+    return item;
+  }));
+}
+
+function renderConversation(result) {
+  const show = Boolean(result.dialogue && result.dialogue.length && result.timing && result.timing.shares_pct);
+  $("conversation").hidden = !show;
+  if (!show) return;
+  renderDialogue(result.dialogue);
+  renderTiming(result.timing);
+}
+
+async function fetchAnswer(question) {
+  if (SAMPLE) return fetch("sample-answer.json", { cache: "no-store" });
+  return fetch("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+}
+
 async function ask(event) {
   event.preventDefault();
   const button = event.submitter || document.querySelector("button");
@@ -63,19 +124,19 @@ async function ask(event) {
   $("answer-text").textContent = "";
   $("trace").replaceChildren();
   $("trace-summary").textContent = "";
+  $("conversation").hidden = true;
   try {
-    const response = await fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: $("question").value }),
-    });
+    const response = await fetchAnswer($("question").value);
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || `Error ${response.status}`);
-    $("badge").className = result.verified ? "ok" : "warning";
-    $("badge").textContent = result.verified
-      ? "✓ Cada cifra sale de una herramienta"
-      : `⚠ Sin verificar${result.unsupported_numbers.length ? ": " + result.unsupported_numbers.join(", ") : ""}`;
+    $("badge").className = result.sample ? "warning" : result.verified ? "ok" : "warning";
+    $("badge").textContent = result.sample
+      ? "Respuesta de MENTIRA para probar la pantalla: no la ha escrito ningún modelo"
+      : result.verified
+        ? "✓ Cada cifra sale de una herramienta"
+        : `⚠ Sin verificar${result.unsupported_numbers.length ? ": " + result.unsupported_numbers.join(", ") : ""}`;
     $("answer-text").textContent = result.answer;
+    renderConversation(result);
     renderTrace(result);
   } catch (e) {
     $("badge").className = "warning";

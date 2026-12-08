@@ -173,11 +173,22 @@ def _result(answer, verified, unsupported, steps, tokens, model, started, dialog
     total = time.time() - started
     # Lo que tardan los mensajes MCP y A2A de ida y vuelta, SIN el modelo que haya detrás (el del revisor se resta).
     transport = sum(d["seconds"] - d.get("model_seconds", 0) for d in dialogue)
+    harness = max(total - model_seconds - transport, 0.0)   # el resto: Python (verificar, preparar mensajes)
     return {"answer": answer, "verified": verified, "unsupported_numbers": unsupported,
             "incomplete": incomplete, "steps": steps, "tokens": tokens, "model": model,
             "seconds": round(total, 2), "review": reviewed, "dialogue": dialogue,
             "timing": {"model_seconds": round(model_seconds, 3), "transport_seconds": round(transport, 3),
-                       "total_seconds": round(total, 3)}}
+                       "harness_seconds": round(harness, 3), "total_seconds": round(total, 3),
+                       "shares_pct": time_shares(model_seconds, transport, harness)}}
+
+
+def time_shares(model: float, transport: float, harness: float) -> dict:
+    """Qué parte del tiempo es modelo, mensajes (MCP y A2A) y el resto, en % que suman 100. La web solo lo pinta."""
+    total = model + transport + harness
+    if total <= 0:
+        return {"model": 0.0, "transport": 0.0, "harness": 0.0}
+    model_pct, transport_pct = round(model / total * 100, 1), round(transport / total * 100, 1)
+    return {"model": model_pct, "transport": transport_pct, "harness": round(100 - model_pct - transport_pct, 1)}
 
 
 if __name__ == "__main__":

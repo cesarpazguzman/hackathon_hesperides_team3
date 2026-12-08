@@ -39,3 +39,30 @@ article { background: var(--card); border: 1px solid var(--border); border-radiu
 #trace { font: .8rem/1.4 ui-monospace, monospace; color: var(--muted); word-break: break-word; }
 footer { margin-top: 3rem; }
 a { color: var(--accent); }
+/* La conversación entre piezas y el reparto del tiempo (C) */
+:root { --model: #1e3a8a; --transport: #d97706; --harness: #a8a29e; }
+@media (prefers-color-scheme: dark) { :root { --model: #93c5fd; --transport: #fbbf24; --harness: #78716c; } }
+h3 { font-size: .95rem; margin: 1.25rem 0 .5rem; }
+.dialogue { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+.message { display: grid; grid-template-columns: 11rem 9rem 1fr auto; gap: .5rem; align-items: baseline;
+           padding: .4rem .6rem; border: 1px solid var(--border); border-radius: 8px; font-size: .85rem; }
+.message.from-reviewer { border-left: 3px solid var(--ok); }
+.message.from-analyst { border-left: 3px solid var(--model); }
+.message .route { font-weight: 600; }
+.message .protocol { color: var(--muted); font-family: ui-monospace, monospace; font-size: .8rem; }
+.message .summary { font-family: ui-monospace, monospace; font-size: .8rem; word-break: break-word; }
+.message .seconds { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) {
+  .message { grid-template-columns: 1fr auto; }
+  .message .seconds { grid-row: 1; grid-column: 2; }
+  .message .protocol, .message .summary { grid-column: 1 / -1; }
+}
+.timing-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--border); }
+.segment.model, .swatch.model { background: var(--model); }
+.segment.transport, .swatch.transport { background: var(--transport); }
+.segment.harness, .swatch.harness { background: var(--harness); }
+.timing-legend { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem;
+                 font-size: .85rem; }
+.timing-legend li { display: flex; align-items: center; gap: .35rem; }
+.swatch { width: .75rem; height: .75rem; border-radius: 3px; display: inline-block; }
+#conversation + details { margin-top: 1rem; }

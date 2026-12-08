@@ -1,0 +1,51 @@
+{
+  "label": "vercel",
+  "url": "https://hackathonhesperidesteam3.vercel.app",
+  "n": 30,
+  "measured_at": "2026-12-09T00:05:49+0100",
+  "rows": [
+    {
+      "message": "MCP tools/list",
+      "connection": "new",
+      "n": 30,
+      "p50_ms": 310.3,
+      "p95_ms": 532.7,
+      "mean_ms": 369.2,
+      "messages_per_second": 2.7,
+      "first_ms": 1485.3
+    },
+    {
+      "message": "MCP tools/list",
+      "connection": "keepalive",
+      "n": 30,
+      "p50_ms": 171.3,
+      "p95_ms": 192.6,
+      "mean_ms": 174.8,
+      "messages_per_second": 5.7,
+      "first_ms": 285.4
+    },
+    {
+      "message": "MCP tools/call get_metric",
+      "connection": "new",
+      "n": 30,
+      "p50_ms": 298.7,
+      "p95_ms": 370.4,
+      "mean_ms": 309.8,
+      "messages_per_second": 3.2,
+      "first_ms": 362.9
+    },
+    {
+      "message": "MCP tools/call get_metric",
+      "connection": "keepalive",
+      "n": 30,
+      "p50_ms": 171.8,
+      "p95_ms": 331.7,
+      "mean_ms": 222.1,
+      "messages_per_second": 4.5,
+      "first_ms": 277.6
+    }
+  ],
+  "skipped": [
+    "A2A tasks/get: falta A2A_TOKEN en el entorno"
+  ]
+}
