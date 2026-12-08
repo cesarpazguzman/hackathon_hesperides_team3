@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
-from core import agent, llm, mcp_client, rate_limit, reviewer, tools, verify
+from core import a2a_client, agent, llm, mcp_client, rate_limit, reviewer, tools, verify
 
 client = TestClient(app)
 
@@ -20,6 +20,7 @@ def no_real_llm(monkeypatch):
     """Ningún test llama a un LLM de verdad, aunque haya claves en .env: el revisor solo revisa con código."""
     monkeypatch.setattr(reviewer, "default_chat", lambda: None)
     monkeypatch.delenv("A2A_TOKEN", raising=False)
+    monkeypatch.delenv("REVIEWER", raising=False)
     rate_limit.reset()
 
 
@@ -279,6 +280,86 @@ def test_a2a_failure_does_not_leak_details(monkeypatch):
         "parts": [{"kind": "data", "data": {"question": "q", "answer": "a"}}]}}}, fail)
     task = response["result"]
     assert task["status"]["state"] == "failed" and "groq" not in json.dumps(task)
+
+
+# ---------- analyst + reviewer (REVIEWER=on) ----------
+
+def fake_reviewer(*verdicts, model_seconds=0.0, seconds=0.0):
+    """A fake reviewer that returns the given verdicts in order and remembers the proposals it got."""
+    queue, seen = list(verdicts), []
+
+    def review(proposal):
+        seen.append(proposal)
+        return {**queue.pop(0), "checked_by": ["code"], "model": "fake-reviewer", "model_seconds": model_seconds,
+                "seconds": seconds, "protocol": "A2A", "tokens": {"input": 7, "output": 3}}
+    review.seen = seen
+    return review
+
+
+APPROVED = {"verdict": "approved", "objections": []}
+
+
+def test_reviewer_off_by_default():
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(tool_call("calculate", {"expression": "2*21"}), {"content": "Son 42."}))
+    assert r["review"] is None and "review" not in [s["type"] for s in r["steps"]]
+
+
+def test_analyst_sends_answer_and_evidence_to_reviewer():
+    review = fake_reviewer(APPROVED)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}), {"content": "Son 42."}), review=review)
+    proposal = review.seen[0]
+    assert proposal["answer"] == "Son 42." and proposal["evidence"][0]["output"]["result"] == 42
+    assert r["review"]["verdict"] == "approved" and not r["review"]["corrected"]
+    assert [s["type"] for s in r["steps"]] == ["tool", "answer", "review"]
+    assert [(d["from"], d["to"], d["method"]) for d in r["dialogue"][-2:]] == [
+        ("analyst", "reviewer", "message/send"), ("reviewer", "analyst", "result")]
+    assert r["tokens"] == {"input": 27, "output": 13}
+
+
+def test_analyst_corrects_once_after_objections():
+    review = fake_reviewer({"verdict": "objections", "objections": [{"claim": "42 netos", "reason": "es bruto"}]})
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}),
+        {"content": "Son 42 netos."},
+        {"content": "Son 42 brutos."}), review=review)
+    assert len(review.seen) == 1
+    assert r["answer"] == "Son 42 brutos." and r["review"]["corrected"]
+
+
+def test_timing_does_not_count_reviewer_model_as_transport():
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}), {"content": "Son 42."}),
+        review=fake_reviewer(APPROVED, model_seconds=5.0, seconds=5.2))
+    assert r["timing"]["model_seconds"] >= 5.0
+    assert r["timing"]["transport_seconds"] == pytest.approx(0.2, abs=0.05)
+
+
+def test_reviewer_over_a2a_end_to_end(monkeypatch):
+    """REVIEWER=on: the analyst talks MCP to /mcp and A2A to /a2a (with the token), all through the TestClient."""
+    sent = through_testclient(monkeypatch)
+    monkeypatch.setenv("REVIEWER", "on")
+    monkeypatch.setenv("A2A_TOKEN", "secret")
+
+    def post(url, body, headers):
+        sent.append(body["method"])
+        return client.post(url.replace("http://self", ""), json=body, headers=headers).json()
+    monkeypatch.setattr(a2a_client, "post", post)
+    r = agent.run("¿Cuánto es 2 por 21?", scripted(
+        tool_call("calculate", {"expression": "2*21"}), {"content": "Son 42."}))
+    assert "message/send" in sent
+    assert r["review"]["protocol"] == "A2A" and r["review"]["verdict"] == "approved"
+
+
+def test_a2a_falls_back_to_local_review_and_says_so(monkeypatch):
+    monkeypatch.setenv("SELF_URL", "http://self")
+    monkeypatch.setattr(mcp_client, "post", lambda *a: {"result": {"tools": tools.as_mcp()}})
+
+    def down(url, body, headers):
+        raise RuntimeError("self no responde")
+    monkeypatch.setattr(a2a_client, "post", down)
+    verdict = a2a_client.send_for_review({"question": "q", "answer": "Son 43.", "evidence": []})
+    assert verdict["protocol"] == "local (A2A falló)" and verdict["verdict"] == "objections"
 
 
 # ---------- API and MCP ----------

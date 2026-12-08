@@ -266,3 +266,8 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   tomaba el punto de miles por un decimal. Una respuesta correcta con euros por encima de 999 salía «sin verificar» y
   `scripts/evaluate.py` la contaba como fallo (habría estropeado la tabla de antes y después) → el texto que escribe
   el modelo se lee en español (punto + tres cifras = miles); el JSON de las herramientas, igual que antes. Con test.
+- 2026-12-08 · B · Con `SELF_URL` en Vercel, el primer `tools/list` tardó 30 s y cayó a «por dentro». `/api/ask` es
+  `async` y ejecutaba el agente (bloqueante) en el bucle de eventos: la instancia no podía contestar a su propio
+  `/mcp` y cada mensaje esperaba hasta agotar el tiempo. Reproducido en local con un modelo de mentira (10 s, los dos
+  mensajes fallidos) → el agente y el revisor corren en un hilo aparte (`run_in_threadpool`) y el tiempo de espera de
+  MCP baja a 10 s. Después: 0,03 s, los dos mensajes por MCP.
