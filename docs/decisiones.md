@@ -82,6 +82,126 @@ Cada cuenta la hace Python. El modelo no calcula ninguna de estas cifras.
 - Euros con 2 decimales. Porcentajes con 2 decimales; los tipos de subasta con 3, como los publica el Tesoro.
 - Plazo «12 meses» = los días reales de la Letra (unos 364 o 371 según la emisión); para el depósito, 365.
 
+## Contrato entre las partes (B, 2026-12-08)
+
+**Estado:** aprobado por A, B y C el 2026-12-08. Quien cambie algo de
+aquí abre un PR que lo diga, y los otros dos lo aprueban.
+
+Los nombres y las claves JSON van en inglés, como todo el código.
+
+### 1. Herramientas (de acuerdo con A)
+
+Los datos de mercado ya tienen herramienta: `get_metric(key)` lee `data/panel.json`. A no crea otra; solo rellena el
+panel con estas claves:
+
+| `key` | Qué es | `unit` |
+|---|---|---|
+| `treasury_bill_12m` | Tipo medio de la última subasta de Letras del Tesoro a 12 meses | `%` |
+| `deposit_12m` | Tipo medio de los depósitos nuevos de hogares, de 1 a 2 años | `% TAE` |
+| `cpi_yoy` | IPC, variación anual | `%` |
+
+Cada métrica lleva `{"key", "name", "value", "unit", "date", "source", "url"}`. Es lo que hay ahora más `url`.
+
+Las herramientas nuevas, en `core/tools.py` con `@tool`, son dos:
+
+```
+net_return(amount: number, annual_rate_pct: number, days: integer = 365, tax_pct: number = 19)
+  → {"amount", "annual_rate_pct", "days", "gross", "tax", "net", "net_pct", "unit": "EUR"}
+
+real_return(net_pct: number, inflation_pct: number)
+  → {"net_pct", "inflation_pct", "real_pct", "formula": "(1 + net) / (1 + inflation) - 1"}
+```
+
+- Todas devuelven cifras con 2 decimales, para euros y porcentajes.
+- Si algo falla, devuelven `{"error": "..."}`, que el modelo lee y corrige. No lanzan excepciones.
+- **Lo decide A y lo apunta en «Convenciones del problema»:**
+  - La base de días: real/365, o real/360 para las Letras.
+  - Si la retención es siempre del 19 % o depende del tramo.
+  - Cómo se pasa del tipo de las Letras a un número comparable con la TAE.
+  - El contrato solo fija la forma de las herramientas, no las fórmulas.
+
+### 2. Analista ↔ revisor por A2A (lo define B)
+
+- **Ruta:** `POST /a2a`, JSON-RPC 2.0.
+- **Método:** `message/send`.
+- **Agent card:** en `GET /.well-known/agent-card.json`.
+- **Rondas:** una revisión como máximo. Si hay objeciones, el analista corrige una vez y se entrega lo que haya,
+  marcando lo que siga con objeciones.
+
+**Lo que envía el analista:**
+
+```json
+{"jsonrpc": "2.0", "id": "1", "method": "message/send", "params": {"message": {
+  "role": "user", "messageId": "…", "kind": "message",
+  "parts": [
+    {"kind": "text", "text": "Revisa esta respuesta antes de que la vea el usuario."},
+    {"kind": "data", "data": {
+      "question": "¿Dónde dejo 10.000 € a 12 meses?",
+      "answer": "Con Letras te quedarían 10.205,30 € netos…",
+      "evidence": [{"tool": "net_return", "arguments": {"…": "…"}, "output": {"…": "…"}}]
+    }}
+  ]}}}
+```
+
+**Lo que contesta el revisor:** una tarea A2A ya terminada.
+
+```json
+{"jsonrpc": "2.0", "id": "1", "result": {
+  "kind": "task", "id": "…", "contextId": "…", "status": {"state": "completed"},
+  "artifacts": [{"artifactId": "…", "parts": [{"kind": "data", "data": {
+    "verdict": "approved",
+    "objections": [{"claim": "10.205,30 € netos", "reason": "Usa el tipo bruto, no el neto"}]
+  }}]}]}}
+```
+
+- `verdict` vale `"approved"` u `"objections"`.
+- Cuando vale `"approved"`, `objections` va vacío.
+- El revisor **solo ve lo que le llega en el mensaje**, nunca el contexto del analista.
+- Puede volver a llamar a las mismas herramientas por MCP para recalcular lo que haya.
+
+### 3. Lo que devuelve `POST /api/ask` (de acuerdo con C)
+
+Devuelve lo mismo que ahora más tres cosas:
+
+**`review`** (`null` si `REVIEWER=off`):
+
+```json
+"review": {"verdict": "approved", "objections": [], "model": "gemini-3.5-flash-lite", "seconds": 2.1}
+```
+
+**`dialogue`**, todos los mensajes entre piezas en orden, para que la web enseñe qué se dicen:
+
+```json
+"dialogue": [
+  {"from": "analyst",  "to": "tools",    "protocol": "MCP", "method": "tools/call",
+   "summary": "net_return(10000, 2.45)", "seconds": 0.08},
+  {"from": "analyst",  "to": "reviewer", "protocol": "A2A", "method": "message/send",
+   "summary": "Propuesta con 3 cifras",  "seconds": 2.3},
+  {"from": "reviewer", "to": "analyst",  "protocol": "A2A", "method": "result",
+   "summary": "approved",                "seconds": 0}
+]
+```
+
+**`timing`**, para el extra de velocidad:
+
+```json
+"timing": {"model_seconds": 4.1, "transport_seconds": 0.3, "total_seconds": 4.5}
+```
+
+- `model_seconds`: lo que tardan los LLM.
+- `transport_seconds`: lo que tardan los mensajes MCP y A2A, **sin** contar el modelo que haya detrás.
+- `total_seconds` = `model_seconds` + `transport_seconds` + lo que tarda nuestro propio código.
+
+Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`.
+
+### 4. Variables de entorno nuevas
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `SELF_URL` | sin definir: las herramientas se llaman por dentro y la traza lo dice | La URL base del despliegue, para llamar a `/mcp` y `/a2a` por HTTP de verdad |
+| `REVIEWER` | `off` hasta el «después» | `on` para activar el revisor |
+| `REVIEWER_PROVIDER` | `gemini` | El revisor usa otro modelo que el analista: así no comparten los mismos sesgos |
+
 ## Stack y alternativas
 
 | Pieza | Elegimos | Alternativa más barata o rápida | Por qué no |

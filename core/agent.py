@@ -5,6 +5,9 @@
 El modelo decide qué herramienta usar. El arnés decide cuántos pasos hay, qué herramientas existen y qué respuesta
 vale: cada cifra tiene que venir de una herramienta (`core/verify.py`). Todo lo que pasa queda en la traza que ve el
 usuario: pasos, herramientas, tokens y segundos (lo que cuesta una ejecución, sesión 6).
+
+Las herramientas se piden y se ejecutan por MCP (`core/mcp_client.py`). Cada mensaje entre piezas queda en
+`dialogue`, y `timing` separa lo que tarda el modelo de lo que tardan los mensajes (el extra de velocidad).
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ import sys
 import time
 from typing import Callable
 
-from core import llm, tools, verify
+from core import llm, mcp_client, tools, verify
 
 MAX_STEPS = 8      # presupuesto: si se acaba, se entrega lo que haya marcado como incompleto
 MAX_RETRIES = 1    # veces que se devuelve una respuesta con cifras sin respaldo
@@ -49,9 +52,17 @@ def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) ->
     retries = 0
     warned = False                # ya se le ha devuelto una llamada escrita como texto
     model = None
+    dialogue: list[dict] = []     # los mensajes entre piezas, para que se vea qué se dicen
+    model_seconds = 0.0
+
+    listed = mcp_client.list_tools()
+    dialogue.append({"from": "analyst", "to": "tools", "protocol": listed["protocol"], "method": "tools/list",
+                     "summary": f"{len(listed['tools'])} herramientas", "seconds": listed["seconds"]})
 
     for _ in range(max_steps):
-        turn = chat(messages, tools.as_openai())
+        model_started = time.perf_counter()
+        turn = chat(messages, listed["tools"])
+        model_seconds += time.perf_counter() - model_started
         model = turn["model"]
         tokens["input"] += turn["input_tokens"]
         tokens["output"] += turn["output_tokens"]
@@ -67,9 +78,14 @@ def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) ->
                     arguments = json.loads(tool_call["function"].get("arguments") or "{}")
                 except json.JSONDecodeError:
                     arguments = {}
-                output = tools.run(name, arguments)
+                called = mcp_client.call_tool(name, arguments)
+                output = called["output"]
                 sources.append(output)
-                steps.append({"type": "tool", "name": name, "arguments": arguments, "output": output})
+                steps.append({"type": "tool", "name": name, "arguments": arguments, "output": output,
+                              "protocol": called["protocol"], "seconds": called["seconds"]})
+                dialogue.append({"from": "analyst", "to": "tools", "protocol": called["protocol"],
+                                 "method": "tools/call", "summary": f"{name}({_compact(arguments)})",
+                                 "seconds": called["seconds"]})
                 messages.append({"role": "tool", "tool_call_id": tool_call.get("id", name), "content": output})
             continue
 
@@ -85,20 +101,31 @@ def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS) ->
         unsupported = verify.unsupported_numbers(answer, sources)  # comprueba
         steps.append({"type": "answer", "text": answer, "unsupported_numbers": unsupported})
         if not unsupported or retries >= MAX_RETRIES:
-            return _result(answer, not unsupported and not written, unsupported, steps, tokens, model, started)
+            return _result(answer, not unsupported and not written, unsupported, steps, tokens, model, started,
+                           dialogue, model_seconds)
         retries += 1
         messages.append({"role": "assistant", "content": answer})
         messages.append({"role": "user", "content": "Estas cifras no salen de ninguna herramienta: "
                          + ", ".join(unsupported) + ". Obtenlas con una herramienta o quítalas, y vuelve a contestar."})
 
     return _result("No he terminado dentro del presupuesto de pasos.", False, [], steps, tokens, model, started,
-                   incomplete=True)
+                   dialogue, model_seconds, incomplete=True)
 
 
-def _result(answer, verified, unsupported, steps, tokens, model, started, incomplete=False) -> dict:
+def _compact(arguments: dict) -> str:
+    return ", ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in arguments.items())
+
+
+def _result(answer, verified, unsupported, steps, tokens, model, started, dialogue, model_seconds,
+            incomplete=False) -> dict:
+    total = time.time() - started
+    # Lo que tardan los mensajes MCP de ida y vuelta (con la herramienta dentro, que no usa modelo).
+    transport = sum(d["seconds"] for d in dialogue)
     return {"answer": answer, "verified": verified, "unsupported_numbers": unsupported,
             "incomplete": incomplete, "steps": steps, "tokens": tokens, "model": model,
-            "seconds": round(time.time() - started, 2)}
+            "seconds": round(total, 2), "review": None, "dialogue": dialogue,
+            "timing": {"model_seconds": round(model_seconds, 3), "transport_seconds": round(transport, 3),
+                       "total_seconds": round(total, 3)}}
 
 
 if __name__ == "__main__":
