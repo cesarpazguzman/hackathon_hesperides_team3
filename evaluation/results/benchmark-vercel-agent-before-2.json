@@ -1,0 +1,19 @@
+{
+  "label": "vercel-agent-before-2",
+  "url": "https://hackathonhesperidesteam3.vercel.app",
+  "n": 15,
+  "measured_at": "2026-12-09T00:10:20+0100",
+  "rows": [
+    {
+      "message": "pregunta entera (7 mensajes MCP)",
+      "connection": "core/mcp_client.py",
+      "n": 15,
+      "p50_ms": 2158.0,
+      "p95_ms": 3301.0,
+      "mean_ms": 2304.9,
+      "messages_per_second": 3.0,
+      "first_ms": 2176.0
+    }
+  ],
+  "skipped": []
+}
