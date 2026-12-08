@@ -3,6 +3,7 @@
     python -m scripts.benchmark                    levanta la app aquí mismo y la mide (http://127.0.0.1:<puerto>)
     python -m scripts.benchmark --url https://hackathonhesperidesteam3.vercel.app --label vercel
     python -m scripts.benchmark -n 100 --label local-100
+    python -m scripts.benchmark --url https://hackathonhesperidesteam3.vercel.app --agent --label vercel-agent
 
 Mide tres mensajes, cada uno `-n` veces seguidas:
     MCP tools/list                    lo que manda el analista al empezar cada pregunta
@@ -19,6 +20,10 @@ serie es de calentamiento y no cuenta (en Vercel puede ser un arranque en frío)
 /a2a: en local se arranca la app con un A2A_TOKEN de un solo uso (si no, cada mensaje gastaría el límite de
 preguntas por IP). Contra Vercel hace falta A2A_TOKEN en el entorno; sin él, /a2a no se mide y se dice.
 El resultado se guarda en evaluation/results/benchmark-<label>.json.
+
+--agent mide otra cosa: una pregunta ENTERA del analista con un modelo de mentira (sin tokens) y el cliente MCP de
+verdad (core/mcp_client.py): tools/list y seis tools/call, como en web/sample-answer.json. Da el `transport_seconds`
+que vería el usuario, para comparar antes y después de tocar el cliente.
 """
 
 from __future__ import annotations
@@ -169,6 +174,40 @@ def run(base: str, n: int, with_a2a: bool) -> list[dict]:
     return rows
 
 
+AGENT_CALLS = [("get_metric", {"key": "treasury_bill_12m"}), ("get_metric", {"key": "deposit_12m"}),
+               ("get_metric", {"key": "current_account"}),
+               ("net_return", {"amount": 10000, "annual_rate_pct": 3.071, "days": 371, "day_count": 360}),
+               ("net_return", {"amount": 10000, "annual_rate_pct": 2.39}),
+               ("net_return", {"amount": 10000, "annual_rate_pct": 0.17})]
+
+
+def scripted_chat() -> Callable:
+    """Un modelo de mentira: pide las seis herramientas de una en una y contesta sin cifras."""
+    queue = [{"content": "", "tool_calls": [{"id": f"c{i}", "type": "function",
+                                             "function": {"name": name, "arguments": json.dumps(arguments)}}]}
+             for i, (name, arguments) in enumerate(AGENT_CALLS)] + [{"content": "Hecho."}]
+
+    def chat(_messages, _tools=None):
+        return {"message": queue.pop(0), "model": "benchmark", "input_tokens": 0, "output_tokens": 0}
+    return chat
+
+
+def agent_rows(base: str, runs: int) -> list[dict]:
+    """`runs` preguntas enteras del analista contra `base` por MCP. La primera es de calentamiento."""
+    from core import agent
+
+    os.environ["SELF_URL"] = base
+    os.environ.pop("REVIEWER", None)
+    results = [agent.run("benchmark", scripted_chat()) for _ in range(runs + WARMUP)]
+    protocols = {d["protocol"] for r in results for d in r["dialogue"]}
+    if protocols != {"MCP"}:
+        raise RuntimeError(f"No todo fue por MCP: {protocols}")
+    transport = [r["timing"]["transport_seconds"] for r in results[WARMUP:]]
+    return [{"message": f"pregunta entera ({1 + len(AGENT_CALLS)} mensajes MCP)", "connection": "core/mcp_client.py",
+             **summarize(transport, sum(transport), results[0]["timing"]["transport_seconds"]),
+             "messages_per_second": round(runs * (1 + len(AGENT_CALLS)) / sum(transport), 1)}]
+
+
 def table(rows: list[dict]) -> str:
     lines = ["| Mensaje | Conexión | p50 (ms) | p95 (ms) | media (ms) | mensajes/s | primero (ms) |",
              "|---|---|---|---|---|---|---|"]
@@ -203,16 +242,17 @@ def main() -> None:
     parser.add_argument("--url", help="la app a medir; sin ella, se levanta aquí mismo")
     parser.add_argument("-n", type=int, default=50, help="mensajes por serie (más uno de calentamiento)")
     parser.add_argument("--label", help="nombre del resultado (por defecto, local o el host)")
+    parser.add_argument("--agent", action="store_true", help="preguntas enteras con el cliente MCP de verdad")
     args = parser.parse_args()
 
     base = args.url.rstrip("/") if args.url else start_local_app()
     with_a2a = bool(os.environ.get("A2A_TOKEN"))
     label = args.label or ("local" if not args.url else urlsplit(base).netloc.split(".")[0])
     print(f"Midiendo {base} ({args.n} mensajes por serie)…", flush=True)
-    rows = run(base, args.n, with_a2a)
+    rows = agent_rows(base, args.n) if args.agent else run(base, args.n, with_a2a)
     result = {"label": label, "url": base if args.url else "local", "n": args.n,
               "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "rows": rows,
-              "skipped": [] if with_a2a else ["A2A tasks/get: falta A2A_TOKEN en el entorno"]}
+              "skipped": [] if with_a2a or args.agent else ["A2A tasks/get: falta A2A_TOKEN en el entorno"]}
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = RESULTS / f"benchmark-{label}.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
