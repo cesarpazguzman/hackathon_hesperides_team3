@@ -51,6 +51,7 @@ Una web en Vercel (FastAPI + HTML) con dos partes:
 uv venv .venv && uv pip install -p .venv -r requirements.txt   # o python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -q                       # sin red ni tokens
 .venv/bin/python -m scripts.precompute           # regenera data/panel.json
+.venv/bin/python -m scripts.precompute_ecb       # regenera data/ecb/analyst.json (BCE y predicción de Kimi; minutos)
 .venv/bin/python -m scripts.serve                # http://127.0.0.1:8000
 .venv/bin/python -m core.agent "pregunta"     # el agente por consola (gasta tokens)
 .venv/bin/python -m scripts.evaluate --label before

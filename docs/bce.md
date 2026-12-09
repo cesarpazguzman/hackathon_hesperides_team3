@@ -78,7 +78,7 @@ original con brecha de producción en nivel, y es una referencia, no una previsi
 
 ## Predictor (Kimi)
 
-`uv run python -m core.ecb.predict` refresca la foto del día, se la manda a Kimi (`kimi-k3.1-pro`, clave en
+`python -m scripts.precompute_ecb` (o, solo la predicción, `uv run python -m core.ecb.predict`) refresca la foto del día, se la manda a Kimi (`kimi-k3.1-pro`, clave en
 `KIMI_API_KEY`) y guarda su estimación (subir, mantener o bajar, con probabilidades y motivos). Se lanza aparte,
 como mucho una vez al día: el modelo razona durante minutos, así que nunca se llama mientras el usuario pregunta. El
 analista y el revisor leen la copia guardada, con su estado (`ok`, `stale` a los 3 días, `missing` si la reunión ya
@@ -90,6 +90,23 @@ Lo que comprueba Python, no el modelo:
   descartan y se apuntan). Si el JSON no cumple el contrato, no se guarda nada.
 - Cada cifra del texto del modelo tiene que estar en el paquete o en los documentos; si no, va a
   `unverified_numbers` y el analista recibe un aviso.
+
+### Lo que lee el analista: `ecb_outlook` (data/ecb/analyst.json)
+
+Una vez al día, de antemano, `python -m scripts.precompute_ecb`:
+1. Refresca la foto del BCE y la guarda en la semilla (`data/ecb/seed`).
+2. Llama a Kimi si hoy no se ha hecho (`--force-kimi` para repetir, `--no-kimi` para no llamar). Además de la
+   predicción, Kimi escribe dos textos para el analista, de 5 a 10 líneas cada uno: `documents_summary` (lo que dicen
+   el comunicado y las actas, sin su opinión) y `rationale` (las razones de su estimación). Se validan como el resto:
+   si no tienen entre 5 y 10 líneas se apunta en `validation_notes` (no se rechaza: repetir cuesta minutos y dinero)
+   y las cifras que no estén en el paquete o en los documentos van a `unverified_numbers`.
+3. Python monta `data/ecb/analyst.json` (`core/ecb/interface/analyst_view.py`): los DATOS del paquete tal cual (las
+   cifras no pasan por el modelo), los textos del BCE solo con título, fecha y enlace más el resumen de Kimi, y la
+   predicción sin lo que es para auditar (rutas de evidencia, notas): dirección, probabilidades, razones, estado.
+
+El archivo se sube al repositorio y Vercel lo sirve tal cual: una pregunta lo lee en milisegundos; Kimi nunca corre
+mientras alguien pregunta. La herramienta `ecb_outlook()` (en `core/tools.py`) lo devuelve entero, unos 29.000
+caracteres; el analista lo pide solo cuando la pregunta toca el BCE.
 
 ### Control de fugas (auditado el 2026-12-08)
 
@@ -111,4 +128,5 @@ falta guardar la foto de cada día (vintages) y anonimizar fechas o comparar con
 
 ## Pendiente
 
-- La capa MCP (`ecb_outlook`), que servirá la foto del día con la predicción guardada.
+- Refresco diario automático (un GitHub Action que lance `scripts.precompute_ecb` y haga commit de `data/ecb`): hoy
+  se lanza a mano. Necesitaría `KIMI_API_KEY` como secreto del repositorio.

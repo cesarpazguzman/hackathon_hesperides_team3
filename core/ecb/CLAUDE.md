@@ -15,7 +15,8 @@ datos se sirven y cuándo se refrescan; ningún agente elige series, fechas ni e
 domain/          Python puro: modelos inmutables y cálculos. Sin red, sin archivos, sin reloj del sistema.
 application/     puertos (Protocol), casos de uso (uno por cálculo), refresco de fuentes y orquestador.
 infrastructure/  adaptadores: uno por fuente (Eurostat, BCE, Eurex, Kalshi, Polymarket, web del BCE), HTTP, caché.
-interface/       la salida para el agente (presenter); aquí irá la capa MCP.
+interface/       la salida: presenter (la foto), predictor_package (lo que recibe Kimi), analyst_view (lo que lee
+                 el analista con la herramienta `ecb_outlook`, data/ecb/analyst.json).
 config.py        series, URLs, constantes y políticas. Sin números mágicos fuera de aquí.
 composition.py   el único sitio que conoce las clases concretas y las une.
 ```
@@ -93,4 +94,5 @@ uv run pytest -q                               # todos los tests, sin red
 uv run python -m core.ecb                      # la foto del día por consola (con red)
 uv run python -m core.ecb --cache-dir data/ecb/seed --budget 120   # refrescar la semilla del repositorio
 uv run python -m core.ecb.predict              # predicción del día con Kimi (KIMI_API_KEY; tarda minutos)
+uv run python -m scripts.precompute_ecb        # todo lo anterior y data/ecb/analyst.json (lo que lee el analista)
 ```
