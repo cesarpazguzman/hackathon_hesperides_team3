@@ -1,7 +1,8 @@
 """De la respuesta del modelo a una `Prediction` validada. O sale entera y correcta, o lanza `InvalidPrediction`.
 
 Lo que se comprueba (y no se deja al modelo):
-- JSON válido, con las claves, tipos y valores permitidos; confianza en [0, 1]; probabilidades que suman 1.
+- JSON válido, con las claves, tipos y valores permitidos; confianza en [0, 1]; probabilidades que suman 1 (con
+  margen para sus redondeos: se aceptan y se normalizan para que sumen 1 exacto, y se apunta).
 - La fecha de la reunión la pone Python. Si el modelo dio otra, se corrige y se apunta.
 - Cada ruta de «evidence» existe en el paquete; las que no, se descartan y se apuntan. Un motivo sin ninguna ruta
   válida se descarta entero. Si no queda ningún motivo a favor, la predicción no vale.
@@ -49,8 +50,10 @@ def _probabilities(data: Any) -> DirectionProbabilities:
     _require(isinstance(data, dict) and set(data) == {"hike", "hold", "cut"},
              "«probabilities» tiene que tener exactamente hike, hold y cut")
     _require(all(_number(v) and 0 <= v <= 1 for v in data.values()), "cada probabilidad va de 0 a 1")
-    _require(abs(sum(data.values()) - 1) <= PROBABILITY_TOLERANCE, "las probabilidades tienen que sumar 1")
-    return DirectionProbabilities(float(data["hike"]), float(data["hold"]), float(data["cut"]))
+    total = sum(data.values())
+    _require(abs(total - 1) <= PROBABILITY_TOLERANCE, "las probabilidades tienen que sumar 1")
+    # 0,94 + 0,06 + 0,01 entra en el margen, pero la web enseñaría 101 %: se reparte en proporción.
+    return DirectionProbabilities(*(float(data[key]) / total for key in ("hike", "hold", "cut")))
 
 
 class PredictionParser:
@@ -80,6 +83,9 @@ class PredictionParser:
         else:
             _require(_number(confidence) and 0 <= confidence <= 1, "«confidence» tiene que ir de 0 a 1")
             parsed_probabilities = _probabilities(probabilities)
+            total = sum(probabilities.values())
+            if abs(total - 1) > 1e-9:
+                notes_list.append(f"Las probabilidades sumaban {total:g}; se han normalizado para que sumen 1.")
             if parsed_probabilities.most_likely() is not direction:
                 notes_list.append("La dirección elegida no es la más probable según las propias probabilidades "
                                   "del modelo.")
@@ -107,10 +113,11 @@ class PredictionParser:
                 notes_list.append(f"«{key}» tiene {lines} líneas; se pedían entre {BRIEF_LINES[0]} y {BRIEF_LINES[1]}.")
         texts = [summary, comparison, documents_summary, rationale, *uncertainties,
                  *(a.explanation for a in drivers + counterarguments)]
-        # Sus propias probabilidades y su confianza no son cifras de memoria: puede citarlas («subida del 95 %»).
+        # Sus propias probabilidades (las que dio y las normalizadas) y su confianza no son cifras de memoria: puede
+        # citarlas («subida del 95 %»).
         own = [] if parsed_probabilities is None else [
             v for p in (parsed_probabilities.hike, parsed_probabilities.hold, parsed_probabilities.cut,
-                        float(confidence)) for v in (p, p * 100)]
+                        *probabilities.values(), float(confidence)) for v in (p, p * 100)]
         return Prediction(
             as_of=as_of, snapshot_generated_at=generated_at, meeting_date=meeting_date, direction=direction,
             confidence=None if confidence is None else float(confidence), probabilities=parsed_probabilities,
