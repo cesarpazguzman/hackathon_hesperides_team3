@@ -60,6 +60,12 @@ class NumberIndex:
     def __init__(self, sources: Iterable[Any]) -> None:
         self._known = [float(n) for source in sources for n in numbers_in(source)]
 
+    def including(self, values: Iterable[float]) -> NumberIndex:
+        """Otro índice con estas cifras de más (p. ej. las probabilidades del propio modelo, que puede citar)."""
+        extended = NumberIndex(())
+        extended._known = [*self._known, *values]
+        return extended
+
     def is_known(self, number: str) -> bool:
         number = number.replace(",", ".")   # «3,7» y «3.7» son la misma cifra (y tienen un decimal)
         value = float(number)

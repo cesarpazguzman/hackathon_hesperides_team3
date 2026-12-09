@@ -116,4 +116,4 @@ def _insufficient(reasons: tuple[str, ...], as_of: date, generated_at: datetime,
         direction=Direction.INSUFFICIENT_DATA, confidence=None, probabilities=None,
         summary="No hay datos suficientes para estimar la próxima decisión: " + " ".join(reasons),
         drivers=(), counterarguments=(), market_comparison="No se ha llamado al modelo.",
-        uncertainties=reasons, model=PYTHON_MODEL)
+        uncertainties=reasons, model=PYTHON_MODEL, rationale="\n".join(reasons))

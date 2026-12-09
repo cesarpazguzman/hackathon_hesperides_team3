@@ -50,3 +50,6 @@ class Prediction:
     model: str                           # p. ej. «kimi-k3.1-pro»; «python» si no hizo falta llamar al modelo
     validation_notes: tuple[str, ...] = ()   # lo que Python corrigió o descartó (rutas, documentos, fecha)
     unverified_numbers: tuple[str, ...] = ()  # cifras del texto que no están en el paquete ni en los documentos
+    # Para el analista (data/ecb/analyst.json), entre 5 y 10 líneas cada uno. Vacíos en predicciones anteriores.
+    documents_summary: str = ""          # lo relevante del comunicado y las actas (en lugar de sus textos)
+    rationale: str = ""                  # las razones de la predicción

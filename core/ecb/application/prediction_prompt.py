@@ -79,7 +79,9 @@ Devuelve exclusivamente un objeto JSON válido con estas claves:
     {"explanation": "Señal que apunta en otra dirección o debilita la conclusión.", "evidence": ["ruta.del.campo"]}
   ],
   "market_comparison": "Coincidencia o discrepancia con las señales de mercado disponibles y motivo.",
-  "uncertainties": ["Dato ausente, antiguo o provisional, o limitación relevante."]
+  "uncertainties": ["Dato ausente, antiguo o provisional, o limitación relevante."],
+  "documents_summary": "Entre 5 y 10 líneas: lo relevante del comunicado y de las actas para la próxima decisión.",
+  "rationale": "Entre 5 y 10 líneas: por qué estimas esa dirección, qué pesa más y qué podría cambiarla."
 }
 
 REGLAS DEL JSON
@@ -95,6 +97,13 @@ REGLAS DEL JSON
   "prediction_markets[0].direction_probability_pct.hold", "central_bank_texts.statement". Python comprueba cada ruta
   y descarta las que no existen.
 - Si no hay señales de mercado disponibles, indícalo en "market_comparison".
+- "documents_summary" y "rationale" los lee otro agente, que recibe los datos del paquete pero NO los documentos ni
+  el resto de tu análisis. Escribe en cada uno entre 5 y 10 líneas: una frase completa por línea, separadas por saltos
+  de línea. Cita las cifras tal como aparecen en el paquete o en los documentos, con su unidad y su fecha.
+- "documents_summary" resume lo que DICEN los documentos (decisión, valoración de la inflación y del crecimiento,
+  riesgos, señales sobre los próximos pasos), con el tipo y la fecha de cada uno; no incluyas tu opinión. Si no hay
+  documentos, dilo en una línea.
+- "rationale" explica tu estimación: qué datos pesan más, cómo encaja con los mercados y qué la cambiaría.
 - No incluyas texto fuera del JSON."""
 
 

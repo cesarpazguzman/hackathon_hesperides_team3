@@ -6,6 +6,8 @@ Lo que se comprueba (y no se deja al modelo):
 - Cada ruta de «evidence» existe en el paquete; las que no, se descartan y se apuntan. Un motivo sin ninguna ruta
   válida se descarta entero. Si no queda ningún motivo a favor, la predicción no vale.
 - Cada cifra del texto está en el paquete o en los documentos; si no, se apunta en `unverified_numbers`.
+- «documents_summary» y «rationale» (para el analista) son obligatorios. Si no tienen entre 5 y 10 líneas, se apunta
+  pero no se rechaza: repetir la llamada cuesta minutos y dinero, y el texto sigue valiendo.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from core.ecb.domain.prediction import Argument, DirectionProbabilities, Predict
 MAX_DRIVERS = 5
 MAX_COUNTERARGUMENTS = 3
 PROBABILITY_TOLERANCE = 0.011   # redondeos del modelo (0,33 + 0,33 + 0,33)
+BRIEF_LINES = (5, 10)           # líneas de «documents_summary» y «rationale»
 
 
 class InvalidPrediction(ValueError):
@@ -97,13 +100,24 @@ class PredictionParser:
                  "«uncertainties» tiene que ser una lista de textos")
 
         summary, comparison = _text(data, "summary"), _text(data, "market_comparison")
-        texts = [summary, comparison, *uncertainties, *(a.explanation for a in drivers + counterarguments)]
+        documents_summary, rationale = _text(data, "documents_summary"), _text(data, "rationale")
+        for key, value in (("documents_summary", documents_summary), ("rationale", rationale)):
+            lines = sum(1 for line in value.splitlines() if line.strip())
+            if not BRIEF_LINES[0] <= lines <= BRIEF_LINES[1]:
+                notes_list.append(f"«{key}» tiene {lines} líneas; se pedían entre {BRIEF_LINES[0]} y {BRIEF_LINES[1]}.")
+        texts = [summary, comparison, documents_summary, rationale, *uncertainties,
+                 *(a.explanation for a in drivers + counterarguments)]
+        # Sus propias probabilidades y su confianza no son cifras de memoria: puede citarlas («subida del 95 %»).
+        own = [] if parsed_probabilities is None else [
+            v for p in (parsed_probabilities.hike, parsed_probabilities.hold, parsed_probabilities.cut,
+                        float(confidence)) for v in (p, p * 100)]
         return Prediction(
             as_of=as_of, snapshot_generated_at=generated_at, meeting_date=meeting_date, direction=direction,
             confidence=None if confidence is None else float(confidence), probabilities=parsed_probabilities,
             summary=summary, drivers=drivers, counterarguments=counterarguments, market_comparison=comparison,
             uncertainties=tuple(u.strip() for u in uncertainties), model=model,
-            validation_notes=tuple(notes_list), unverified_numbers=self._numbers.unknown_in(texts))
+            validation_notes=tuple(notes_list), unverified_numbers=self._numbers.including(own).unknown_in(texts),
+            documents_summary=documents_summary, rationale=rationale)
 
     def _arguments(self, items: Any, name: str, notes: list[str]) -> tuple[Argument, ...]:
         _require(isinstance(items, list), f"«{name}» tiene que ser una lista")

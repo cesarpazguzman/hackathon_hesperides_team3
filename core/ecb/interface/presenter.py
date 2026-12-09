@@ -135,7 +135,7 @@ def _arguments(arguments: tuple[Argument, ...]) -> list[dict[str, Any]]:
     return [{"explanation": a.explanation, "evidence": list(a.evidence)} for a in arguments]
 
 
-def _prediction(view: PredictionView) -> dict[str, Any]:
+def prediction_section(view: PredictionView) -> dict[str, Any]:
     section: dict[str, Any] = {"status": view.status.value, "warnings": list(view.warnings), "note": PREDICTION_NOTE}
     p = view.prediction
     if p is None:
@@ -151,6 +151,7 @@ def _prediction(view: PredictionView) -> dict[str, Any]:
             "cut": _round(probabilities.cut, 2)},
         "summary": p.summary, "drivers": _arguments(p.drivers), "counterarguments": _arguments(p.counterarguments),
         "market_comparison": p.market_comparison, "uncertainties": list(p.uncertainties),
+        "documents_summary": p.documents_summary or None, "rationale": p.rationale or None,
         "validation_notes": list(p.validation_notes), "unverified_numbers": list(p.unverified_numbers)}
 
 
@@ -209,5 +210,5 @@ def present(outlook: Outlook, prediction: PredictionView | None = None) -> dict[
         "refresh_seconds": _round(outlook.refresh_seconds),
     }
     if prediction is not None:
-        view["prediction"] = _prediction(prediction)
+        view["prediction"] = prediction_section(prediction)
     return view

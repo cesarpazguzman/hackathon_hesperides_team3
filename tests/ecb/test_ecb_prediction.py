@@ -22,7 +22,7 @@ from core.ecb.domain.curve import curve_spreads
 from core.ecb.domain.models import (
     CentralBankText, CurvePoint, Direction, ForwardPoint, OisCurve, Outcome, Status, TextKind,
 )
-from core.ecb.domain.prediction import DirectionProbabilities
+from core.ecb.domain.prediction import DirectionProbabilities, Prediction
 from core.ecb.domain.reports import MarketProbability, MeetingOdds
 from core.ecb.infrastructure.file_cache import JsonFileCache
 from core.ecb.infrastructure.kimi import KimiChat, KimiResponseError
@@ -49,6 +49,18 @@ def response(**changes) -> str:
                               "evidence": ["inflation.core.annual_rate.value"]}],
         "market_comparison": "Coincide con el 96 % de subida que descuenta el mercado.",
         "uncertainties": ["Los mercados de predicción tienen poca liquidez."],
+        "documents_summary": "\n".join([
+            "El comunicado mantiene los tipos sin cambios.",
+            "Las actas ven riesgos al alza para la inflación.",
+            "Varios miembros piden prudencia con el crecimiento.",
+            "No se comprometen con una senda concreta.",
+            "La decisión dependerá de los datos."]),
+        "rationale": "\n".join([
+            "La inflación general está en el 3,7 % (2026-11), por encima del objetivo.",
+            "La subyacente, en el 2,4 %, es más moderada.",
+            "Los mercados descuentan sobre todo una subida.",
+            "El crecimiento débil es el principal riesgo para esta estimación.",
+            "Un dato de inflación más bajo cambiaría la conclusión."]),
     }
     data.update(changes)
     return json.dumps(data, ensure_ascii=False)
@@ -410,3 +422,68 @@ def test_the_model_receives_the_focused_account():
     (_, user), = model.calls
     assert "HOLD DISCUSSION" in user and "LONG MARKET REVIEW" not in user
     assert any(n.startswith("Actas enviadas al modelo") for n in prediction.validation_notes)
+
+
+# ---------- lo que lee el analista (data/ecb/analyst.json) ----------
+
+def test_both_analyst_texts_are_required():
+    data = json.loads(response())
+    del data["rationale"]
+    with pytest.raises(InvalidPrediction):
+        parse(json.dumps(data))
+
+
+def test_analyst_texts_out_of_length_are_noted_not_rejected():
+    prediction = parse(response(rationale="Subida probable."))
+    assert prediction.rationale == "Subida probable."
+    assert any("«rationale» tiene 1 líneas" in note for note in prediction.validation_notes)
+
+
+def test_numbers_from_memory_in_the_analyst_texts_are_flagged():
+    lines = ["Línea uno.", "Línea dos.", "Línea tres.", "Línea cuatro.", "El tipo llegará al 4,75 %."]
+    assert "4,75" in parse(response(rationale="\n".join(lines))).unverified_numbers
+
+
+def test_a_prediction_saved_before_the_analyst_texts_still_loads(tmp_path):
+    from core.ecb.infrastructure.serialization import to_jsonable
+    old = to_jsonable(parse(response()))
+    del old["documents_summary"], old["rationale"]
+    (tmp_path / f"{PREDICTION_KEY}.json").write_text(json.dumps({"fetched_at": NOW.isoformat(), "value": old}))
+    loaded = JsonFileCache(tmp_path).load(PREDICTION_KEY, Prediction).value
+    assert loaded.rationale == "" and loaded.direction is Direction.HIKE
+
+
+def analyst_view_with(prediction):
+    from core.ecb.application.daily_prediction import PredictionView
+    from core.ecb.interface.analyst_view import analyst_document
+    view = PredictionView(prediction, Status.OK if prediction else Status.MISSING, NOW, ())
+    return analyst_document(orchestrator(FakeSources()).build(), view)
+
+
+def test_the_analyst_gets_every_data_section_and_kimi_s_texts_instead_of_the_documents():
+    prediction = parse(response())
+    document = analyst_view_with(prediction)
+    for section in ("policy", "ois_curve", "inflation_swaps", "inflation", "unemployment", "growth", "taylor",
+                    "prediction_markets", "sources"):
+        assert document[section] == package()[section]   # los datos, tal cual: no pasan por el modelo
+    texts = document["central_bank_texts"]
+    assert texts["summary"]["text"] == prediction.documents_summary and texts["summary"]["as_of"] == "2026-12-08"
+    assert "excerpt" not in json.dumps(texts) and "The Governing Council" not in json.dumps(document)
+    assert document["prediction"]["rationale"] == prediction.rationale
+    assert document["prediction"]["direction"] == "hike" and document["prediction"]["status"] == "ok"
+    assert "drivers" not in document["prediction"] and "documents_summary" not in document["prediction"]
+    assert "opinión" in document["notes"][0]
+
+
+def test_without_a_prediction_the_analyst_is_told_so():
+    document = analyst_view_with(None)
+    assert document["prediction"]["status"] == "missing" and "direction" not in document["prediction"]
+    assert document["central_bank_texts"]["summary"] is None
+
+
+def test_the_model_may_quote_its_own_probability_as_a_percentage():
+    # 0,7 de subida en «probabilities»: «un 70 %» no es una cifra de memoria; «un 80 %» sí lo es.
+    lines = ["Línea uno.", "Línea dos.", "Línea tres.", "Línea cuatro.", "Doy un 70 % a la subida."]
+    assert parse(response(rationale="\n".join(lines))).unverified_numbers == ()
+    lines[-1] = "Doy un 80 % a la subida."
+    assert parse(response(rationale="\n".join(lines))).unverified_numbers == ("80",)
