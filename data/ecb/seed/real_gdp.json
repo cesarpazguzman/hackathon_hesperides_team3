@@ -1,0 +1,54 @@
+{
+ "fetched_at": "2026-12-09T00:04:22.205270+00:00",
+ "value": {
+  "key": "real_gdp",
+  "name": "PIB real, volúmenes encadenados (2020), desestacionalizado",
+  "unit": "millones de euros",
+  "observations": [
+   {
+    "period": "2024-Q4",
+    "value": 3284270.3,
+    "provisional": false
+   },
+   {
+    "period": "2025-Q1",
+    "value": 3300035.4,
+    "provisional": false
+   },
+   {
+    "period": "2025-Q2",
+    "value": 3301265.4,
+    "provisional": false
+   },
+   {
+    "period": "2025-Q3",
+    "value": 3311356.5,
+    "provisional": false
+   },
+   {
+    "period": "2025-Q4",
+    "value": 3319226.2,
+    "provisional": false
+   },
+   {
+    "period": "2026-Q1",
+    "value": 3337838.8,
+    "provisional": false
+   },
+   {
+    "period": "2026-Q2",
+    "value": 3359745.9,
+    "provisional": false
+   },
+   {
+    "period": "2026-Q3",
+    "value": 3372895.6,
+    "provisional": false
+   }
+  ],
+  "provenance": {
+   "source": "Eurostat, namq_10_gdp (geo=EA, unit=CLV20_MEUR, s_adj=SCA, na_item=B1GQ)",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=EA&unit=CLV20_MEUR&s_adj=SCA&na_item=B1GQ&lastTimePeriod=8"
+  }
+ }
+}

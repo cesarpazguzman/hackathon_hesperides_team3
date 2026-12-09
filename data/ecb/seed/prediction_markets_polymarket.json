@@ -1,0 +1,185 @@
+{
+ "fetched_at": "2026-12-09T00:04:22.209772+00:00",
+ "value": [
+  {
+   "venue": "polymarket",
+   "meeting_date": "2026-12-17",
+   "quotes": [
+    {
+     "outcome": "cut_more_than_25bp",
+     "bid": 0.0,
+     "ask": 0.001,
+     "last": 0.0005,
+     "volume": 13047.850698999999
+    },
+    {
+     "outcome": "cut_25bp",
+     "bid": 0.002,
+     "ask": 0.003,
+     "last": 0.0025,
+     "volume": 19546.771473
+    },
+    {
+     "outcome": "hold",
+     "bid": 0.017,
+     "ask": 0.025,
+     "last": 0.021,
+     "volume": 37908.696687
+    },
+    {
+     "outcome": "hike_25bp",
+     "bid": 0.965,
+     "ask": 0.974,
+     "last": 0.9695,
+     "volume": 54584.716985
+    },
+    {
+     "outcome": "hike_more_than_25bp",
+     "bid": 0.009,
+     "ask": 0.019,
+     "last": 0.014,
+     "volume": 23554.881509000003
+    }
+   ],
+   "provenance": {
+    "source": "Polymarket, evento «ECB Interest Rates: December 2026» (https://gamma-api.polymarket.com/public-search?q=ECB+Interest+Rates&limit_per_type=20&events_status=active)",
+    "url": "https://polymarket.com/event/ecb-interest-rates-december-2026"
+   }
+  },
+  {
+   "venue": "polymarket",
+   "meeting_date": "2027-02-04",
+   "quotes": [
+    {
+     "outcome": "cut_more_than_25bp",
+     "bid": 0.004,
+     "ask": 0.015,
+     "last": 0.0095,
+     "volume": 6371.002119000001
+    },
+    {
+     "outcome": "cut_25bp",
+     "bid": 0.004,
+     "ask": 0.005,
+     "last": 0.0045,
+     "volume": 5829.353276
+    },
+    {
+     "outcome": "hold",
+     "bid": 0.84,
+     "ask": 0.88,
+     "last": 0.86,
+     "volume": 12044.472570000002
+    },
+    {
+     "outcome": "hike_25bp",
+     "bid": 0.07,
+     "ask": 0.09,
+     "last": 0.08,
+     "volume": 8916.015471
+    },
+    {
+     "outcome": "hike_more_than_25bp",
+     "bid": 0.002,
+     "ask": 0.003,
+     "last": 0.0025,
+     "volume": 5008.862258000001
+    }
+   ],
+   "provenance": {
+    "source": "Polymarket, evento «ECB Interest Rates: February 2027» (https://gamma-api.polymarket.com/public-search?q=ECB+Interest+Rates&limit_per_type=20&events_status=active)",
+    "url": "https://polymarket.com/event/ecb-interest-rates-february-2027"
+   }
+  },
+  {
+   "venue": "polymarket",
+   "meeting_date": "2027-03-18",
+   "quotes": [
+    {
+     "outcome": "cut_more_than_25bp",
+     "bid": 0.008,
+     "ask": 0.034,
+     "last": 0.021,
+     "volume": 2914.0091270000003
+    },
+    {
+     "outcome": "cut_25bp",
+     "bid": 0.009,
+     "ask": 0.046,
+     "last": 0.0275,
+     "volume": 2577.063319
+    },
+    {
+     "outcome": "hold",
+     "bid": 0.4,
+     "ask": 0.46,
+     "last": 0.43,
+     "volume": 12395.020986
+    },
+    {
+     "outcome": "hike_25bp",
+     "bid": 0.48,
+     "ask": 0.5,
+     "last": 0.49,
+     "volume": 11480.825523
+    },
+    {
+     "outcome": "hike_more_than_25bp",
+     "bid": 0.011,
+     "ask": 0.022,
+     "last": 0.0165,
+     "volume": 2654.6391810000005
+    }
+   ],
+   "provenance": {
+    "source": "Polymarket, evento «ECB Interest Rates: March 2027» (https://gamma-api.polymarket.com/public-search?q=ECB+Interest+Rates&limit_per_type=20&events_status=active)",
+    "url": "https://polymarket.com/event/ecb-interest-rates-march-2027"
+   }
+  },
+  {
+   "venue": "polymarket",
+   "meeting_date": "2027-04-29",
+   "quotes": [
+    {
+     "outcome": "cut_more_than_25bp",
+     "bid": 0.04,
+     "ask": 0.06,
+     "last": 0.05,
+     "volume": 2009.336862
+    },
+    {
+     "outcome": "cut_25bp",
+     "bid": 0.008,
+     "ask": 0.022,
+     "last": 0.015,
+     "volume": 370.385295
+    },
+    {
+     "outcome": "hold",
+     "bid": 0.71,
+     "ask": 0.73,
+     "last": 0.72,
+     "volume": 6517.760202
+    },
+    {
+     "outcome": "hike_25bp",
+     "bid": 0.18,
+     "ask": 0.19,
+     "last": 0.185,
+     "volume": 1431.329612
+    },
+    {
+     "outcome": "hike_more_than_25bp",
+     "bid": 0.02,
+     "ask": 0.036,
+     "last": 0.028,
+     "volume": 741.829114
+    }
+   ],
+   "provenance": {
+    "source": "Polymarket, evento «ECB Interest Rates: April 2027» (https://gamma-api.polymarket.com/public-search?q=ECB+Interest+Rates&limit_per_type=20&events_status=active)",
+    "url": "https://polymarket.com/event/ecb-interest-rates-april-2027"
+   }
+  }
+ ]
+}

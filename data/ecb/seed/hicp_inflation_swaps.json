@@ -1,0 +1,33 @@
+{
+ "fetched_at": "2026-12-09T00:04:22.206963+00:00",
+ "value": {
+  "curve_id": "EUR.HICPXT.0D",
+  "value_date": "2026-12-08",
+  "base_month": "2026-09-01",
+  "base_level": 104.29,
+  "points": [
+   {
+    "tenor": "6M",
+    "months": 6,
+    "maturity": "2027-06-08",
+    "index_level": 105.50440275221135
+   },
+   {
+    "tenor": "1Y",
+    "months": 12,
+    "maturity": "2027-12-08",
+    "index_level": 106.438374
+   },
+   {
+    "tenor": "2Y",
+    "months": 24,
+    "maturity": "2028-12-08",
+    "index_level": 108.6310045044
+   }
+  ],
+  "provenance": {
+   "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
+   "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+  }
+ }
+}

@@ -148,6 +148,13 @@ real_return(net_pct: number, inflation_pct: number)
   - Cómo se pasa del tipo de las Letras a un número comparable con la TAE.
   - El contrato solo fija la forma de las herramientas, no las fórmulas.
 
+**Herramienta del BCE (C, 2026-12-09):** `ecb_outlook()`, sin parámetros, devuelve `data/ecb/analyst.json`, que
+precalcula `python -m scripts.precompute_ecb` una vez al día: los datos del BCE tal cual (con fecha, fuente y
+estado), el resumen del comunicado y de las actas y la predicción de Kimi para la próxima reunión con sus razones.
+Los dos textos los escribe Kimi (de 5 a 10 líneas cada uno); las cifras, Python. Ninguna cifra pasa por el modelo.
+El prompt del analista pasa de «ni predicciones» a «ni predicciones propias»: puede citar la de Kimi diciendo que es
+de otro modelo y de qué fecha. Detalle en `docs/bce.md`.
+
 ### 2. Analista ↔ revisor por A2A (lo define B)
 
 - **Ruta:** `POST /a2a`, JSON-RPC 2.0.

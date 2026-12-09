@@ -1,0 +1,84 @@
+{
+ "fetched_at": "2026-12-09T00:04:22.203852+00:00",
+ "value": {
+  "key": "hicp_core_annual",
+  "name": "IPC armonizado sin energía ni alimentos, tasa interanual",
+  "unit": "%",
+  "observations": [
+   {
+    "period": "2025-10",
+    "value": 2.4,
+    "provisional": false
+   },
+   {
+    "period": "2025-11",
+    "value": 2.4,
+    "provisional": false
+   },
+   {
+    "period": "2025-12",
+    "value": 2.3,
+    "provisional": false
+   },
+   {
+    "period": "2026-01",
+    "value": 2.2,
+    "provisional": false
+   },
+   {
+    "period": "2026-02",
+    "value": 2.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-03",
+    "value": 2.3,
+    "provisional": false
+   },
+   {
+    "period": "2026-04",
+    "value": 2.2,
+    "provisional": false
+   },
+   {
+    "period": "2026-05",
+    "value": 2.6,
+    "provisional": false
+   },
+   {
+    "period": "2026-06",
+    "value": 2.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-07",
+    "value": 2.5,
+    "provisional": false
+   },
+   {
+    "period": "2026-08",
+    "value": 2.4,
+    "provisional": false
+   },
+   {
+    "period": "2026-09",
+    "value": 2.5,
+    "provisional": false
+   },
+   {
+    "period": "2026-10",
+    "value": 2.6,
+    "provisional": false
+   },
+   {
+    "period": "2026-11",
+    "value": 2.4,
+    "provisional": true
+   }
+  ],
+  "provenance": {
+   "source": "Eurostat, prc_hicp_minr (geo=EA, unit=RCH_A, coicop18=TOT_X_NRG_FOOD)",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?geo=EA&unit=RCH_A&coicop18=TOT_X_NRG_FOOD&lastTimePeriod=14"
+  }
+ }
+}
