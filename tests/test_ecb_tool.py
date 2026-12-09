@@ -54,3 +54,13 @@ def test_ecb_outlook_is_published_over_mcp():
     called = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                                        "params": {"name": "ecb_outlook", "arguments": {}}}).json()
     assert "prediction" in called["result"]["content"][0]["text"]
+
+def test_the_analyst_can_quote_kimi_s_probabilities_as_percentages():
+    # El 09/12/2026 el verificador tachó «94 %» porque la herramienta solo daba «0.94», y el analista acabó citando
+    # los mercados en vez de la predicción de Kimi.
+    from core import verify
+    prediction = DOCUMENT["prediction"]
+    hike, confidence = prediction["probabilities_pct"]["hike"], prediction["confidence_pct"]
+    answer = f"Kimi da un {hike:g} % a una subida, con una confianza del {confidence:g} %."
+    assert verify.unsupported_numbers(answer, [tools.run("ecb_outlook", {})]) == []
+

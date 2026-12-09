@@ -4,7 +4,7 @@
   por el modelo.
 - Los textos del BCE, RESUMIDOS: de cada documento queda su título, fecha y enlace, y en lugar de los textos, el
   resumen de 5 a 10 líneas que escribió Kimi (`documents_summary`).
-- La PREDICCIÓN de Kimi: dirección, probabilidades y sus razones en 5 a 10 líneas (`rationale`), con su estado
+- La PREDICCIÓN de Kimi: dirección, probabilidades (en tanto por uno y en %) y sus razones en 5 a 10 líneas (`rationale`), con su estado
   (ok, stale o missing) y el aviso de que es la opinión de un modelo.
 """
 
@@ -31,11 +31,18 @@ def _summary(view: PredictionView) -> dict[str, Any] | None:
 
 
 def _prediction(view: PredictionView) -> dict[str, Any]:
-    """La de `present`, sin lo que es para auditar (rutas de evidencia, notas de validación): eso gasta tokens."""
+    """La de `present`, sin lo que es para auditar (rutas de evidencia, notas de validación): eso gasta tokens.
+
+    Con las probabilidades y la confianza también en %: el analista escribe «94 %» y el verificador de cifras
+    (core/verify.py) no lo reconocía en «0.94», así que lo quitaba y citaba los mercados en su lugar (09/12/2026)."""
     full = prediction_section(view)
     keep = ("status", "warnings", "note", "as_of", "made_at", "model", "meeting_date", "direction", "confidence",
             "probabilities", "rationale", "unverified_numbers")
-    return {key: full[key] for key in keep if key in full}
+    prediction = {key: full[key] for key in keep if key in full}
+    if full.get("probabilities"):
+        prediction["probabilities_pct"] = {key: round(value * 100, 1) for key, value in full["probabilities"].items()}
+        prediction["confidence_pct"] = round(full["confidence"] * 100, 1)
+    return prediction
 
 
 def analyst_document(outlook: Outlook, view: PredictionView) -> dict[str, Any]:

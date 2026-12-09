@@ -946,6 +946,12 @@
    "cut": 0.0
   },
   "rationale": "Estimo una subida porque el sesgo de las actas era explícitamente hacia más endurecimiento y los datos disponibles no demuestran por sí solos una mejora significativa y generalizada de la inflación.\nLa inflación general provisional de noviembre de 2026 fue del 3,7 % interanual, con un cambio de 0,5 pp en tres meses, y la tasa trimestral anualizada fue del 3,563 %.\nLa subyacente interanual se mantuvo en el 2,4 %, pero su tasa trimestral anualizada fue del 1,921 % y cambió -0,73 pp, principal argumento para una pausa.\nEl PIB del tercer trimestre de 2026 creció un 1,575 % anualizado, con una brecha de 0,075 pp frente a la tendencia de la regla, mientras el paro del 6,6 % en octubre y las condiciones financieras aconsejan gradualidad.\nEntre las bandas de Taylor, pesa más la subyacente interanual porque filtra el componente energético y representa mejor la presión que vigila el BCE: su tipo central del 2,637 % está 0,137 pp sobre el depósito, mientras la banda subyacente trimestral anualizada, con -0,581 pp, justifica cautela.\nLa curva OIS y los mercados de predicción refuerzan la dirección alcista, pero los forwards contienen primas y no identifican por sí solos el tipo posterior a la reunión.\nLos swaps de inflación a uno y dos años, ambos con un 2,039 % implícito, limitan el argumento para una respuesta agresiva, aunque incorporan primas y no son previsiones puras.\nLa estimación cambiaría hacia mantener si las proyecciones de diciembre o los datos finales revelaran una mejora significativa de la inflación, una desaceleración subyacente más clara o un deterioro del crecimiento y de la transmisión financiera suficiente para contrarrestar el shock.",
-  "unverified_numbers": []
+  "unverified_numbers": [],
+  "probabilities_pct": {
+   "hike": 94.0,
+   "hold": 6.0,
+   "cut": 0.0
+  },
+  "confidence_pct": 93.0
  }
 }

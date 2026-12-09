@@ -507,3 +507,9 @@ def test_probabilities_within_the_margin_are_normalized_and_noted():
     assert p.hike == pytest.approx(0.94 / 1.01) and p.cut == pytest.approx(0.01 / 1.01)
     assert any("normalizado" in note for note in prediction.validation_notes)
     assert prediction.unverified_numbers == ()   # el 94 % que dio sigue contando como suyo
+
+
+def test_the_analyst_gets_kimi_s_probabilities_also_in_percent():
+    prediction = analyst_view_with(parse(response()))["prediction"]
+    assert prediction["probabilities_pct"] == {"hike": 70.0, "hold": 30.0, "cut": 0.0}
+    assert prediction["confidence_pct"] == 70.0
