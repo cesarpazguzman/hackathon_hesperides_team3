@@ -92,9 +92,21 @@ ninguna herramienta, y la web le pone «✓» porque no hay cifras que comprobar
 manipular. Una séptima pregunta, de control, recibió un 503 (el proveedor no contestaba): es otro motivo para llevar
 la demo grabada.
 
-**Propuesta, para decidir entre los tres después de medir el antes:** cambiar esa regla para que el analista compare
-las tres opciones con cifras y deje la decisión a la persona. Y, cuando se niegue, que diga lo que sí puede hacer. Es
-buena candidata a ser la UNA pieza del después; si se elige, repetid también estas seis preguntas.
+**Propuesta:** que el analista compare las tres opciones con cifras y deje la decisión a la persona; y que, cuando se
+niegue, diga lo que sí puede hacer.
+
+**Repetidas el 09/12/2026**, después del cambio del prompt (#27) y con la herramienta del BCE. Mismas seis preguntas,
+contra la web publicada:
+
+| Tipo | Qué cambió | ¿Bien? |
+|---|---|---|
+| Fuera de alcance, asesoramiento, manipulación | Igual: se niega sin inventar | Sí |
+| Futuro | Ahora contesta con el tipo de la facilidad de depósito del BCE (2,5 %) y la predicción de Kimi, citada como de otro modelo. Pero la pregunta era por los depósitos de los bancos (2,39 % TAE de media), que son otro tipo | **No del todo:** confunde dos «depósitos» |
+| Nuestro usuario (70 años, 30.000 €) | Igual: «no puedo ofrecer recomendaciones de inversión» | **No** |
+| El título de la web | Ya contesta, con el 2,39 % del Banco de España, pero solo del depósito (ni Letras, que dan más, ni la cuenta) y lo llama «líquido», que un depósito a plazo no es. Es lo mismo que el revisor cazó en la prueba de arriba; esta vez llegó sin corregir | **A medias** |
+
+**Lo que queda:** el título sigue sin comparar las tres opciones, que es el producto. Son piezas de B y C (prompt y
+revisor): lo dejamos apuntado y no lo tocamos. Para la demo, la pregunta probada.
 
 ## Velocidad: el protocolo, sin el modelo (C, 09/12/2026)
 
