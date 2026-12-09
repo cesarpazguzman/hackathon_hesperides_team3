@@ -257,7 +257,7 @@ async function loadSources() {
     $("sources").replaceChildren(...panel.metrics.map((m) => {
       const item = el("li");
       const link = sourceLink(m.url, m.source);
-      item.append(`${m.name}: `, link, ` (${formatDate(m.date)})`);
+      item.append(el("strong", "", OPTION_LABELS[m.key] || "Inflación (IPC)"), link, ` · ${formatDate(m.date)}`);
       return item;
     }));
   } catch (e) {
@@ -265,54 +265,72 @@ async function loadSources() {
   }
 }
 
-// ---------- 3. La pregunta ----------
+// ---------- Inspector ----------
+const ACTORS = { analyst: "Analista", tools: "Herramientas", reviewer: "Revisor" };
+const TIME_PARTS = [
+  ["model", "model_seconds", "Modelos"],
+  ["transport", "transport_seconds", "Transporte"],
+  ["harness", "harness_seconds", "Código Python"],
+];
+
+function formatPayload(output) {
+  try {
+    return JSON.stringify(JSON.parse(output), null, 2);
+  } catch {
+    return output;
+  }
+}
 
 function renderTrace(result) {
-  const toolSteps = result.steps.filter((s) => s.type === "tool");
-  $("trace-summary").textContent =
-    `${toolSteps.length} herramientas · ${result.tokens.input + result.tokens.output} tokens · ${result.seconds} s · ${result.model || "—"}`;
+  $("trace-summary").textContent = `${result.steps.length} pasos`;
   $("trace").replaceChildren(...result.steps.map((step) => {
-    const item = document.createElement("li");
-    if (step.type === "tool") item.textContent = `${step.name}(${JSON.stringify(step.arguments)}) → ${step.output}`;
-    else if (step.type === "warning") item.textContent = `Aviso del arnés: ${step.text}`;
-    else if (step.type === "review") item.textContent = step.verdict === "approved"
-      ? "Revisor (A2A): aprobada"
-      : `Revisor (A2A): ${step.objections.map((o) => `${o.claim} → ${o.reason}`).join("; ") || "sin veredicto"}`;
-    else item.textContent = `Respuesta${step.unsupported_numbers.length ? " con cifras sin respaldo: " + step.unsupported_numbers.join(", ") : " comprobada"}`;
+    const item = el("li");
+    if (step.type === "tool") {
+      const details = el("details");
+      const summary = el("summary", "trace-tool");
+      const meta = `${step.protocol} · ${formatNumber(step.seconds, 3)} s`;
+      summary.append(el("code", "", step.name), el("span", "", meta));
+      const payload = el("pre");
+      payload.append(el("code", "", `${JSON.stringify(step.arguments, null, 2)}\n→ ${formatPayload(step.output)}`));
+      details.append(summary, payload);
+      item.append(details);
+    } else if (step.type === "warning") {
+      item.textContent = step.text;
+    } else if (step.type === "review") {
+      item.textContent = step.verdict === "approved" ? "Revisión aprobada" : "El revisor devolvió objeciones";
+    } else {
+      const unsupported = step.unsupported_numbers || [];
+      item.textContent = unsupported.length
+        ? `Borrador con cifras sin respaldo · ${unsupported.join(", ")}` : "Borrador comprobado";
+    }
     return item;
   }));
 }
 
-// Quién habla con quién. Los segundos y los porcentajes llegan hechos de Python (core/agent.py): aquí solo se pintan.
-const ACTORS = { analyst: "Analista", tools: "Herramientas", reviewer: "Revisor" };
-const TIME_PARTS = [
-  ["model", "model_seconds", "Modelo (analista y revisor)"],
-  ["transport", "transport_seconds", "Mensajes MCP y A2A"],
-  ["harness", "harness_seconds", "Resto (Python: verificar y preparar)"],
-];
-// ?sample en la URL: pinta web/sample-answer.json (de mentira) sin llamar a ningún modelo.
-const SAMPLE = new URLSearchParams(location.search).has("sample");
-
 function renderDialogue(dialogue) {
   $("dialogue").replaceChildren(...dialogue.map((message) => {
-    const item = el("li", `message from-${message.from}`);
-    const protocol = String(message.protocol).split(" ")[0];
+    const item = el("li", "message");
+    const route = el("div", "message-route");
+    route.append(
+      el("span", "", `${ACTORS[message.from] || message.from} → ${ACTORS[message.to] || message.to}`),
+      el("code", "protocol-tag", message.protocol),
+    );
     item.append(
-      el("span", "route", `${ACTORS[message.from] || message.from} → ${ACTORS[message.to] || message.to}`),
-      el("span", `protocol ${protocol}`, `${message.protocol} · ${message.method}`),
-      el("span", "summary", message.summary),
-      el("span", "seconds", message.model_seconds
-        ? `${formatNumber(message.seconds)} s (su modelo: ${formatNumber(message.model_seconds)} s)`
-        : message.method === "result" ? "" : `${formatNumber(message.seconds)} s`),
+      route,
+      el("code", "message-method", message.method),
+      el("span", "message-summary", message.summary),
+      el("span", "message-time", message.model_seconds
+        ? `${formatNumber(message.seconds, 3)} s · modelo ${formatNumber(message.model_seconds, 3)} s`
+        : message.method === "result" ? "" : `${formatNumber(message.seconds, 3)} s`),
     );
     return item;
   }));
 }
 
 function renderTiming(timing) {
-  $("timing-total").textContent = `${formatNumber(timing.total_seconds)} s en total`;
+  $("timing-total").textContent = `${formatNumber(timing.total_seconds, 3)} s en total`;
   $("timing-bar").setAttribute("aria-label", TIME_PARTS
-    .map(([key, , label]) => `${label}: ${formatNumber(timing.shares_pct[key])} %`).join("; "));
+    .map(([key, , label]) => `${label}: ${formatPct(timing.shares_pct[key])}`).join("; "));
   $("timing-bar").replaceChildren(...TIME_PARTS.map(([key]) => {
     const segment = el("span", `segment ${key}`);
     segment.style.width = `${timing.shares_pct[key]}%`;
@@ -321,37 +339,60 @@ function renderTiming(timing) {
   $("timing-legend").replaceChildren(...TIME_PARTS.map(([key, seconds, label]) => {
     const item = el("li");
     item.append(el("span", `swatch ${key}`),
-      el("span", "", `${label}: ${formatNumber(timing[seconds])} s (${formatNumber(timing.shares_pct[key])} %)`));
+      el("span", "", `${label} · ${formatNumber(timing[seconds], 3)} s · ${formatPct(timing.shares_pct[key])}`));
     return item;
   }));
 }
 
-function renderConversation(result) {
-  const show = Boolean(result.dialogue && result.dialogue.length && result.timing && result.timing.shares_pct);
-  $("conversation").hidden = !show;
-  if (!show) return;
-  renderDialogue(result.dialogue);
-  renderTiming(result.timing);
+function renderReview(review, sample) {
+  const badge = $("review-badge");
+  badge.hidden = !review?.verdict;
+  if (!review?.verdict) return;
+  badge.className = review.verdict === "approved" ? "ok" : "warning";
+  badge.textContent = sample ? "Revisión simulada" : review.verdict === "approved"
+    ? (review.checked_by?.includes("llm") ? "Revisión aprobada" : "Revisión por código")
+    : "El revisor planteó objeciones";
 }
 
-function renderReview(review) {
-  const badge = $("review-badge");
-  if (!review || !review.verdict) {
-    badge.hidden = true;
-    return;
+function renderInspector(result) {
+  const toolCalls = result.steps.filter((step) => step.type === "tool").length;
+  $("inspector-summary").textContent = `${toolCalls} llamadas a herramientas · ${formatNumber(result.seconds)} s`;
+  $("run-facts").replaceChildren(...[
+    ["Analista", result.model || "Modelo sin identificar"],
+    ["Revisor", result.review?.model || (result.review ? "Comprobación por código" : "Sin revisión")],
+    ["Tokens de entrada", formatNumber(result.tokens.input, 0)],
+    ["Tokens de salida", formatNumber(result.tokens.output, 0)],
+  ].flatMap(([label, value]) => [el("dt", "", label), el("dd", "number", value)]));
+
+  const unsupported = result.unsupported_numbers;
+  $("run-validation").textContent = unsupported.length
+    ? `Cifras sin respaldo · ${unsupported.join(", ")}`
+    : result.verified ? "Comprobación numérica superada." : "Comprobación numérica sin confirmar.";
+  const review = result.review;
+  $("run-review").hidden = !review;
+  if (review) {
+    const status = review.verdict === "approved" ? "aprobada" : review.verdict === "objections" ? "con objeciones" : "sin veredicto";
+    const by = (review.checked_by || []).map((checker) => checker === "llm" ? "modelo" : "código");
+    $("run-review").textContent = ["Revisión " + status, review.protocol, by.join(" + ")].filter(Boolean).join(" · ");
   }
-  badge.hidden = false;
-  const who = `Revisor${review.model ? ` (${review.model})` : ""}`;
-  if (review.verdict === "approved") {
-    badge.className = "ok";
-    badge.textContent = review.corrected ? `✓ ${who}: corregida tras sus objeciones` : `✓ ${who}: aprobada`;
-  } else {
-    badge.className = "warning";
-    badge.textContent = review.corrected
-      ? `${who}: puso ${review.objections.length} objeciones y el analista corrigió`
-      : `⚠ ${who}: ${review.objections.length} objeciones`;
-  }
+  const objections = review?.objections || [];
+  $("run-objections").hidden = !objections.length;
+  $("run-objections").replaceChildren(...objections.map(({ claim, reason }) => {
+    const row = el("li");
+    row.append(el("q", "", claim), el("p", "", reason));
+    return row;
+  }));
+  $("conversation").hidden = !result.dialogue?.length;
+  if (result.dialogue?.length) renderDialogue(result.dialogue);
+  $("timing-panel").hidden = !result.timing?.shares_pct;
+  if (result.timing?.shares_pct) renderTiming(result.timing);
+  renderTrace(result);
+  $("inspector-empty").hidden = true;
+  $("inspector-run").hidden = false;
 }
+
+// ?sample abre el JSON estático y evita la consulta al modelo.
+const SAMPLE = new URLSearchParams(location.search).has("sample");
 
 async function fetchAnswer(question) {
   if (SAMPLE) return fetch("sample-answer.json", { cache: "no-store" });
@@ -398,6 +439,9 @@ async function ask(event) {
   status.className = "ask-status thinking";
   status.textContent = SAMPLE ? "Abriendo la respuesta de muestra…" : "Consultando los datos y preparando el análisis…";
   $("answer").hidden = true;
+  $("inspector-run").hidden = true;
+  $("inspector-empty").hidden = false;
+  $("inspector-summary").textContent = "Arquitectura y trazas de los agentes";
   try {
     const response = await fetchAnswer(question);
     const result = await response.json();
@@ -409,9 +453,8 @@ async function ask(event) {
       : !result.verified ? "Cifras sin verificar"
       : result.sample ? "Verificación simulada" : "Cifras con respaldo";
     renderAnswerText(result.answer);
-    renderReview(result.review);
-    renderConversation(result);
-    renderTrace(result);
+    renderReview(result.review, result.sample);
+    renderInspector(result);
     status.className = "ask-status visually-hidden";
     status.textContent = "Respuesta disponible.";
     $("answer").hidden = false;

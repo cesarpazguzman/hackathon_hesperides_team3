@@ -115,38 +115,47 @@
         </div>
         <div id="answer-text" class="answer-text"></div>
 
-        <div id="conversation" hidden>
-          <h3>Qué se han dicho <span class="tag">mensajes MCP y A2A</span></h3>
-          <ol id="dialogue" class="dialogue"></ol>
-          <h3>En qué se ha ido el tiempo <span id="timing-total" class="muted"></span></h3>
-          <div id="timing-bar" class="timing-bar" role="img"></div>
-          <ul id="timing-legend" class="timing-legend"></ul>
-        </div>
-        <details>
-          <summary>Traza completa: <span id="trace-summary"></span></summary>
-          <ol id="trace"></ol>
-        </details>
       </article>
-    </section>
-
-    <!-- 4. Cómo funciona por dentro -->
-    <section class="how" aria-labelledby="how-heading" id="how">
-      <h2 id="how-heading">Cómo funciona por dentro</h2>
-      <div class="flow" role="img" aria-label="Tú preguntas al analista; el analista usa las herramientas por MCP y pasa su respuesta al revisor por A2A; los datos los precalcula Python cada día.">
-        <div class="node you"><span class="node-title">Tú</span><span class="node-sub">preguntas</span></div>
-        <div class="edge"><span class="edge-label">HTTP</span></div>
-        <div class="node analyst"><span class="node-title">Analista</span><span class="node-sub">elige herramientas y redacta</span></div>
-        <div class="edge"><span class="edge-label mcp">MCP</span></div>
-        <div class="node tools"><span class="node-title">Herramientas</span><span class="node-sub">net_return · real_return · get_metric · ecb_outlook</span></div>
-        <div class="edge down"><span class="edge-label a2a">A2A</span></div>
-        <div class="node reviewer"><span class="node-title">Revisor</span><span class="node-sub">otro modelo: comprueba cifras y convenciones</span></div>
-        <div class="node data"><span class="node-title">Precalculado por Python</span><span class="node-sub">Tesoro · Banco de España · INE · BCE</span></div>
-      </div>
-      <ul class="how-points">
-        <li><strong>Lo precalculado</strong> (arriba): datos oficiales descargados y comprobados por Python. Sin modelo y sin tokens.</li>
-        <li><strong>Lo que se calcula al usarlo</strong> (la pregunta): el analista elige herramientas y redacta; las cuentas las hace Python.</li>
-        <li><strong>Dos protocolos de agentes</strong>: MCP entre el analista y las herramientas, A2A entre el analista y el revisor. Cualquier agente puede usar las herramientas en <code>/mcp</code>.</li>
-      </ul>
+      <details class="inspector" id="how">
+        <summary>
+          <span>
+            <strong>Inspector técnico</strong>
+            <span class="inspector-summary" id="inspector-summary">Arquitectura y trazas de los agentes</span>
+          </span>
+        </summary>
+        <div class="inspector-body">
+          <ul class="architecture" aria-label="Arquitectura multiagente">
+            <li><span class="protocol-tag">MCP</span><strong>Analista ⇄ Herramientas</strong>
+              <p>Consulta datos y ejecuta los cálculos en Python.</p></li>
+            <li><span class="protocol-tag">Python</span><strong>Verificación numérica</strong>
+              <p>Contrasta las cifras con la pregunta y las pruebas.</p></li>
+            <li><span class="protocol-tag">A2A</span><strong>Analista ⇄ Revisor</strong>
+              <p>Envía el borrador y recibe un veredicto si la revisión está activa.</p></li>
+          </ul>
+          <p class="inspector-empty" id="inspector-empty">Aquí aparecerá la traza de tu consulta.</p>
+          <div class="run" id="inspector-run" hidden>
+            <dl class="run-facts" id="run-facts"></dl>
+            <div class="run-checks" id="run-checks">
+              <p id="run-validation"></p>
+              <p id="run-review"></p>
+              <ul id="run-objections" hidden></ul>
+            </div>
+            <div class="run-block" id="timing-panel" hidden>
+              <h3>Tiempo de ejecución <span id="timing-total"></span></h3>
+              <div id="timing-bar" class="timing-bar" role="img"></div>
+              <ul id="timing-legend" class="timing-legend"></ul>
+            </div>
+            <div class="run-block" id="conversation" hidden>
+              <h3>Mensajes entre agentes</h3>
+              <ol id="dialogue" class="dialogue"></ol>
+            </div>
+            <details class="run-block trace-details">
+              <summary>Traza de ejecución <span id="trace-summary"></span></summary>
+              <ol id="trace" class="trace"></ol>
+            </details>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="ecb" aria-labelledby="ecb-heading" id="ecb">
@@ -210,12 +219,17 @@
     </section>
 
     <footer class="footer">
-      <h2 class="footer-title" id="sources-heading">Fuentes</h2>
-      <ul id="sources" class="sources"></ul>
-      <p class="fine">Hackathon de protocolos de agentes · Equipo 3 ·
-        Herramientas por <abbr title="Model Context Protocol">MCP</abbr> en <code>/mcp</code> ·
-        Revisor <abbr title="Agent2Agent">A2A</abbr>: <a href="/.well-known/agent-card.json">agent card</a> ·
-        <a href="presentation.html">Presentación</a></p>
+      <div>
+        <h2 class="footer-title" id="sources-heading">Fuentes del comparador</h2>
+        <ul id="sources" class="sources"></ul>
+      </div>
+      <div class="footer-project">
+        <p>Hackathon de protocolos de agentes · Equipo 3</p>
+        <nav aria-label="Enlaces del proyecto">
+          <a href="presentation.html">Presentación</a>
+          <a href="/.well-known/agent-card.json">Tarjeta A2A</a>
+        </nav>
+      </div>
     </footer>
   </main>
   <script src="app.js"></script>
