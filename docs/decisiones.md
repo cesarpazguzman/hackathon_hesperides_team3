@@ -267,6 +267,13 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   - el nombre del panel de mensajes, que ahora es «Inspector técnico» → «Mensajes entre agentes»;
   - las probabilidades de Kimi que se ven si falla la API, que sumaban 101;
   - las cifras del repositorio (commits, PR y tests).
+- **Después, la presentación toma el aspecto de la web (16:40, a petición de A).** Con los mismos colores, letras y
+  piezas que `web/styles.css`: claro u oscuro según el sistema, titulares en serif con itálica de acento, la marca «A»
+  y la opción que más deja en la tarjeta verde con «Mayor neto». Riesgo bajo: es un archivo aparte de la web y solo
+  cambian el estilo y unas clases. Se comprobó antes de subirlo:
+  - no se pierde ningún texto ni cifra (comparando palabra a palabra con la versión anterior);
+  - las tres diapositivas se ven bien en claro y en oscuro a 1280 × 720, y las notas (tecla N) siguen saliendo;
+  - las cifras siguen llegando en vivo de la API, y sin consola de errores.
 - **No se toca:**
   - La pregunta del título sigue sin comparar las tres opciones (ver `docs/medicion.md`). Es del prompt y del revisor
     (B y C): en la demo se usa la pregunta probada.
