@@ -3,33 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Equipo 3 · Hackathon</title>
+  <title>¿Dónde dejo mis ahorros a 12 meses? · Equipo 3</title>
+  <meta name="description" content="Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación, con datos oficiales y dos agentes que se revisan.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <header>
-      <h1 id="title">Cargando…</h1>
-      <p id="subtitle" class="muted"></p>
-    </header>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">€</span> Ahorro a 12 meses</span>
+      <nav aria-label="Enlaces">
+        <a href="#how">Cómo funciona</a>
+        <a href="presentation.html">Presentación</a>
+      </nav>
+    </div>
+  </header>
 
-    <section aria-labelledby="metrics-heading">
-      <h2 id="metrics-heading">Las cifras <span class="tag">calculadas de antemano por Python</span></h2>
-      <div id="metrics" class="metrics"></div>
-      <p id="generated" class="muted"></p>
+  <main class="wrap">
+    <!-- 1. La decisión: datos precalculados y cuentas de Python, sin modelo -->
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Para un ahorrador en España · <span id="data-date">datos oficiales</span></p>
+      <h1 id="title">¿Dónde dejo mis ahorros a 12 meses?</h1>
+      <p class="lead">Letras del Tesoro, un depósito o la cuenta: cuánto te queda <strong>después de impuestos</strong>
+        y <strong>después de la inflación</strong>. La decisión es tuya: aquí solo se compara.</p>
+
+      <form id="amount-form" class="amount-form">
+        <label for="amount">¿Cuánto quieres dejar?</label>
+        <div class="amount-field">
+          <input id="amount" type="number" inputmode="numeric" min="1000" max="1000000" step="1000" value="10000" required>
+          <span class="suffix">€</span>
+        </div>
+        <button type="submit">Comparar</button>
+      </form>
+
+      <p id="headline" class="headline" aria-live="polite"></p>
+      <div id="options" class="options"></div>
+      <p id="options-note" class="fine"></p>
     </section>
 
-    <section aria-labelledby="ask-heading">
-      <h2 id="ask-heading">Pregunta <span class="tag">se calcula al usarlo: agente + herramientas</span></h2>
-      <form id="ask-form">
-        <input id="question" maxlength="500" autocomplete="off"
-               placeholder="Ej.: Tengo 10.000 € para un año, ¿dónde me queda más después de impuestos?" required>
+    <!-- 2. El contexto: el BCE -->
+    <section class="ecb" aria-labelledby="ecb-heading" id="ecb" hidden>
+      <h2 id="ecb-heading">Lo que viene: el BCE</h2>
+      <div class="ecb-grid">
+        <div class="card ecb-rate">
+          <span class="label">Tipo de depósito del BCE</span>
+          <strong id="ecb-rate" class="big"></strong>
+          <span id="ecb-rate-source" class="fine"></span>
+          <span class="label spaced">Próxima reunión</span>
+          <strong id="ecb-meeting" class="mid"></strong>
+        </div>
+        <div class="card ecb-prediction">
+          <div class="prediction-head">
+            <span class="label">Qué espera un modelo para esa reunión</span>
+            <span class="pill">opinión, no dato</span>
+          </div>
+          <ul id="ecb-probabilities" class="probabilities"></ul>
+          <p id="ecb-headline" class="ecb-headline"></p>
+          <details>
+            <summary>Sus razones</summary>
+            <ul id="ecb-rationale" class="rationale"></ul>
+          </details>
+          <p id="ecb-note" class="fine"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Al usarlo: el analista y el revisor -->
+    <section class="ask" aria-labelledby="ask-heading">
+      <h2 id="ask-heading">Pregúntale al analista</h2>
+      <p class="section-lead">Un agente busca los datos y hace las cuentas con nuestras herramientas, por MCP. Otro
+        agente, con otro modelo, lo revisa antes de que lo veas, por A2A. Cada cifra tiene que salir de una herramienta.</p>
+      <form id="ask-form" class="ask-form">
+        <input id="question" maxlength="500" autocomplete="off" aria-label="Tu pregunta"
+               placeholder="Ej.: Mi banco me da un 3 % a un año, ¿me queda más que en Letras?" required>
         <button type="submit">Preguntar</button>
       </form>
       <div id="examples" class="examples"></div>
-      <article id="answer" hidden>
-        <p id="badge"></p>
+
+      <article id="answer" class="answer" hidden aria-live="polite">
+        <div class="badges">
+          <p id="badge"></p>
+          <p id="review-badge" hidden></p>
+        </div>
         <p id="answer-text"></p>
+
         <div id="conversation" hidden>
           <h3>Qué se han dicho <span class="tag">mensajes MCP y A2A</span></h3>
           <ol id="dialogue" class="dialogue"></ol>
@@ -38,15 +94,39 @@
           <ul id="timing-legend" class="timing-legend"></ul>
         </div>
         <details>
-          <summary>Cómo lo ha sacado: <span id="trace-summary"></span></summary>
+          <summary>Traza completa: <span id="trace-summary"></span></summary>
           <ol id="trace"></ol>
         </details>
       </article>
     </section>
 
-    <footer class="muted">
-      <a href="presentation.html">Presentación</a> ·
-      Las herramientas también están disponibles por <abbr title="Model Context Protocol">MCP</abbr> en <code>/mcp</code>
+    <!-- 4. Cómo funciona por dentro -->
+    <section class="how" aria-labelledby="how-heading" id="how">
+      <h2 id="how-heading">Cómo funciona por dentro</h2>
+      <div class="flow" role="img" aria-label="Tú preguntas al analista; el analista usa las herramientas por MCP y pasa su respuesta al revisor por A2A; los datos los precalcula Python cada día.">
+        <div class="node you"><span class="node-title">Tú</span><span class="node-sub">preguntas</span></div>
+        <div class="edge"><span class="edge-label">HTTP</span></div>
+        <div class="node analyst"><span class="node-title">Analista</span><span class="node-sub">elige herramientas y redacta</span></div>
+        <div class="edge"><span class="edge-label mcp">MCP</span></div>
+        <div class="node tools"><span class="node-title">Herramientas</span><span class="node-sub">net_return · real_return · get_metric · ecb_outlook</span></div>
+        <div class="edge down"><span class="edge-label a2a">A2A</span></div>
+        <div class="node reviewer"><span class="node-title">Revisor</span><span class="node-sub">otro modelo: comprueba cifras y convenciones</span></div>
+        <div class="node data"><span class="node-title">Precalculado por Python</span><span class="node-sub">Tesoro · Banco de España · INE · BCE</span></div>
+      </div>
+      <ul class="how-points">
+        <li><strong>Lo precalculado</strong> (arriba): datos oficiales descargados y comprobados por Python. Sin modelo y sin tokens.</li>
+        <li><strong>Lo que se calcula al usarlo</strong> (la pregunta): el analista elige herramientas y redacta; las cuentas las hace Python.</li>
+        <li><strong>Dos protocolos de agentes</strong>: MCP entre el analista y las herramientas, A2A entre el analista y el revisor. Cualquier agente puede usar las herramientas en <code>/mcp</code>.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <h2 class="footer-title">Fuentes</h2>
+      <ul id="sources" class="sources"></ul>
+      <p class="fine">Hackathon de protocolos de agentes · Equipo 3 ·
+        Herramientas por <abbr title="Model Context Protocol">MCP</abbr> en <code>/mcp</code> ·
+        Revisor <abbr title="Agent2Agent">A2A</abbr>: <a href="/.well-known/agent-card.json">agent card</a> ·
+        <a href="presentation.html">Presentación</a></p>
     </footer>
   </main>
   <script src="app.js"></script>
