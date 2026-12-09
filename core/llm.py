@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -77,6 +79,39 @@ def call(provider: str, messages: list[dict], tools: list[dict] | None = None) -
     usage = data.get("usage") or {}
     return {"message": message, "model": model,
             "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)}
+
+
+RETRY_AFTER_CAP_SECONDS = 12  # más espera que esto no compensa en una web: mejor el otro proveedor
+
+
+def retry_after(error: Exception) -> float | None:
+    """Los segundos que pide un 429 («Please try again in 6.2s», como lo escribe Groq), o None si no es un 429."""
+    text = str(error)
+    if "429" not in text:
+        return None
+    match = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", text)
+    seconds = (int(match.group(1) or 0) * 60 + float(match.group(2))) if match else 5.0
+    return seconds if seconds <= RETRY_AFTER_CAP_SECONDS else None
+
+
+def call_patiently(provider: str, messages: list[dict], tools: list[dict] | None = None) -> dict:
+    """Una vuelta con UN proveedor. Si contesta 429 pidiendo una espera corta (el límite de tokens por minuto del
+    plan gratuito de Groq), espera y lo intenta una vez más. Si no, lanza el error."""
+    try:
+        return call(provider, messages, tools)
+    except ProviderUnavailable as e:
+        wait = retry_after(e)
+        if wait is None:
+            raise
+        print(f"[llm] {provider} pide esperar {wait:.1f} s: {e}", file=sys.stderr, flush=True)
+        time.sleep(wait + 0.5)
+        return call(provider, messages, tools)
+
+
+def pinned(provider: str):
+    """Un `chat` que habla SIEMPRE con el mismo proveedor. Una conversación con herramientas no se puede pasar a
+    otro a medias: Gemini 3 rechaza las tool_calls de otro modelo (no llevan su thought_signature)."""
+    return lambda messages, tools=None: call_patiently(provider, messages, tools)
 
 
 def chat(messages: list[dict], tools: list[dict] | None = None, first: str | None = None) -> dict:

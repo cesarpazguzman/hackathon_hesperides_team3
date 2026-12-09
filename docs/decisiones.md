@@ -293,3 +293,9 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   tokens) y el bucle lo reenvía al modelo en cada vuelta: demasiado para Groq, y el respaldo con Gemini tampoco
   contestó. Ya lo habíamos visto venir y aun así se subió entero → `ecb_outlook()` da lo esencial (~7.000 caracteres)
   y `ecb_outlook(section=...)` el detalle de cada parte; un test falla si lo esencial pasa de 9.000 caracteres.
+- 2026-12-09 · B · En Vercel, las preguntas largas (las tres opciones de ahorro, la próxima reunión del BCE) daban
+  «ningún modelo contesta» en unos 4 s, y las cortas funcionaban. Groq (plan gratuito, unos 8.000 tokens por minuto en
+  gpt-oss-120b) cortaba a mitad de la pregunta, porque cada vuelta reenvía toda la conversación; el arnés le pasaba la
+  conversación a medias a Gemini, y Gemini 3 la rechazaba (las tool_calls de gpt-oss no llevan su thought_signature)
+  → cada pregunta se hace entera con un solo proveedor; si falla a mitad, empieza de cero con el siguiente; un 429
+  que pide una espera corta (hasta 12 s) se espera y se reintenta una vez. Con test.

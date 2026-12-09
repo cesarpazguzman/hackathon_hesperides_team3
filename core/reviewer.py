@@ -104,8 +104,9 @@ def default_chat() -> Callable | None:
     """El chat del revisor, empezando por REVIEWER_PROVIDER. None si no hay ninguna clave (solo revisa el código)."""
     if not llm.available_providers():
         return None
-    first = os.environ.get("REVIEWER_PROVIDER", "gemini")
-    return lambda messages, tools: llm.chat(messages, tools, first=first)
+    # Un solo proveedor por revisión (el revisor también llama a herramientas: no se puede cambiar a medias). Si
+    # falla, review() se queda con la revisión del código y lo dice en checked_by.
+    return llm.pinned(llm.available_providers(os.environ.get("REVIEWER_PROVIDER", "gemini"))[0])
 
 
 def review(proposal: dict, chat: Callable | None = None) -> dict:
