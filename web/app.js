@@ -248,6 +248,22 @@ async function loadMarkets(meeting) {
   }
 }
 
+async function loadPortrait() {
+  const portrait = $("draghi-portrait");
+  const status = $("draghi-status");
+  if (!$("draghi").open || portrait.textContent || status.textContent) return;
+  status.textContent = "Cargando el retrato…";
+  try {
+    const response = await fetch("draghi.txt");
+    if (!response.ok) throw new Error();
+    portrait.textContent = await response.text();
+    portrait.hidden = false;
+    status.textContent = "";
+  } catch {
+    status.textContent = "El retrato en ASCII no está disponible.";
+  }
+}
+
 // ---------- Fuentes ----------
 
 async function loadSources() {
@@ -481,6 +497,7 @@ $("examples").replaceChildren(...EXAMPLES.map(([label, question]) => {
 }));
 $("ask-form").addEventListener("submit", ask);
 $("ask-ecb").addEventListener("click", () => fillQuestion(EXAMPLES[2][1]));
+$("draghi").addEventListener("toggle", loadPortrait);
 $("amount-form").addEventListener("submit", (event) => {
   event.preventDefault();
   loadOptions($("amount").value);

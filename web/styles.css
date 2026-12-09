@@ -264,6 +264,15 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-
 .ecb-interpretation a { font-size: .875rem; font-weight: 700; }
 @media (max-width: 40rem) { .ecb-grid { grid-template-columns: minmax(0, 1fr); } }
 
+/* Retrato de archivo, plegado para dejar el foco en el informe. */
+.draghi { margin-top: .55rem; }
+.draghi summary { width: fit-content; color: var(--muted); font-size: .75rem; padding-block: .45rem; }
+.draghi figure { margin: .25rem 0 0; }
+.draghi pre { width: fit-content; max-width: 100%; margin: 0 0 .45rem; padding: .55rem;
+              background: var(--soft); color: var(--accent); overflow-x: auto;
+              font: clamp(.5rem, 2.12vw, .65rem)/1.07 var(--mono); }
+#draghi-status:empty { display: none; }
+
 /* Mesa del analista y estados de la consulta. */
 .analyst-desk { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(1.25rem, 3.4vw, 3rem);
                 padding: clamp(1rem, 3.15vw, 2.5rem); background: var(--soft); border: 1px solid var(--border);
