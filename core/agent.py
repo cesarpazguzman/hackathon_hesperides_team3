@@ -214,7 +214,9 @@ def time_shares(model: float, transport: float, harness: float) -> dict:
     if total <= 0:
         return {"model": 0.0, "transport": 0.0, "harness": 0.0}
     model_pct, transport_pct = round(model / total * 100, 1), round(transport / total * 100, 1)
-    return {"model": model_pct, "transport": transport_pct, "harness": round(100 - model_pct - transport_pct, 1)}
+    # + 0.0: 100 - 97,4 - 2,6 da -1e-14, que redondeado es -0.0 y la web pintaba «-0 %».
+    return {"model": model_pct, "transport": transport_pct,
+            "harness": round(100 - model_pct - transport_pct, 1) + 0.0}
 
 
 if __name__ == "__main__":

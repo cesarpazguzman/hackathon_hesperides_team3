@@ -5,6 +5,7 @@ respuesta de mentira (`web/sample-answer.json`, la de `?sample`) tiene la misma 
 """
 
 import json
+import math
 import time
 from pathlib import Path
 
@@ -73,3 +74,9 @@ def test_page_has_the_conversation_and_the_timing_bar():
     script = client.get("/app.js").text
     assert "renderDialogue" in script and "shares_pct" in script
     assert client.get("/sample-answer.json").status_code == 200
+
+
+def test_time_shares_never_show_minus_zero():
+    # 5,231 + 0,138 + 0,003 s: 100 - 97,4 - 2,6 daba -0.0 y la web pintaba «Código Python · -0 %».
+    shares = agent.time_shares(5.231, 0.138, 0.003)
+    assert math.copysign(1, shares["harness"]) == 1.0
