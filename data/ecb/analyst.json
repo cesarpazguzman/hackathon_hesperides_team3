@@ -1,6 +1,6 @@
 {
  "schema_version": "1.2",
- "generated_at": "2026-12-09T00:05:12.578920+00:00",
+ "generated_at": "2026-12-09T10:31:07.209996+00:00",
  "notes": [
   "Datos calculados por Python, cada uno con su fecha, su fuente y su estado (ok, stale o missing). «central_bank_texts.summary» y «prediction» los escribió un modelo (Kimi) con los datos de su «as_of»: son opinión, no dato ni consejo. Si citas una cifra, que sea de los datos.",
   "Zona del euro: cada fuente usa su propio agregado (Eurostat: EA, de composición cambiante, para inflación y PIB; EA21 para el paro). Cuando entra un país, el nivel puede saltar: al comparar periodos de antes y después de una ampliación, tenlo en cuenta.",
@@ -817,9 +817,9 @@
    "status": "ok"
   },
   "summary": {
-   "text": "El comunicado «Monetary policy decisions», publicado el 29 de octubre de 2026, mantuvo sin cambios los tres tipos oficiales: facilidad de depósito 2,50 %, operaciones principales 2,65 % y facilidad marginal 2,90 %.\nEse comunicado señaló que la subida de la energía creaba riesgos alcistas para la inflación y bajistas para el crecimiento, mientras la inflación subyacente seguía en general estable y los salarios no mostraban una respuesta material.\nTambién indicó que las condiciones de financiación se habían endurecido, reiteró un enfoque dependiente de los datos y reunión a reunión, y negó un compromiso previo con una senda de tipos.\nLas actas de la reunión del 28-29 de octubre, publicadas el 26 de noviembre de 2026, registraron que la inflación general había subido a 3,8 % en septiembre desde 3,2 % en agosto y que probablemente seguiría muy por encima del objetivo durante los próximos trimestres.\nLas actas señalaron presiones de tubería más amplias y efectos indirectos que podrían reforzarse en 2027, pero también escasas señales materiales de segunda ronda; el rastreador salarial situaba el crecimiento salarial negociado entre 2,5 % y 2,8 % en el resto de 2026 y en una media de 2,6 % durante los tres primeros trimestres de 2027.\nLa mayoría de las medidas de expectativas de inflación a medio y largo plazo se mantenían ancladas en torno al 2 %, mientras el endurecimiento de las condiciones financieras y crediticias frenaba la demanda.\nUn gran número de miembros podría haber apoyado una subida en octubre y consideró necesaria otra subida salvo una mejora significativa de las perspectivas de inflación, aunque existían discrepancias sobre la conveniencia de esperar.\nTodos apoyaron mantener los tipos en octubre para evaluar el choque, las proyecciones de diciembre —con horizonte hasta 2029—, los salarios, el PIB del tercer trimestre y dos publicaciones adicionales de inflación.\nLas actas concluyeron que probablemente sería necesario un endurecimiento adicional, pero a un ritmo medido, conservando opcionalidad y sin vincular las decisiones únicamente a reuniones con nuevas proyecciones.",
+   "text": "El comunicado de decisiones de política monetaria del 29-10-2026 mantuvo los tres tipos sin cambios: depósito en 2,50 %, refinanciación en 2,65 % y facilidad marginal en 2,90 %.\nEl comunicado atribuyó riesgos alcistas para la inflación y bajistas para el crecimiento al aumento de la energía, con inflación subyacente estable y sin respuesta salarial material hasta entonces.\nTambién señaló condiciones de financiación más restrictivas, reiteró el objetivo de inflación del 2 % a medio plazo y mantuvo un enfoque dependiente de los datos, sin comprometer una senda de tipos.\nLas actas de la reunión del 28-29 de octubre, publicadas el 26-11-2026, registraron una inflación general del 3,8 % en septiembre frente al 3,2 % de agosto y un deterioro de sus perspectivas.\nTodos los miembros apoyaron mantener los tipos, pero un gran número habría podido respaldar una subida y consideró necesario más endurecimiento salvo una mejora significativa de las perspectivas de inflación.\nLas actas describieron una dirección clara, pero defendieron un ritmo gradual por la incertidumbre, los riesgos opuestos para inflación y crecimiento y la ausencia hasta entonces de efectos materiales de segunda ronda.\nLa mayoría de las medidas de expectativas de inflación a medio y largo plazo seguía anclada en torno al 2 %, mientras las presiones salariales eran moderadas.\nPara diciembre se esperaban nuevas proyecciones hasta 2029 y más datos sobre salarios, PIB del tercer trimestre e inflación para evaluar los efectos indirectos, la transmisión y la conveniencia de endurecer.",
    "written_by": "kimi-k3.1-pro",
-   "as_of": "2026-12-08",
+   "as_of": "2026-12-09",
    "note": "Resumen de un modelo; el texto completo de cada documento está en su «url»."
   }
  },
@@ -828,14 +828,14 @@
    "key": "deposit_facility_rate",
    "label": "Tipo de la facilidad de depósito del BCE",
    "status": "ok",
-   "from_cache": false,
+   "from_cache": true,
    "fetched_at": "2026-12-09T00:04:56.537431+00:00"
   },
   {
    "key": "estr",
    "label": "€STR",
    "status": "ok",
-   "from_cache": false,
+   "from_cache": true,
    "fetched_at": "2026-12-09T00:04:56.537442+00:00"
   },
   {
@@ -849,7 +849,7 @@
    "key": "hicp_core_adjusted_index",
    "label": "Índice de precios subyacente desestacionalizado",
    "status": "ok",
-   "from_cache": false,
+   "from_cache": true,
    "fetched_at": "2026-12-09T00:04:56.537247+00:00"
   },
   {
@@ -863,7 +863,7 @@
    "key": "hicp_headline_adjusted_index",
    "label": "Índice de precios general desestacionalizado",
    "status": "ok",
-   "from_cache": false,
+   "from_cache": true,
    "fetched_at": "2026-12-09T00:04:56.536479+00:00"
   },
   {
@@ -934,18 +934,18 @@
   "status": "ok",
   "warnings": [],
   "note": "Opinión de un modelo (Kimi) con la foto de datos de «as_of»: no es una previsión oficial ni una certeza, y sus probabilidades no están calibradas. Python comprobó sus rutas de evidencia y sus cifras (ver «validation_notes» y «unverified_numbers»).",
-  "as_of": "2026-12-08",
-  "made_at": "2026-12-09T00:03:44.633265+00:00",
+  "as_of": "2026-12-09",
+  "made_at": "2026-12-09T10:35:21.715123+00:00",
   "model": "kimi-k3.1-pro",
   "meeting_date": "2026-12-17",
   "direction": "hike",
-  "confidence": 0.94,
+  "confidence": 0.93,
   "probabilities": {
-   "hike": 0.95,
-   "hold": 0.04,
+   "hike": 0.94,
+   "hold": 0.06,
    "cut": 0.01
   },
-  "rationale": "Mi estimación es una subida en la reunión del 17 de diciembre de 2026, con el tipo de depósito en 2,5 % al 8 de diciembre, porque las actas condicionaban otra subida a que no mejoraran significativamente las perspectivas y el paquete aún muestra inflación general muy por encima del objetivo.\nLa inflación general interanual provisional de noviembre fue 3,7 %, con variaciones de +0,5 pp a tres meses y +1,6 pp a doce meses, y la tasa trimestral anualizada fue 3,563 %.\nEl PIB real creció 0,391 % trimestral en 2026-Q3 y 1,575 % anualizado; el paro fue 6,6 % en octubre y el cambio trimestral de 2026-Q3 fue +0,1 pp, señales de enfriamiento sin una contracción observada del PIB.\nLa subyacente interanual provisional fue 2,4 % y su ritmo trimestral anualizado 1,921 %; pesa como freno, pero el riesgo de efectos indirectos y de segunda ronda descrito por el BCE domina mi lectura para diciembre.\nEntre las bandas de Taylor doy más peso a la subyacente interanual, con tipo central de 2,637 % y +0,137 pp frente al depósito, porque reduce el ruido energético y se relaciona mejor con la función de reacción del BCE; sigue siendo solo una referencia.\nLas bandas generales dan centros de 4,587 % —interanual— y 4,382 % —trimestral anualizada—, frente a 1,919 % y -0,581 pp respecto al depósito en la subyacente trimestral anualizada, un conflicto que desaconseja tratar la regla como predicción.\nLos forwards OIS y los mercados de predicción respaldan una senda de endurecimiento y, especialmente, una subida en diciembre; no interpreto los forwards como probabilidades ni los swaps de inflación como previsiones puras.\nCambiaría a mantener si las proyecciones de diciembre y los salarios revelaran una mejora significativa del horizonte de inflación o si el endurecimiento financiero hiciera suficiente el ajuste; una bajada requeriría señales desinflacionistas y de actividad mucho más intensas que las observadas.",
+  "rationale": "Estimo una subida porque el sesgo de las actas era explícitamente hacia más endurecimiento y los datos disponibles no demuestran por sí solos una mejora significativa y generalizada de la inflación.\nLa inflación general provisional de noviembre de 2026 fue del 3,7 % interanual, con un cambio de 0,5 pp en tres meses, y la tasa trimestral anualizada fue del 3,563 %.\nLa subyacente interanual se mantuvo en el 2,4 %, pero su tasa trimestral anualizada fue del 1,921 % y cambió -0,73 pp, principal argumento para una pausa.\nEl PIB del tercer trimestre de 2026 creció un 1,575 % anualizado, con una brecha de 0,075 pp frente a la tendencia de la regla, mientras el paro del 6,6 % en octubre y las condiciones financieras aconsejan gradualidad.\nEntre las bandas de Taylor, pesa más la subyacente interanual porque filtra el componente energético y representa mejor la presión que vigila el BCE: su tipo central del 2,637 % está 0,137 pp sobre el depósito, mientras la banda subyacente trimestral anualizada, con -0,581 pp, justifica cautela.\nLa curva OIS y los mercados de predicción refuerzan la dirección alcista, pero los forwards contienen primas y no identifican por sí solos el tipo posterior a la reunión.\nLos swaps de inflación a uno y dos años, ambos con un 2,039 % implícito, limitan el argumento para una respuesta agresiva, aunque incorporan primas y no son previsiones puras.\nLa estimación cambiaría hacia mantener si las proyecciones de diciembre o los datos finales revelaran una mejora significativa de la inflación, una desaceleración subyacente más clara o un deterioro del crecimiento y de la transmisión financiera suficiente para contrarrestar el shock.",
   "unverified_numbers": []
  }
 }

@@ -1,7 +1,7 @@
 {
   "title": "¿Dónde dejo mis ahorros a 12 meses?",
   "subtitle": "Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación",
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "metrics": [
     {
       "key": "treasury_bill_12m",
@@ -25,7 +25,7 @@
       "date": "2026-10",
       "unit": "% TAE",
       "url": "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv",
-      "retrieved": "2026-12-08",
+      "retrieved": "2026-12-09",
       "name": "Depósitos a plazo de hogares hasta 1 año: tipo medio de las nuevas operaciones",
       "source": "Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI2T0025 (TEDR)"
     },
@@ -35,7 +35,7 @@
       "date": "2026-10",
       "unit": "% TAE",
       "url": "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be1907.csv",
-      "retrieved": "2026-12-08",
+      "retrieved": "2026-12-09",
       "name": "Depósitos a la vista de hogares (cuentas): tipo medio de las nuevas operaciones",
       "source": "Banco de España, Boletín Estadístico, tabla 19.7, serie DN_1TI1T0010 (TEDR)"
     },
@@ -47,7 +47,7 @@
       "name": "IPC: variación anual (indicador adelantado)",
       "source": "INE, Índice de Precios de Consumo, serie IPC290750",
       "url": "https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290750?nult=1&tip=A",
-      "retrieved": "2026-12-08"
+      "retrieved": "2026-12-09"
     }
   ]
 }
