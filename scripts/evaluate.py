@@ -53,7 +53,8 @@ def run(label: str) -> dict:
         rows.append(row)
         print(f"{q['id']}: correct={row['correct']} verified={row['verified']} "
               f"tokens={row['tokens']} {row['seconds']}s")
-        time.sleep(1)  # sin ráfagas: los gratuitos cortan con 429
+        # Sin ráfagas: los gratuitos cortan con 429 (Groq, unos 8.000 tokens por minuto). En la GitHub Action, más.
+        time.sleep(float(os.environ.get("EVAL_PAUSE_SECONDS", "1")))
     summary = summarize(rows)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{label}.json").write_text(
