@@ -54,9 +54,31 @@ def reviewer_enabled() -> bool:
     return os.environ.get("REVIEWER", "off").strip().lower() == "on"
 
 
-def run(question: str, chat: Callable = llm.chat, max_steps: int = MAX_STEPS, review: Callable | None = None) -> dict:
+def run(question: str, chat: Callable | None = None, max_steps: int = MAX_STEPS,
+        review: Callable | None = None) -> dict:
     """Responde a `question` con el bucle de herramientas. `chat` y `review` se inyectan para los tests (modelos de
-    mentira). Sin `review`, se usa el revisor por A2A si REVIEWER=on."""
+    mentira). Sin `review`, se usa el revisor por A2A si REVIEWER=on.
+
+    Sin `chat`, cada pregunta se hace ENTERA con un solo proveedor. Si falla a mitad, la pregunta empieza de cero con
+    el siguiente: pasarle a Gemini una conversación a medias con las tool_calls de gpt-oss la rechaza (sin
+    thought_signature), y entonces fallaban los dos."""
+    if chat is not None:
+        return _run(question, chat, max_steps, review)
+    providers = llm.available_providers()
+    if not providers:
+        raise RuntimeError("No hay clave para ningún LLM. Mira .env.example.")
+    errors = []
+    for provider in providers:
+        try:
+            return _run(question, llm.pinned(provider), max_steps, review)
+        except RuntimeError as e:
+            errors.append(f"{provider}: {e}")
+            print(f"[agent] {provider} falla, la pregunta empieza de cero con el siguiente: {e}", file=sys.stderr,
+                  flush=True)
+    raise RuntimeError("Ningún LLM contesta. " + " ".join(errors))
+
+
+def _run(question: str, chat: Callable, max_steps: int, review: Callable | None) -> dict:
     started = time.time()
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}]
     sources = [question]          # lo que cuenta como respaldo de una cifra
