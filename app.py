@@ -7,6 +7,8 @@ Por eso este archivo se queda en la raíz y la lógica vive en `core/`.
 Rutas:
     GET  /api/health        ¿está viva? ¿hay clave de LLM? (sin gastar tokens)
     GET  /api/panel         lo PRECALCULADO por Python (data/panel.json, lo genera scripts/precompute.py)
+    GET  /api/compare       las tres opciones para un importe (?amount=), con las herramientas del analista
+    GET  /api/ecb           el BCE en una tarjeta (data/ecb/analyst.json)
     POST /api/ask           lo que se calcula AL USARLO: el bucle del agente con herramientas y verificación
     POST /mcp               las mismas herramientas por MCP, para otros agentes
     GET  /.well-known/agent-card.json   la tarjeta A2A del revisor
@@ -26,7 +28,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from core import a2a_server, agent, llm, mcp_server, rate_limit, reviewer, tools
+from core import a2a_server, agent, llm, mcp_server, overview, rate_limit, reviewer, tools
 
 ROOT = Path(__file__).resolve().parent
 MAX_QUESTION_CHARS = 500
@@ -49,6 +51,21 @@ def panel() -> JSONResponse:
     data = json.loads((ROOT / "data" / "panel.json").read_text(encoding="utf-8"))
     return JSONResponse(data, headers={"Cache-Control": "no-cache",
                                        "Vercel-CDN-Cache-Control": "max-age=3600, stale-while-revalidate=14400"})
+
+
+@app.get("/api/compare")
+def compare(amount: float = 10_000) -> JSONResponse:
+    """Las tres opciones para un importe: cuentas de Python con las herramientas del analista, sin modelo."""
+    try:
+        return JSONResponse(overview.compare(amount), headers={"Cache-Control": "no-cache"})
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
+@app.get("/api/ecb")
+def ecb() -> JSONResponse:
+    """El BCE en una tarjeta (precalculado una vez al día por scripts/precompute_ecb.py)."""
+    return JSONResponse(overview.ecb_card(), headers={"Cache-Control": "no-cache"})
 
 
 @app.post("/api/ask")
