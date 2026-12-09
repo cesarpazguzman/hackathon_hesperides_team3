@@ -148,10 +148,12 @@ real_return(net_pct: number, inflation_pct: number)
   - Cómo se pasa del tipo de las Letras a un número comparable con la TAE.
   - El contrato solo fija la forma de las herramientas, no las fórmulas.
 
-**Herramienta del BCE (C, 2026-12-09):** `ecb_outlook()`, sin parámetros, devuelve `data/ecb/analyst.json`, que
-precalcula `python -m scripts.precompute_ecb` una vez al día: los datos del BCE tal cual (con fecha, fuente y
+**Herramienta del BCE (C, 2026-12-09):** `ecb_outlook(section="")` lee `data/ecb/analyst.json`, que precalcula `python -m scripts.precompute_ecb` una vez al día: los datos del BCE tal cual (con fecha, fuente y
 estado), el resumen del comunicado y de las actas y la predicción de Kimi para la próxima reunión con sus razones.
 Los dos textos los escribe Kimi (de 5 a 10 líneas cada uno); las cifras, Python. Ninguna cifra pasa por el modelo.
+Sin `section` devuelve lo esencial (unos 7.000 caracteres): tipos y reuniones, la predicción con sus razones, el
+resumen de los documentos y los mercados por dirección. Con `section` (`ois_curve`, `inflation`, `taylor`…), el
+detalle de esa parte.
 El prompt del analista pasa de «ni predicciones» a «ni predicciones propias»: puede citar la de Kimi diciendo que es
 de otro modelo y de qué fecha. Detalle en `docs/bce.md`.
 
@@ -286,3 +288,8 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
   base 360) al lado del depósito al 2,39 % TAE, y el usuario los comparaba directamente aunque son medidas distintas
   → `scripts/precompute.py` añade a la tarjeta la TAE de las Letras (3,11 %), que es la cifra comparable. El valor
   3,071 no cambia (contrato y pregunta q01 iguales). Con test.
+- 2026-12-09 · C · Recién fusionado `ecb_outlook`, la primera pregunta sobre el BCE en producción acabó en «Ahora mismo
+  ningún modelo contesta». La herramienta devolvía el documento entero del BCE (unos 30.000 caracteres, ~10.000
+  tokens) y el bucle lo reenvía al modelo en cada vuelta: demasiado para Groq, y el respaldo con Gemini tampoco
+  contestó. Ya lo habíamos visto venir y aun así se subió entero → `ecb_outlook()` da lo esencial (~7.000 caracteres)
+  y `ecb_outlook(section=...)` el detalle de cada parte; un test falla si lo esencial pasa de 9.000 caracteres.

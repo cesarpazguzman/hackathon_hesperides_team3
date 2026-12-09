@@ -45,3 +45,34 @@ def analyst_document(outlook: Outlook, view: PredictionView) -> dict[str, Any]:
     document["central_bank_texts"] = {**texts, "summary": _summary(view)}
     document["prediction"] = _prediction(view)
     return document
+
+
+# ---------- lo que devuelve la herramienta `ecb_outlook` ----------
+# El documento entero son unos 30.000 caracteres (~10.000 tokens) y el analista lo reenvía al modelo en cada vuelta:
+# Groq lo rechaza por tamaño. Por eso la herramienta da lo esencial y el detalle de cada parte cuando se pide.
+DETAIL_SECTIONS = ("ois_curve", "inflation_swaps", "inflation", "unemployment", "growth", "taylor",
+                   "prediction_markets", "sources", "notes")
+MAX_BRIEF_CHARS = 9000   # unos 3.000 tokens: cabe con holgura en una vuelta del analista (hay test)
+
+
+def _markets_by_direction(document: dict[str, Any]) -> list[dict[str, Any]]:
+    return [{"venue": m["venue"], "meeting_date": m["meeting_date"], "normalized": m.get("normalized"),
+             "direction_probability_pct": m["direction_probability_pct"]}
+            for m in document.get("prediction_markets") or []]
+
+
+def tool_view(document: dict[str, Any], section: str = "") -> dict[str, Any]:
+    """Sin `section`: lo esencial (predicción y razones, resumen de los documentos, tipos y reuniones, mercados por
+    dirección). Con `section`: esa parte del documento, con las notas fijas que hacen falta para leerla."""
+    if not section:
+        return {"generated_at": document["generated_at"], "notes": document["notes"][:1],
+                "warnings": document["warnings"], "policy": document["policy"],
+                "prediction": document["prediction"], "central_bank_texts": document["central_bank_texts"],
+                "prediction_markets_by_direction": _markets_by_direction(document),
+                "more_detail": {"sections": list(DETAIL_SECTIONS),
+                                "how": "Llama otra vez a ecb_outlook con section=<una de estas> si la necesitas."}}
+    if section not in DETAIL_SECTIONS:
+        return {"error": f"No hay la sección {section!r}. Hay: {', '.join(DETAIL_SECTIONS)}."}
+    if section == "notes":
+        return {"generated_at": document["generated_at"], "notes": document["notes"]}
+    return {"generated_at": document["generated_at"], "notes": document["notes"], section: document[section]}

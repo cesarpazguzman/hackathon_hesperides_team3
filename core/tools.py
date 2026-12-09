@@ -148,13 +148,16 @@ def real_return(net_pct: float, inflation_pct: float) -> dict:
 
 # ---------- el BCE (parte C, módulo core/ecb) ----------
 
-@tool("El Banco Central Europeo hoy, precalculado una vez al día por Python: tipo de depósito y €STR, próximas "
-      "reuniones, curva OIS con sus tipos forward, swaps de inflación, inflación, paro y PIB de la zona del euro, "
-      "regla de Taylor, mercados de predicción, un resumen del último comunicado y de las actas, y la predicción de "
-      "un modelo (Kimi) para la próxima reunión con sus razones. Úsala si la pregunta toca el BCE o hacia dónde "
-      "pueden ir los tipos de interés.", {}, required=[])
-def ecb_outlook() -> dict:
+@tool("El Banco Central Europeo hoy, precalculado una vez al día por Python. Sin 'section': lo esencial (tipo de "
+      "depósito y €STR, próximas reuniones, la predicción de un modelo (Kimi) para la próxima reunión con sus razones, "
+      "un resumen del último comunicado y de las actas, y lo que descuentan los mercados de predicción). Con "
+      "'section', el detalle de una parte: ois_curve (curva OIS y tipos forward), inflation_swaps, inflation, "
+      "unemployment, growth, taylor, prediction_markets, sources o notes. Úsala si la pregunta toca el BCE o hacia "
+      "dónde pueden ir los tipos de interés.",
+      {"section": {"type": "string", "description": "Parte con detalle; vacío para lo esencial"}}, required=[])
+def ecb_outlook(section: str = "") -> dict:
     path = DATA_DIR / "ecb" / "analyst.json"   # lo escribe scripts/precompute_ecb.py
     if not path.exists():
         return {"error": "No hay foto del BCE precalculada (falta data/ecb/analyst.json)."}
-    return json.loads(path.read_text(encoding="utf-8"))
+    from core.ecb.interface.analyst_view import tool_view
+    return tool_view(json.loads(path.read_text(encoding="utf-8")), section)
