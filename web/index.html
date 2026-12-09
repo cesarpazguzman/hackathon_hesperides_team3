@@ -26,7 +26,7 @@
   <main class="wrap" id="compare">
     <section class="opening" aria-labelledby="title">
       <div class="opening-meta">
-        <span class="label">España · Ahorro a un año</span>
+        <span class="label">Ahorro en España</span>
         <a class="snapshot" href="#sources-heading"><span id="data-date">Datos oficiales</span></a>
       </div>
       <h1 id="title">¿Dónde dejo mis ahorros <em>a&nbsp;12&nbsp;meses?</em></h1>
@@ -37,7 +37,7 @@
       <div class="compare-header">
         <h2 id="compare-heading">Compara tus opciones</h2>
         <form id="amount-form" class="amount-form">
-          <label for="amount">Importe</label>
+          <label for="amount">Importe<span class="visually-hidden"> en euros</span></label>
           <div class="amount-controls">
             <div class="amount-field">
               <input id="amount" type="number" inputmode="decimal" min="1000" max="1000000" step="0.01" value="10000" required>
@@ -75,7 +75,7 @@
         </figcaption>
         <div class="chart-axis" aria-hidden="true"><span>Pérdida</span><span>0 %</span><span>Ganancia</span></div>
         <ul class="chart-rows" id="inflation-chart" aria-labelledby="chart-title"></ul>
-        <p class="fine">La parte real supone que los precios suben al mismo ritmo que en el último dato del IPC.</p>
+        <p class="fine">La rentabilidad real supone que la inflación del próximo año coincide con este dato del IPC.</p>
       </figure>
     </section>
 
@@ -135,7 +135,7 @@
           <p class="inspector-empty" id="inspector-empty">Aquí aparecerá la traza de tu consulta.</p>
           <div class="run" id="inspector-run" hidden>
             <dl class="run-facts" id="run-facts"></dl>
-            <div class="run-checks" id="run-checks">
+            <div class="run-checks">
               <p id="run-validation"></p>
               <p id="run-review"></p>
               <ul id="run-objections" hidden></ul>

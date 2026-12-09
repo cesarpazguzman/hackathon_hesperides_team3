@@ -5,8 +5,8 @@
 //   /api/ask      el analista y el revisor (core/agent.py)
 
 const EXAMPLES = [
-  ["Mi banco me ofrece un 3 %", "Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos?"],
-  ["¿Qué pasa con la inflación?", "Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual?"],
+  ["Depósito al 3 %", "Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos?"],
+  ["Efecto de la inflación", "Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual?"],
   ["La próxima reunión del BCE", "¿Qué se espera que haga el BCE en la próxima reunión?"],
 ];
 const SAMPLE_QUESTION = "¿Cuánto deja cada opción con 10.000 € a un año?";
@@ -18,8 +18,8 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-const formatNumber = (v, digits = 2) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: digits }).format(v);
-const formatEur = (v) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(v);
+const formatNumber = (v, digits = 2) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: digits, useGrouping: "always" }).format(v);
+const formatEur = (v) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" }).format(v);
 const formatPct = (v) => `${formatNumber(v)} %`;
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
   "noviembre", "diciembre"];
@@ -38,8 +38,8 @@ const OPTION_LABELS = {
   current_account: "Cuenta remunerada",
 };
 
-function sourceLink(url, text, className = "") {
-  const link = el("a", className, text);
+function sourceLink(url, text) {
+  const link = el("a", "", text);
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener";
@@ -51,6 +51,8 @@ async function loadOptions(amount) {
   const options = $("options");
   button.disabled = true;
   button.textContent = "Comparando…";
+  $("headline").classList.remove("error");
+  $("headline").textContent = "Actualizando la comparación…";
   options.setAttribute("aria-busy", "true");
   try {
     const response = await fetch(`/api/compare?amount=${encodeURIComponent(amount)}`);
@@ -60,7 +62,6 @@ async function loadOptions(amount) {
     const topReal = data.options.reduce((best, option) => option.real_pct > best.real_pct ? option : best);
     const tiedNet = data.options.filter((option) => option.net_eur === topNet.net_eur).length > 1;
     const tiedReal = data.options.filter((option) => option.real_pct === topReal.real_pct).length > 1;
-    $("headline").classList.remove("error");
     $("headline").replaceChildren(
       el("strong", "", `Con ${formatEur(data.amount)}`),
       tiedNet ? " · Hay un empate en el mayor neto." : ` · Mayor neto con ${topNet.phrase}.`,
@@ -105,10 +106,10 @@ function renderOption(option, topNet, topReal) {
     list.append(term, el("dd", className, value));
   };
   row("Interés bruto", formatEur(option.gross_eur));
-  row("Impuesto estimado", formatEur(option.tax_eur));
+  row("IRPF estimado", formatEur(option.tax_eur));
   row("Neto anualizado", formatPct(option.annual_net_pct));
   row("Rentabilidad real", formatPct(option.real_pct), option.loses_purchasing_power ? "negative" : "",
-    topReal ? (option.loses_purchasing_power ? "Menor pérdida de poder de compra" : "Mayor poder de compra") : "");
+    topReal ? (option.loses_purchasing_power ? "Menor pérdida de poder de compra" : "Mejor resultado real") : "");
   card.append(list);
 
   const notes = {
@@ -147,7 +148,7 @@ function renderInflation({ amount, options, inflation }) {
     ]) {
       const line = el("div", `chart-series ${type}`);
       const number = el("span", value < 0 ? "negative" : "", formatPct(value));
-      number.setAttribute("aria-label", `${label}: ${formatPct(value)}`);
+      number.prepend(el("span", "visually-hidden", `${label}: `));
       const track = el("span", "chart-track");
       track.setAttribute("aria-hidden", "true");
       const bar = el("span", value < 0 ? "left" : "right");
