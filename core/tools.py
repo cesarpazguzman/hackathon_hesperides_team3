@@ -144,3 +144,17 @@ def real_return(net_pct: float, inflation_pct: float) -> dict:
     real = ((1 + net_pct / 100) / (1 + inflation_pct / 100) - 1) * 100
     return {"net_pct": net_pct, "inflation_pct": inflation_pct, "real_pct": round(real, 2),
             "formula": "(1 + net) / (1 + inflation) - 1"}
+
+
+# ---------- el BCE (parte C, módulo core/ecb) ----------
+
+@tool("El Banco Central Europeo hoy, precalculado una vez al día por Python: tipo de depósito y €STR, próximas "
+      "reuniones, curva OIS con sus tipos forward, swaps de inflación, inflación, paro y PIB de la zona del euro, "
+      "regla de Taylor, mercados de predicción, un resumen del último comunicado y de las actas, y la predicción de "
+      "un modelo (Kimi) para la próxima reunión con sus razones. Úsala si la pregunta toca el BCE o hacia dónde "
+      "pueden ir los tipos de interés.", {}, required=[])
+def ecb_outlook() -> dict:
+    path = DATA_DIR / "ecb" / "analyst.json"   # lo escribe scripts/precompute_ecb.py
+    if not path.exists():
+        return {"error": "No hay foto del BCE precalculada (falta data/ecb/analyst.json)."}
+    return json.loads(path.read_text(encoding="utf-8"))

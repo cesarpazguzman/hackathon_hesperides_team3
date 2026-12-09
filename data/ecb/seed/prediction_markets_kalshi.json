@@ -1,0 +1,50 @@
+{
+ "fetched_at": "2026-12-09T00:04:22.209661+00:00",
+ "value": [
+  {
+   "venue": "kalshi",
+   "meeting_date": "2026-12-17",
+   "quotes": [
+    {
+     "outcome": "hold",
+     "bid": 0.03,
+     "ask": 0.04,
+     "last": 0.04,
+     "volume": 7304.94
+    },
+    {
+     "outcome": "hike_more_than_25bp",
+     "bid": 0.0,
+     "ask": 0.03,
+     "last": 0.04,
+     "volume": 1280.37
+    },
+    {
+     "outcome": "hike_25bp",
+     "bid": 0.96,
+     "ask": 0.97,
+     "last": 0.97,
+     "volume": 19212.88
+    },
+    {
+     "outcome": "cut_more_than_25bp",
+     "bid": 0.0,
+     "ask": 0.01,
+     "last": 0.01,
+     "volume": 462.0
+    },
+    {
+     "outcome": "cut_25bp",
+     "bid": 0.0,
+     "ask": 0.01,
+     "last": 0.01,
+     "volume": 1253.0
+    }
+   ],
+   "provenance": {
+    "source": "Kalshi, serie KXCBDECISIONEU (https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXCBDECISIONEU&status=open&limit=200)",
+    "url": "https://kalshi.com/markets/kxcbdecisioneu"
+   }
+  }
+ ]
+}

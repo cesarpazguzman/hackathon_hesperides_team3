@@ -1,134 +1,134 @@
 {
- "fetched_at": "2026-12-08T21:03:20.812499+00:00",
+ "fetched_at": "2026-12-09T00:04:22.206381+00:00",
  "value": {
   "curve_id": "EUR.ESTR.1D",
-  "value_date": "2026-12-07",
+  "value_date": "2026-12-08",
   "points": [
    {
     "tenor": "3M",
-    "maturity": "2027-03-07",
+    "maturity": "2027-03-08",
     "days": 90,
-    "zero_rate_pct": 2.659273433078
+    "zero_rate_pct": 2.660590258674
    },
    {
     "tenor": "6M",
-    "maturity": "2027-06-07",
+    "maturity": "2027-06-08",
     "days": 182,
-    "zero_rate_pct": 2.754596995448
+    "zero_rate_pct": 2.751091873036
    },
    {
     "tenor": "1Y",
-    "maturity": "2027-12-07",
+    "maturity": "2027-12-08",
     "days": 365,
-    "zero_rate_pct": 2.859626551274
+    "zero_rate_pct": 2.844199611323
    },
    {
     "tenor": "2Y",
-    "maturity": "2028-12-07",
+    "maturity": "2028-12-08",
     "days": 731,
-    "zero_rate_pct": 2.890820285378
+    "zero_rate_pct": 2.860513524002
    }
   ],
   "provenance": {
    "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.ESTR.1D (tipos cero y forwards, capitalización continua, ACT/360)",
-   "url": "https://www.eurex.com/resource/blob/5815726/fb7f972ac421aa5fbbd1e4d301dd22c1/data/settlement-prices_20261207.csv"
+   "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
   },
   "forwards": [
    {
     "period": "0M-3M",
-    "start": "2026-12-07",
-    "end": "2027-03-07",
+    "start": "2026-12-08",
+    "end": "2027-03-08",
     "start_days": 0,
     "end_days": 90,
-    "forward_rate_pct": 2.65927343307737
+    "forward_rate_pct": 2.660590258672512
    },
    {
     "period": "3M-6M",
-    "start": "2027-03-07",
-    "end": "2027-06-07",
+    "start": "2027-03-08",
+    "end": "2027-06-08",
     "start_days": 90,
     "end_days": 182,
-    "forward_rate_pct": 2.8478483064638023
+    "forward_rate_pct": 2.839626060999717
    },
    {
     "period": "6M-9M",
-    "start": "2027-06-07",
-    "end": "2027-09-07",
+    "start": "2027-06-08",
+    "end": "2027-09-08",
     "start_days": 182,
     "end_days": 274,
-    "forward_rate_pct": 2.950796679639065
+    "forward_rate_pct": 2.9294472153136684
    },
    {
     "period": "9M-12M",
-    "start": "2027-09-07",
-    "end": "2027-12-07",
+    "start": "2027-09-08",
+    "end": "2027-12-08",
     "start_days": 274,
     "end_days": 365,
-    "forward_rate_pct": 2.9775136650144916
+    "forward_rate_pct": 2.9442306970511987
    },
    {
     "period": "12M-15M",
-    "start": "2027-12-07",
-    "end": "2028-03-07",
+    "start": "2027-12-08",
+    "end": "2028-03-08",
     "start_days": 365,
     "end_days": 456,
-    "forward_rate_pct": 2.963798790496209
+    "forward_rate_pct": 2.9225110660174103
    },
    {
     "period": "15M-18M",
-    "start": "2028-03-07",
-    "end": "2028-06-07",
+    "start": "2028-03-08",
+    "end": "2028-06-08",
     "start_days": 456,
     "end_days": 548,
-    "forward_rate_pct": 2.926741015450604
+    "forward_rate_pct": 2.8829383795862986
    },
    {
     "period": "18M-21M",
-    "start": "2028-06-07",
-    "end": "2028-09-07",
+    "start": "2028-06-08",
+    "end": "2028-09-08",
     "start_days": 548,
     "end_days": 640,
-    "forward_rate_pct": 2.9038790195417525
+    "forward_rate_pct": 2.8571497536946695
    },
    {
     "period": "21M-24M",
-    "start": "2028-09-07",
-    "end": "2028-12-07",
+    "start": "2028-09-08",
+    "end": "2028-12-08",
     "start_days": 640,
     "end_days": 731,
-    "forward_rate_pct": 2.8934418048577255
+    "forward_rate_pct": 2.844680358716138
    },
    {
     "period": "24M-27M",
-    "start": "2028-12-07",
-    "end": "2029-03-07",
+    "start": "2028-12-08",
+    "end": "2029-03-08",
     "start_days": 731,
     "end_days": 821,
-    "forward_rate_pct": 2.895440364865578
+    "forward_rate_pct": 2.8459785356509206
    },
    {
     "period": "27M-30M",
-    "start": "2029-03-07",
-    "end": "2029-06-07",
+    "start": "2029-03-08",
+    "end": "2029-06-08",
     "start_days": 821,
     "end_days": 913,
-    "forward_rate_pct": 2.900978216071967
+    "forward_rate_pct": 2.8515671239147515
    },
    {
     "period": "30M-33M",
-    "start": "2029-06-07",
-    "end": "2029-09-07",
+    "start": "2029-06-08",
+    "end": "2029-09-08",
     "start_days": 913,
     "end_days": 1005,
-    "forward_rate_pct": 2.9058602198535146
+    "forward_rate_pct": 2.8570010134561508
    },
    {
     "period": "33M-36M",
-    "start": "2029-09-07",
-    "end": "2029-12-07",
+    "start": "2029-09-08",
+    "end": "2029-12-08",
     "start_days": 1005,
     "end_days": 1096,
-    "forward_rate_pct": 2.9092431238679417
+    "forward_rate_pct": 2.86114172860596
    }
   ]
  }

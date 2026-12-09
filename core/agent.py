@@ -39,7 +39,10 @@ Reglas:
 - Si no puedes comprobar algo, dilo: «No he podido comprobar...».
 - Para usar una herramienta, llámala. Nunca escribas la llamada en el texto de la respuesta.
 - Escribe texto plano: sin Markdown, ni negritas, ni listas, ni bloques de código.
-- Ni consejos de inversión ni predicciones."""
+- Para el BCE (tipo de depósito, próxima reunión, hacia dónde pueden ir los tipos), usa `ecb_outlook`. Su
+  predicción y su resumen de los documentos los escribió otro modelo con datos de una fecha: dilo así, con esa fecha,
+  y no los presentes como tuyos.
+- Ni consejos de inversión ni predicciones propias."""
 
 
 def written_tool_call(text: str) -> str | None:
