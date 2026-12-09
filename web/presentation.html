@@ -148,7 +148,7 @@
   <h1>Una pregunta: dos agentes y dos protocolos, en cada uso</h1>
 
   <div class="band live">
-    <p class="band-title">Flujo 2 · Al usarlo · «Mi banco me da un 3 %, ¿me queda más que en Letras?»</p>
+    <p class="band-title">Flujo 2 · Al usarlo · «Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra?»</p>
     <div class="flow">
       <div class="step"><span class="t">Tú</span><span class="s">la pregunta, por la web</span></div>
       <div class="arrow">HTTP</div>
@@ -173,15 +173,23 @@
     <div class="card"><h3>Por qué A2A y no una función</h3>
       El revisor solo es independiente si <b>no comparte memoria</b> con el analista: le llega un mensaje con formato
       fijo y podría ser de otro equipo, con su <code>agent-card.json</code>.</div>
-    <div class="card"><h3>Lo que falló y arreglamos</h3>
-      <ul><li>Se bloqueaba al llamarse a sí mismo por MCP (30 s → 0,03 s)</li>
-        <li>Groq cortaba a mitad: ahora cada pregunta, entera con un solo modelo</li>
-        <li>El modelo «escribía» la llamada a la herramienta: el arnés la devuelve</li></ul></div>
+    <div class="card" style="border-color:var(--a2a)"><h3>En producción: el revisor cazó un error</h3>
+      <ul><li><b>Analista:</b> «el depósito es una opción segura y <b>líquida</b>»</li>
+        <li><b>Revisor</b> <span class="muted">(A2A)</span>: objeción, un depósito a plazo no es líquido antes del
+          vencimiento, o penaliza</li>
+        <li><b>Analista:</b> corrige y la respuesta sale con el veredicto</li></ul>
+      <p class="muted" style="margin-top:.3em">Ninguna cifra estaba mal: <code>verify</code> no podía verlo; otro
+        modelo, sí.</p></div>
   </div>
   <aside>Unos 2:40. Recorrer el flujo con la web abierta: hacer la pregunta y desplegar «Qué se han dicho», donde se ven
     los mensajes MCP y A2A con sus segundos. Si falla la red: /?sample. MCP y A2A, hechos a mano: JSON-RPC 2.0, sin
     estado (encaja con Vercel), explicables mensaje a mensaje. Si preguntan qué rompería un test: quitar verify pone
-    en rojo test_agent_flags_invented_number_if_it_insists. Puente: «el BCE no se puede analizar en segundos: eso lo
+    en rojo test_agent_flags_invented_number_if_it_insists. El caso del revisor: pregunta «¿Dónde dejo mis ahorros a
+    12 meses?», con REVIEWER=on (no la uséis en la demo: contesta solo con el depósito). Si preguntan por errores
+    arreglados: se bloqueaba al llamarse a sí mismo por MCP (30 s → 0,03 s); Groq cortaba a mitad y Gemini rechazaba la
+    conversación ajena (ahora cada pregunta, entera con un solo modelo); el modelo «escribía» la llamada a la
+    herramienta (el arnés se la devuelve). Límite honesto: la verificación comprueba que la cifra existe, no que sea la
+    correcta (el caso del 3 % que calculó con el 2,39 %). Puente: «el BCE no se puede analizar en segundos: eso lo
     hace un tercer agente antes. Ismael».</aside>
 </section>
 
