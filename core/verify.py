@@ -50,4 +50,8 @@ def unsupported_numbers(answer: str, sources: list[str]) -> list[str]:
     valid: set[str] = set()
     for n in extract_numbers("\n".join(sources)):
         valid |= _roundings(n)
-    return list(dict.fromkeys(n for n in extract_numbers(answer, spanish=True) if n not in valid))
+    # En el texto del modelo, «3.071» es ambiguo: 3071 en español o 3,071 con punto decimal (gpt-oss escribe así a
+    # veces, y el tipo de la subasta tiene justo tres decimales). Vale si CUALQUIERA de las dos lecturas tiene
+    # respaldo. Las dos listas salen de los mismos números, en el mismo orden.
+    readings = zip(extract_numbers(answer, spanish=True), extract_numbers(answer))
+    return list(dict.fromkeys(spanish for spanish, plain in readings if spanish not in valid and plain not in valid))

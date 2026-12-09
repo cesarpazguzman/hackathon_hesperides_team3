@@ -36,6 +36,19 @@ def test_unsupported_numbers_accepts_roundings_and_flags_invented_ones():
     assert verify.unsupported_numbers("Ha subido un 8 %", sources) == ["8"]
 
 
+def test_ambiguous_point_is_accepted_if_either_reading_is_backed():
+    # «3.071 %» con punto decimal (como escribe gpt-oss) y el tipo de la subasta en la herramienta: vale.
+    assert verify.unsupported_numbers("El tipo medio fue 3.071 %", ['{"rate_pct": 3.071}']) == []
+    # «10.000 €» en español (miles) y 10000 en la herramienta: también vale.
+    assert verify.unsupported_numbers("Con 10.000 €", ['{"amount": 10000}']) == []
+    # Ninguna de las dos lecturas tiene respaldo: se señala, en su lectura española.
+    assert verify.unsupported_numbers("Pagas 9.999 €", ['{"amount": 10000}']) == ["9999"]
+
+
+def test_analyst_is_told_to_look_before_saying_it_cannot_check():
+    assert "get_metric()" in agent.SYSTEM_PROMPT and "No he podido comprobar" in agent.SYSTEM_PROMPT
+
+
 # ---------- tools ----------
 
 def test_calculate_is_exact_and_does_not_run_code():
