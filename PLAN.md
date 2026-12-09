@@ -169,13 +169,17 @@ datos de mentira hasta que llegue lo de los demás.
 
 ## Checklist de entrega
 
-- [ ] Repo en GitHub, público o con invitación a `SimplyJuanjo`. Commits, issues y PR de **los tres**.
-- [ ] Un enlace que funciona sin nosotros, desde el móvil y en incógnito.
-- [ ] Para quién es y qué decide. Las cifras, con fuente y fecha.
-- [ ] Dos piezas que hablan por protocolo **cuando alguien lo usa**: MCP y A2A. Se ve qué se dicen.
-- [ ] Diagrama de flujo con lo precalculado, lo que se calcula al usarlo y los protocolos (`docs/flujo.md`).
-- [ ] Por qué ese stack y qué alternativa descartamos (`docs/decisiones.md`).
-- [ ] Algo de clase dentro del producto: bucle con presupuesto, verificación de cifras, MCP y evaluación.
-- [ ] Tabla de antes y después y, si llegamos, la de velocidad (`docs/medicion.md`).
-- [ ] Menos es más: una pantalla.
-- [ ] Claves solo en Vercel. Límite contra bots activo.
+Antes de entregar: lanzar «Datos del día» con `force_kimi` (17:00-17:30), comprobar la web en incógnito y en el
+móvil, y entregar en Canvas a las 18:00. Después, no se toca el despliegue.
+
+
+- [x] Repo en GitHub, público. Commits y PR de **los tres** (Miguel, César e Ismael) a lo largo de los dos días.
+- [ ] Un enlace que funciona sin nosotros, desde el móvil y en incógnito. **Comprobarlo antes de entregar.**
+- [x] Para quién es y qué decide. Las cifras, con fuente y fecha.
+- [x] Dos piezas que hablan por protocolo **cuando alguien lo usa**: MCP y A2A. Se ve qué se dicen (web: «Qué se han dicho»).
+- [x] Diagrama de flujo con lo precalculado, lo que se calcula al usarlo y los protocolos (`docs/flujo.md` y las tres transparencias).
+- [x] Por qué ese stack y qué alternativa descartamos (`docs/decisiones.md`).
+- [x] Algo de clase dentro del producto: bucle con presupuesto, verificación de cifras, MCP, A2A y medición.
+- [x] Tabla de antes y después: la de velocidad (`docs/medicion.md`). La de calidad no se pasó por los modelos (las claves se quedan en Vercel); en su lugar, pruebas a mano en producción.
+- [x] Menos es más: una pantalla.
+- [x] Claves solo en Vercel y en los secretos de GitHub (Kimi). Límite contra bots activo y `/a2a` con token.
