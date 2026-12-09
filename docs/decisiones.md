@@ -257,6 +257,22 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
 | César (B, cesarpazguzman) | Claude Code (terminal) | Claude Opus 5.5 |
 | Ismael (C, IsmaelM-QnE) | Astra | Astra |
 
+### El día de la entrega (09/12/2026): qué se tocó y qué no (A)
+
+- **La interfaz no se vuelve a rediseñar.** César le ofreció a A mejorarla, pero Ismael ya había cambiado el frontal a
+  las 14:39. A las 16:30 quedaba hora y media para nuestra entrega de las 18:00, y `AGENTS.md` dice que con menos de dos
+  horas solo se hacen cambios pequeños y seguros. A revisó la web con ojos de A: las cifras de 10.000 € cuadran con las
+  herramientas y cada una lleva fecha y fuente. No hay nada que justifique el riesgo.
+- **La presentación se adapta, sin rediseñarla.** Solo se cambia lo que se había quedado viejo con el frontal nuevo:
+  - el nombre del panel de mensajes, que ahora es «Inspector técnico» → «Mensajes entre agentes»;
+  - las probabilidades de Kimi que se ven si falla la API, que sumaban 101;
+  - las cifras del repositorio (commits, PR y tests).
+- **No se toca:**
+  - La pregunta del título sigue sin comparar las tres opciones (ver `docs/medicion.md`). Es del prompt y del revisor
+    (B y C): en la demo se usa la pregunta probada.
+  - La web escribe «−3,8 %» junto a «−1,52 %» porque el formato quita el cero final. Es un detalle cosmético del
+    frontal.
+
 ## Errores y cómo los resolvimos
 
 (Apuntadlo en el momento. Es la pregunta 7 del tribunal.)

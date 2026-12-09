@@ -181,7 +181,7 @@
       <p class="muted" style="margin-top:.3em">Ninguna cifra estaba mal: <code>verify</code> no podía verlo; otro
         modelo, sí.</p></div>
   </div>
-  <aside>Unos 2:40. Recorrer el flujo con la web abierta: hacer la pregunta y desplegar «Qué se han dicho», donde se ven
+  <aside>Unos 2:40. Recorrer el flujo con la web abierta: hacer la pregunta y abrir «Inspector técnico» → «Mensajes entre agentes», donde se ven
     los mensajes MCP y A2A con sus segundos. Si falla la red: /?sample. MCP y A2A, hechos a mano: JSON-RPC 2.0, sin
     estado (encaja con Vercel), explicables mensaje a mensaje. Si preguntan qué rompería un test: quitar verify pone
     en rojo test_agent_flags_invented_number_if_it_insists. El caso del revisor: pregunta «¿Dónde dejo mis ahorros a
@@ -224,7 +224,7 @@
       <ul class="probs" id="live-probs">
         <li class="hike"><span>Subida</span><span class="bar"><span style="width:94%"></span></span><b>94 %</b></li>
         <li class="hold"><span>Mantener</span><span class="bar"><span style="width:6%"></span></span><b>6 %</b></li>
-        <li class="cut"><span>Bajada</span><span class="bar"><span style="width:1%"></span></span><b>1 %</b></li>
+        <li class="cut"><span>Bajada</span><span class="bar"><span style="width:0%"></span></span><b>0 %</b></li>
       </ul>
       <p class="muted" id="live-ecb-asof" style="margin-top:.3em">Opinión de kimi-k3.1-pro con los datos de hoy, no un
         dato: probabilidades sin calibrar.</p>
@@ -241,7 +241,7 @@
     </div>
   </div>
   <p class="small muted">Por qué este stack: FastAPI y HTML en Vercel (un push publica la API, MCP, A2A y la web) ·
-    rápido y gratis al preguntar, el modelo lento y caro una vez al día · 93 commits de los tres, 27 PR, 210 tests.</p>
+    rápido y gratis al preguntar, el modelo lento y caro una vez al día · más de 115 commits de los tres, más de 35 PR y 217 tests.</p>
   <aside>Unos 2:40. Por qué precalculado: Kimi tarda minutos y nadie espera eso en una web; por eso no habla por A2A
     en tiempo real, sino que deja su análisis en un archivo que el analista lee por MCP. La medida: definimos «rápido»,
     cambiamos UNA pieza (reutilizar la conexión) y medimos otra vez (−43 %, con un ruido de ~30 ms). Cierre de los tres:
