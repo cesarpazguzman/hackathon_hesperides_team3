@@ -4,80 +4,116 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Equipo 3 · Defensa · ¿Dónde dejo mis ahorros a 12 meses?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
+    /* Mismos colores, letras y formas que la web (styles.css): claro u oscuro según el sistema. */
     :root {
-      --bg: #0b1120; --panel: #111a2e; --soft: #16213a; --line: #24324f; --fg: #e8edf6; --muted: #93a1b8;
-      --accent: #93b4ff; --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --mcp: #c4b5fd; --a2a: #5eead4;
-      --pre: #60a5fa; --live: #fbbf24; --a: #93b4ff; --b: #c4b5fd; --c: #5eead4;
+      color-scheme: light;
+      --bg: #f7f6f0; --card: #fffef9; --soft: #ecefe5; --border: #d3d9cd; --fg: #192b25; --muted: #52635a;
+      --accent: #244b3a; --editorial: #f4ebe0; --editorial-line: #d7c6b7; --bad: #973d35; --ok: #2e5e44;
+      --model: #3e735b; --transport: #a76e45; --harness: #819087; --chart-real: #ad5144;
+      --feature: #203d31; --feature-fg: #fbfcf4; --feature-muted: #c3d4c7; --feature-line: #527060; --feature-bad: #ffbaaa;
+      --inspector: #202b25; --inspector-text: #f0f3e8; --inspector-line: #4a6054;
+      --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: .625rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #151e19; --card: #1d2b23; --soft: #26382e; --border: #3e5146; --fg: #f0f3e8; --muted: #b6c4b8;
+        --accent: #b1dbbd; --editorial: #2f2922; --editorial-line: #685144; --bad: #ffb5a8; --ok: #b0dbb7;
+        --model: #91be9e; --transport: #d09b70; --harness: #7a8c80; --chart-real: #f1a08f; --feature: #2c493a;
+        --inspector: #17231c;
+      }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
-                 font: clamp(14px, 1.45vw, 23px)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+                 font: clamp(14px, 1.45vw, 23px)/1.4 var(--font); }
     section { position: absolute; inset: 0; padding: 3.5vh 5vw 6vh; display: none; flex-direction: column;
               justify-content: center; gap: .9em; }
     section.active { display: flex; }
-    h1 { font-size: 2.05em; letter-spacing: -.025em; margin: 0; line-height: 1.1; }
-    h3 { font-size: .95em; margin: 0 0 .3em; }
+    h1 { font: 400 2.45em/1.02 var(--serif); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+    h1 em, h1 [data-amount] { color: var(--accent); font-style: italic; }
+    h3 { font-size: .95em; margin: 0 0 .3em; letter-spacing: -.01em; }
     p { margin: 0; }
-    b, strong { color: #fff; }
-    code { font: .85em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
+    b, strong { color: var(--fg); font-weight: 700; }
+    code { font: .85em var(--mono); color: inherit; }
     .muted { color: var(--muted); }
     .small { font-size: .78em; }
-    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; }
-    .product { color: var(--muted); font-size: .72em; font-weight: 600; letter-spacing: .04em; }
-    .who { display: flex; align-items: center; gap: .55em; font-size: .72em; font-weight: 700; text-transform: uppercase;
-           letter-spacing: .08em; color: var(--muted); }
-    .who .dot { width: .85em; height: .85em; border-radius: 50%; }
-    .a .dot { background: var(--a); } .b .dot { background: var(--b); } .c .dot { background: var(--c); }
-    .claim { font-size: 1.15em; max-width: 46em; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 1em;
+            padding-bottom: .6em; border-bottom: 1px solid var(--border); }
+    .product { display: flex; align-items: center; gap: .6em; color: var(--fg); font-size: .72em; font-weight: 700; }
+    .brand-mark { display: grid; place-items: center; width: 1.85em; height: 1.85em; border-radius: .3em;
+                  background: var(--feature); color: var(--feature-fg); font: italic 1.5em/1 var(--serif); }
+    .who { display: flex; align-items: center; gap: .55em; font-size: .66em; font-weight: 700; text-transform: uppercase;
+           letter-spacing: .12em; color: var(--muted); }
+    .who .dot { width: .75em; height: .75em; border-radius: 50%; }
+    .a .dot { background: var(--model); } .b .dot { background: var(--transport); } .c .dot { background: var(--chart-real); }
+    .claim { font-size: 1.1em; max-width: 52em; background: var(--editorial); border-top: 2px solid var(--editorial-line);
+             padding: .6em .9em; }
 
     /* El flujo: cajas y flechas, sin librerías (se ve aunque no haya internet) */
-    .band { border-radius: 16px; padding: .8em 1em 1em; border: 1px dashed var(--line); }
-    .band.pre { background: #0f1b33; border-color: #1f3b66; }
-    .band.live { background: #1a160c; border-color: #4a3b12; }
-    .band-title { font-size: .68em; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .6em; }
-    .band.pre .band-title { color: var(--pre); } .band.live .band-title { color: var(--live); }
+    .band { border-radius: var(--radius); padding: .8em 1em 1em; border: 1px solid var(--border); }
+    .band.pre { background: var(--soft); }
+    .band.live { background: var(--editorial); border-color: var(--editorial-line); }
+    .band-title { font-size: .62em; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: .7em; }
+    .band.pre .band-title { color: var(--model); } .band.live .band-title { color: var(--transport); }
     .flow { display: flex; align-items: stretch; gap: 0; }
-    .step { flex: 1 1 0; min-width: 0; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+    .step { flex: 1 1 0; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
             padding: .55em .75em; display: flex; flex-direction: column; gap: .15em; }
-    .step .t { font-weight: 800; font-size: .92em; }
+    .step .t { font-weight: 700; font-size: .92em; }
     .step .s { color: var(--muted); font-size: .72em; line-height: 1.3; }
-    .step .k { font-size: 1.25em; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: .15em; }
-    .step.agent { border-color: var(--accent); box-shadow: 0 0 0 3px #93b4ff22; }
-    .step.agent.rev { border-color: var(--a2a); box-shadow: 0 0 0 3px #5eead422; }
-    .step.agent.kimi { border-color: var(--warn); box-shadow: 0 0 0 3px #fbbf2422; }
-    .arrow { flex: 0 0 4.6em; display: flex; flex-direction: column; align-items: center; justify-content: center;
-             font-size: .64em; font-weight: 800; color: var(--muted); text-align: center; gap: .1em; }
-    .arrow::after { content: "→"; font-size: 2em; line-height: 1; color: var(--line); }
+    .step .k { font-size: 1.25em; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: .15em; }
+    .step.agent { border: 1.5px solid var(--model); box-shadow: inset 3px 0 0 var(--model); }
+    .step.agent.rev { border-color: var(--transport); box-shadow: inset 3px 0 0 var(--transport); }
+    .step.agent.kimi { border-color: var(--chart-real); box-shadow: inset 3px 0 0 var(--chart-real); }
+    .arrow { flex: 0 0 5.4em; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             font-size: .64em; font-weight: 700; color: var(--muted); text-align: center; gap: .1em; }
+    .arrow::after { content: "→"; font-size: 2em; line-height: 1; color: var(--harness); }
     .arrow.both::after { content: "⇄"; }
-    .arrow.mcp { color: var(--mcp); } .arrow.mcp::after { color: var(--mcp); }
-    .arrow.a2a { color: var(--a2a); } .arrow.a2a::after { color: var(--a2a); }
-    .arrow.file { color: var(--warn); } .arrow.file::after { color: var(--warn); }
+    .arrow.mcp, .arrow.mcp::after { color: var(--model); }
+    .arrow.a2a, .arrow.a2a::after { color: var(--transport); }
+    .arrow.file, .arrow.file::after { color: var(--chart-real); }
 
     .grid { display: grid; gap: .9em; }
     .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .65em .9em; font-size: .8em; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .7em .95em;
+            font-size: .8em; }
     .card h3 { font-size: 1em; }
     .card ul { margin: .2em 0 0; padding-left: 1em; } .card li + li { margin-top: .2em; }
+    .card.highlight { box-shadow: inset 3px 0 0 var(--transport); }
+    /* La opción que más deja, como en la web: tarjeta verde oscuro con su etiqueta */
+    .card.best { --fg: var(--feature-fg); --muted: var(--feature-muted); --border: var(--feature-line);
+                 --bad: var(--feature-bad); background: var(--feature); color: var(--fg); }
+    .option-head { display: flex; justify-content: space-between; align-items: baseline; gap: .4em; }
+    .tag { background: var(--feature-fg); color: var(--feature); padding: .1em .45em; border-radius: .25em;
+           font-size: .75em; font-weight: 700; white-space: nowrap; }
+    .amount { font-size: 1.9em; font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.15; }
     .neg { color: var(--bad); } .pos { color: var(--ok); }
     table { border-collapse: collapse; width: 100%; }
-    td, th { padding: .2em .4em; border-bottom: 1px solid var(--line); text-align: left; }
+    td, th { padding: .2em .4em; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-weight: 600; }
     td.n { text-align: right; font-variant-numeric: tabular-nums; }
     .probs { list-style: none; padding: 0; margin: .3em 0 0; }
     .probs li { display: grid; grid-template-columns: 5.2em 1fr 2.8em; gap: .5em; align-items: center; }
-    .bar { height: .6em; background: var(--soft); border-radius: 99px; overflow: hidden; }
-    .bar span { display: block; height: 100%; border-radius: 99px; }
-    .hike .bar span { background: var(--bad); } .hold .bar span { background: var(--accent); } .cut .bar span { background: var(--ok); }
-    .tbar { display: flex; height: .75em; border-radius: 99px; overflow: hidden; margin: .35em 0 .25em; }
-    .tbar span:nth-child(1) { background: var(--accent); } .tbar span:nth-child(2) { background: var(--warn); }
-    .tbar span:nth-child(3) { background: var(--muted); }
+    .probs li + li { margin-top: .2em; }
+    .bar { height: .4em; background: var(--border); overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--model); }
+    .hike .bar span { background: var(--transport); } .hold .bar span { background: var(--harness); }
+    .tbar { display: flex; height: .5em; overflow: hidden; margin: .35em 0 .25em; background: var(--border); }
+    .tbar span:nth-child(1) { background: var(--model); } .tbar span:nth-child(2) { background: var(--transport); }
+    .tbar span:nth-child(3) { background: var(--harness); }
 
     .footer { position: fixed; bottom: .9rem; right: 1.4rem; color: var(--muted); font-size: .68rem; display: flex; gap: 1.2em; }
-    .progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; }
-    .notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: #050913f2;
-             border-top: 1px solid var(--line); padding: .8rem 5vw 1.4rem; font-size: .8rem; display: none; }
+    .progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width .2s; }
+    .notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: var(--inspector);
+             color: var(--inspector-text); border-top: 1px solid var(--inspector-line); padding: .8rem 5vw 1.4rem;
+             font-size: .8rem; display: none; }
     body.show-notes .notes { display: block; }
     aside { display: none; }
     @media (max-aspect-ratio: 4/3) {
@@ -101,7 +137,7 @@
 <section>
   <div class="head">
     <p class="who a"><span class="dot"></span><span class="name-a">Miguel</span> · 1 de 3 · 0:00-2:40</p>
-    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+    <p class="product"><span class="brand-mark" aria-hidden="true">A</span>Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
   </div>
   <h1>Un ahorrador con <span data-amount>10.000 €</span> para un año: ¿Letras, depósito o cuenta?</h1>
 
@@ -122,11 +158,11 @@
   </div>
 
   <div class="grid g3" id="live-options">
-    <div class="card" style="border:2px solid var(--ok)"><h3>Letras del Tesoro</h3><div class="step-k"><b style="font-size:1.5em">256,35 €</b></div>
+    <div class="card best"><div class="option-head"><h3>Letras del Tesoro</h3><span class="tag">Mayor neto</span></div><div class="amount">256,35 €</div>
       <span class="muted">netos · 2,52 % al año · real <span class="neg">−1,52 %</span></span></div>
-    <div class="card"><h3>Depósito a 1 año</h3><div><b style="font-size:1.5em">193,59 €</b></div>
+    <div class="card"><div class="option-head"><h3>Depósito a 1 año</h3></div><div class="amount">193,59 €</div>
       <span class="muted">netos · 1,94 % al año · real <span class="neg">−2,07 %</span></span></div>
-    <div class="card"><h3>Cuenta</h3><div><b style="font-size:1.5em">13,77 €</b></div>
+    <div class="card"><div class="option-head"><h3>Cuenta</h3></div><div class="amount">13,77 €</div>
       <span class="muted">netos · 0,14 % al año · real <span class="neg">−3,8 %</span></span></div>
   </div>
   <p class="claim" id="live-headline">Con la inflación al <b>4,1 %</b>, <b>ninguna de las tres protege tus ahorros</b>:
@@ -143,9 +179,9 @@
 <section>
   <div class="head">
     <p class="who b"><span class="dot"></span><span class="name-b">César</span> · 2 de 3 · 2:40-5:20</p>
-    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+    <p class="product"><span class="brand-mark" aria-hidden="true">A</span>Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
   </div>
-  <h1>Una pregunta: dos agentes y dos protocolos, en cada uso</h1>
+  <h1>Una pregunta: <em>dos agentes y dos protocolos</em>, en cada uso</h1>
 
   <div class="band live">
     <p class="band-title">Flujo 2 · Al usarlo · «Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra?»</p>
@@ -173,7 +209,7 @@
     <div class="card"><h3>Por qué A2A y no una función</h3>
       El revisor solo es independiente si <b>no comparte memoria</b> con el analista: le llega un mensaje con formato
       fijo y podría ser de otro equipo, con su <code>agent-card.json</code>.</div>
-    <div class="card" style="border-color:var(--a2a)"><h3>En producción: el revisor cazó un error</h3>
+    <div class="card highlight"><h3>En producción: el revisor cazó un error</h3>
       <ul><li><b>Analista:</b> «el depósito es una opción segura y <b>líquida</b>»</li>
         <li><b>Revisor</b> <span class="muted">(A2A)</span>: objeción, un depósito a plazo no es líquido antes del
           vencimiento, o penaliza</li>
@@ -197,9 +233,9 @@
 <section>
   <div class="head">
     <p class="who c"><span class="dot"></span><span class="name-c">Ismael</span> · 3 de 3 · 5:20-8:00</p>
-    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+    <p class="product"><span class="brand-mark" aria-hidden="true">A</span>Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
   </div>
-  <h1>Lo que viene: un tercer agente analiza el BCE cada mañana</h1>
+  <h1>Lo que viene: un tercer agente analiza <em>el BCE</em> cada mañana</h1>
 
   <div class="band pre">
     <p class="band-title">Flujo 3 · Cada día a las 06:00 (GitHub Action) · y lo que tarda cada pieza</p>
@@ -292,11 +328,11 @@
     if (!data.options) return;
     document.getElementById("live-options").replaceChildren(...data.options.map((o) => {
       const card = document.createElement("div");
-      card.className = "card";
-      if (o.key === data.best) card.style.border = "2px solid var(--ok)";
-      card.innerHTML = `<h3></h3><div><b style="font-size:1.5em"></b></div><span class="muted"></span>`;
-      card.children[0].textContent = SHORT[o.key] || o.name;
-      card.children[1].firstChild.textContent = eur(o.net_eur);
+      card.className = o.key === data.best ? "card best" : "card";
+      card.innerHTML = `<div class="option-head"><h3></h3></div><div class="amount"></div><span class="muted"></span>`;
+      card.children[0].firstChild.textContent = SHORT[o.key] || o.name;
+      if (o.key === data.best) card.children[0].insertAdjacentHTML("beforeend", `<span class="tag">Mayor neto</span>`);
+      card.children[1].textContent = eur(o.net_eur);
       card.children[2].innerHTML = `netos · ${fmt(o.annual_net_pct)} % al año · real `
         + `<span class="${o.real_pct < 0 ? "neg" : "pos"}">${fmt(o.real_pct)} %</span>`;
       return card;
