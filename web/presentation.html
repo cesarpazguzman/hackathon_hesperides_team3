@@ -3,136 +3,317 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Equipo 3 · Defensa</title>
+  <title>Equipo 3 · Defensa · ¿Dónde dejo mis ahorros a 12 meses?</title>
   <style>
-    :root { --bg: #0f172a; --fg: #f1f5f9; --muted: #94a3b8; --accent: #fbbf24; }
+    :root {
+      --bg: #0b1120; --panel: #111a2e; --soft: #16213a; --line: #24324f; --fg: #e8edf6; --muted: #93a1b8;
+      --accent: #93b4ff; --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --mcp: #c4b5fd; --a2a: #5eead4;
+      --pre: #60a5fa; --live: #fbbf24; --a: #93b4ff; --b: #c4b5fd; --c: #5eead4;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
-                 font: 22px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
-    section { position: absolute; inset: 0; padding: 6vh 8vw; display: none; flex-direction: column;
-              justify-content: center; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
+                 font: clamp(14px, 1.45vw, 23px)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    section { position: absolute; inset: 0; padding: 3.5vh 5vw 6vh; display: none; flex-direction: column;
+              justify-content: center; gap: .9em; }
     section.active { display: flex; }
-    h1 { font-size: 2.6rem; margin: 0 0 .5rem; }
-    h2 { font-size: 1.8rem; margin: 0 0 1rem; color: var(--accent); }
-    .speaker { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font-size: 2.05em; letter-spacing: -.025em; margin: 0; line-height: 1.1; }
+    h3 { font-size: .95em; margin: 0 0 .3em; }
+    p { margin: 0; }
+    b, strong { color: #fff; }
+    code { font: .85em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
     .muted { color: var(--muted); }
-    table { border-collapse: collapse; font-size: .9rem; }
-    td, th { border-bottom: 1px solid #334155; padding: .4rem .9rem; text-align: left; }
-    .placeholder { border: 2px dashed #475569; padding: .5rem 1rem; color: var(--muted); border-radius: 8px; }
-    .footer { position: fixed; bottom: 1rem; right: 1.5rem; color: var(--muted); font-size: .8rem; }
-    .mermaid { background: #f8fafc; border-radius: 10px; padding: 1rem; max-height: 60vh; }
-    .mermaid svg { display: block; margin: auto; max-height: calc(60vh - 2rem); width: auto; }
-    a { color: var(--accent); }
+    .small { font-size: .78em; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; }
+    .product { color: var(--muted); font-size: .72em; font-weight: 600; letter-spacing: .04em; }
+    .who { display: flex; align-items: center; gap: .55em; font-size: .72em; font-weight: 700; text-transform: uppercase;
+           letter-spacing: .08em; color: var(--muted); }
+    .who .dot { width: .85em; height: .85em; border-radius: 50%; }
+    .a .dot { background: var(--a); } .b .dot { background: var(--b); } .c .dot { background: var(--c); }
+    .claim { font-size: 1.15em; max-width: 46em; }
+
+    /* El flujo: cajas y flechas, sin librerías (se ve aunque no haya internet) */
+    .band { border-radius: 16px; padding: .8em 1em 1em; border: 1px dashed var(--line); }
+    .band.pre { background: #0f1b33; border-color: #1f3b66; }
+    .band.live { background: #1a160c; border-color: #4a3b12; }
+    .band-title { font-size: .68em; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .6em; }
+    .band.pre .band-title { color: var(--pre); } .band.live .band-title { color: var(--live); }
+    .flow { display: flex; align-items: stretch; gap: 0; }
+    .step { flex: 1 1 0; min-width: 0; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+            padding: .55em .75em; display: flex; flex-direction: column; gap: .15em; }
+    .step .t { font-weight: 800; font-size: .92em; }
+    .step .s { color: var(--muted); font-size: .72em; line-height: 1.3; }
+    .step .k { font-size: 1.25em; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: .15em; }
+    .step.agent { border-color: var(--accent); box-shadow: 0 0 0 3px #93b4ff22; }
+    .step.agent.rev { border-color: var(--a2a); box-shadow: 0 0 0 3px #5eead422; }
+    .step.agent.kimi { border-color: var(--warn); box-shadow: 0 0 0 3px #fbbf2422; }
+    .arrow { flex: 0 0 4.6em; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             font-size: .64em; font-weight: 800; color: var(--muted); text-align: center; gap: .1em; }
+    .arrow::after { content: "→"; font-size: 2em; line-height: 1; color: var(--line); }
+    .arrow.both::after { content: "⇄"; }
+    .arrow.mcp { color: var(--mcp); } .arrow.mcp::after { color: var(--mcp); }
+    .arrow.a2a { color: var(--a2a); } .arrow.a2a::after { color: var(--a2a); }
+    .arrow.file { color: var(--warn); } .arrow.file::after { color: var(--warn); }
+
+    .grid { display: grid; gap: .9em; }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .65em .9em; font-size: .8em; }
+    .card h3 { font-size: 1em; }
+    .card ul { margin: .2em 0 0; padding-left: 1em; } .card li + li { margin-top: .2em; }
+    .neg { color: var(--bad); } .pos { color: var(--ok); }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { padding: .2em .4em; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .probs { list-style: none; padding: 0; margin: .3em 0 0; }
+    .probs li { display: grid; grid-template-columns: 5.2em 1fr 2.8em; gap: .5em; align-items: center; }
+    .bar { height: .6em; background: var(--soft); border-radius: 99px; overflow: hidden; }
+    .bar span { display: block; height: 100%; border-radius: 99px; }
+    .hike .bar span { background: var(--bad); } .hold .bar span { background: var(--accent); } .cut .bar span { background: var(--ok); }
+    .tbar { display: flex; height: .75em; border-radius: 99px; overflow: hidden; margin: .35em 0 .25em; }
+    .tbar span:nth-child(1) { background: var(--accent); } .tbar span:nth-child(2) { background: var(--warn); }
+    .tbar span:nth-child(3) { background: var(--muted); }
+
+    .footer { position: fixed; bottom: .9rem; right: 1.4rem; color: var(--muted); font-size: .68rem; display: flex; gap: 1.2em; }
+    .progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; }
+    .notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: #050913f2;
+             border-top: 1px solid var(--line); padding: .8rem 5vw 1.4rem; font-size: .8rem; display: none; }
+    body.show-notes .notes { display: block; }
+    aside { display: none; }
+    @media (max-aspect-ratio: 4/3) {
+      section { overflow: auto; justify-content: flex-start; }
+      .flow { flex-direction: column; } .arrow { flex-basis: 2.4em; } .arrow::after { content: "↓"; }
+      .arrow.both::after { content: "⇅"; } .g3, .g2 { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
-<!-- Una diapositiva por bloque del guion (DEFENSA.md). ← → o clic para pasar. Reemplazad lo marcado [ ]. -->
+<!--
+  Defensa del equipo 3: 8 minutos en total, una transparencia por persona (2-3 min cada una) y 5 de preguntas.
+  Cada transparencia es un flujo de cómo funciona el sistema, en el orden en que viajan los datos:
+    1. A      lo precalculado: de las fuentes oficiales a la decisión (sin modelo)
+    2. César  al usarlo: una pregunta, del analista a las herramientas (MCP) y al revisor (A2A)
+    3. Ismael el predictor diario (Kimi) y la medida
+  ← → espacio o clic para pasar · N enseña u oculta las notas · las cifras se cargan en vivo de la API.
+-->
 
+<!-- ===================== 1 · A · Lo precalculado: de las fuentes a la decisión ===================== -->
 <section>
-  <p class="speaker">Equipo 3 · Hackathon de protocolos de agentes</p>
-  <h1>[Nombre del producto]</h1>
-  <p>[Una frase: qué problema resuelve y para quién]</p>
-  <p class="muted">[Persona A] · [Persona B] · [Persona C]</p>
+  <div class="head">
+    <p class="who a"><span class="dot"></span><span class="name-a">A</span> · 1 de 3 · 0:00-2:40</p>
+    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+  </div>
+  <h1>Un ahorrador con <span data-amount>10.000 €</span> para un año: ¿Letras, depósito o cuenta?</h1>
+
+  <div class="band pre">
+    <p class="band-title">Flujo 1 · Precalculado por Python, sin modelo y sin tokens</p>
+    <div class="flow">
+      <div class="step"><span class="t">Fuentes oficiales</span>
+        <span class="s">Tesoro (subasta del 1-12) · Banco de España (tabla 19.7) · INE (IPC de noviembre)</span></div>
+      <div class="arrow">descarga<br>y comprueba</div>
+      <div class="step"><span class="t">panel.json</span>
+        <span class="s">cada cifra con unidad, fuente y fecha · se rechaza si el precio y el tipo no cuadran</span></div>
+      <div class="arrow">net_return<br>real_return</div>
+      <div class="step"><span class="t">Las cuentas</span>
+        <span class="s">neto tras el 19 % · neto anualizado (371 frente a 365 días) · real con Fisher</span></div>
+      <div class="arrow">pinta</div>
+      <div class="step"><span class="t">La web</span><span class="s">tres tarjetas y la que más deja</span></div>
+    </div>
+  </div>
+
+  <div class="grid g3" id="live-options">
+    <div class="card" style="border:2px solid var(--ok)"><h3>Letras del Tesoro</h3><div class="step-k"><b style="font-size:1.5em">256,35 €</b></div>
+      <span class="muted">netos · 2,52 % al año · real <span class="neg">−1,52 %</span></span></div>
+    <div class="card"><h3>Depósito a 1 año</h3><div><b style="font-size:1.5em">193,59 €</b></div>
+      <span class="muted">netos · 1,94 % al año · real <span class="neg">−2,07 %</span></span></div>
+    <div class="card"><h3>Cuenta</h3><div><b style="font-size:1.5em">13,77 €</b></div>
+      <span class="muted">netos · 0,14 % al año · real <span class="neg">−3,8 %</span></span></div>
+  </div>
+  <p class="claim" id="live-headline">Con la inflación al <b>4,1 %</b>, <b>ninguna de las tres protege tus ahorros</b>:
+    todas pierden poder de compra.</p>
+  <p class="small muted">Rigor: Letras al descuento, base 360 y TAE 3,11 % (no el 3,071 % de subasta) · la retención
+    no es el impuesto · Fisher, no la resta · comparamos, no recomendamos: la decisión es de la persona.</p>
+  <aside>Unos 2:30. Qué decide y para quién; el flujo de izquierda a derecha: las fuentes, Python las comprueba y las
+    deja en panel.json, las cuentas son las mismas herramientas que usa el analista, la web solo pinta. Demo rápida:
+    cambiar el importe en la web. Mensaje: hoy ninguna opción gana a la inflación. Fuera a propósito: fondos, bolsa,
+    cripto y consejos personalizados. Puente: «y si tienes una pregunta concreta, la responde un agente: César».</aside>
 </section>
 
+<!-- ===================== 2 · César · Al usarlo: una pregunta entre agentes ===================== -->
 <section>
-  <p class="speaker">Persona A · ~2 min</p>
-  <h2>El problema y el producto</h2>
-  <ul>
-    <li>[Para quién y qué decisión le ayuda a tomar]</li>
-    <li>[Qué decidimos construir y qué dejamos fuera a propósito]</li>
-    <li>Demo: <a href="/">el enlace</a> — [la pregunta que enseñamos]</li>
-  </ul>
+  <div class="head">
+    <p class="who b"><span class="dot"></span><span class="name-b">César</span> · 2 de 3 · 2:40-5:20</p>
+    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+  </div>
+  <h1>Una pregunta: dos agentes y dos protocolos, en cada uso</h1>
+
+  <div class="band live">
+    <p class="band-title">Flujo 2 · Al usarlo · «Mi banco me da un 3 %, ¿me queda más que en Letras?»</p>
+    <div class="flow">
+      <div class="step"><span class="t">Tú</span><span class="s">la pregunta, por la web</span></div>
+      <div class="arrow">HTTP</div>
+      <div class="step agent"><span class="t">Analista</span>
+        <span class="s">gpt-oss-120b · elige herramientas y redacta · bucle de 8 pasos como máximo</span></div>
+      <div class="arrow both mcp">MCP<br>tools/call</div>
+      <div class="step"><span class="t">Herramientas</span>
+        <span class="s">get_metric · net_return · real_return · ecb_outlook · <code>/mcp</code> abierto a cualquier agente</span></div>
+      <div class="arrow">Python</div>
+      <div class="step"><span class="t">verify</span>
+        <span class="s">¿cada cifra sale de una herramienta? si no, se le devuelve una vez</span></div>
+      <div class="arrow both a2a">A2A<br>message/send</div>
+      <div class="step agent rev"><span class="t">Revisor</span>
+        <span class="s">otro modelo · solo ve pregunta, respuesta y pruebas · recalcula por MCP · aprueba u objeta</span></div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h3>Qué hace el modelo y qué el código</h3>
+      El modelo elige herramientas y redacta. Python obtiene los datos, calcula y comprueba. Si el revisor objeta, el
+      analista corrige <b>una</b> vez.</div>
+    <div class="card"><h3>Por qué A2A y no una función</h3>
+      El revisor solo es independiente si <b>no comparte memoria</b> con el analista: le llega un mensaje con formato
+      fijo y podría ser de otro equipo, con su <code>agent-card.json</code>.</div>
+    <div class="card"><h3>Lo que falló y arreglamos</h3>
+      <ul><li>Se bloqueaba al llamarse a sí mismo por MCP (30 s → 0,03 s)</li>
+        <li>Groq cortaba a mitad: ahora cada pregunta, entera con un solo modelo</li>
+        <li>El modelo «escribía» la llamada a la herramienta: el arnés la devuelve</li></ul></div>
+  </div>
+  <aside>Unos 2:40. Recorrer el flujo con la web abierta: hacer la pregunta y desplegar «Qué se han dicho», donde se ven
+    los mensajes MCP y A2A con sus segundos. Si falla la red: /?sample. MCP y A2A, hechos a mano: JSON-RPC 2.0, sin
+    estado (encaja con Vercel), explicables mensaje a mensaje. Si preguntan qué rompería un test: quitar verify pone
+    en rojo test_agent_flags_invented_number_if_it_insists. Puente: «el BCE no se puede analizar en segundos: eso lo
+    hace un tercer agente antes. Ismael».</aside>
 </section>
 
+<!-- ===================== 3 · Ismael · El predictor diario y la medida ===================== -->
 <section>
-  <p class="speaker">Persona A</p>
-  <h2>Cómo fluyen los datos</h2>
-  <pre class="mermaid">
-flowchart LR
-  F[("Tesoro · Banco de España · INE")] -->|precompute.py| P[panel.json]
-  P --> W[Página: cifras]
-  U[Usuario] --> A{{"Analista (Groq)"}}
-  A -->|MCP| H[Herramientas]
-  H --> P
-  A -->|borrador| V[verify.py]
-  V -->|A2A| R{{"Revisor (Gemini)"}}
-  R -->|MCP| H
-  R -.->|objeciones| A
-  R --> W2[Página: respuesta + traza]
-  O[Otro agente] -->|MCP| H
-  classDef pre fill:#dbeafe,stroke:#1e3a8a;
-  classDef vivo fill:#fef3c7,stroke:#b45309;
-  class F,P,W pre;
-  class U,A,H,V,R,W2,O vivo;
-  </pre>
-  <p class="muted">Azul: calculado de antemano · Amarillo: se calcula cuando alguien lo usa</p>
+  <div class="head">
+    <p class="who c"><span class="dot"></span><span class="name-c">Ismael</span> · 3 de 3 · 5:20-8:00</p>
+    <p class="product">Equipo 3 · ¿Dónde dejo mis ahorros a 12 meses?</p>
+  </div>
+  <h1>Lo que viene: un tercer agente analiza el BCE cada mañana</h1>
+
+  <div class="band pre">
+    <p class="band-title">Flujo 3 · Cada día a las 06:00 (GitHub Action) · y lo que tarda cada pieza</p>
+    <div class="flow">
+      <div class="step"><span class="t">Datos y mercados</span>
+        <span class="s">BCE (tipos, comunicado, actas) · Eurostat · curva OIS · Eurex · Kalshi · Polymarket</span></div>
+      <div class="arrow">Python</div>
+      <div class="step agent kimi"><span class="t">Predictor · Kimi</span>
+        <span class="s">piensa ~4 min · predice la próxima reunión con sus razones · Python comprueba sus cifras</span></div>
+      <div class="arrow file">JSON<br>+ tests</div>
+      <div class="step"><span class="t">analyst.json</span><span class="s">publicado en el repo · Vercel lo sirve</span></div>
+      <div class="arrow mcp">MCP<br>ecb_outlook</div>
+      <div class="step agent"><span class="t">Analista</span>
+        <span class="s">lo cita como «de otro modelo, con datos de tal fecha», nunca como suyo</span></div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Hoy · próxima reunión: <span id="live-ecb-meeting">17 de diciembre de 2026</span> · tipo de depósito
+        <span id="live-ecb-rate">2,5 %</span></h3>
+      <ul class="probs" id="live-probs">
+        <li class="hike"><span>Subida</span><span class="bar"><span style="width:94%"></span></span><b>94 %</b></li>
+        <li class="hold"><span>Mantener</span><span class="bar"><span style="width:6%"></span></span><b>6 %</b></li>
+        <li class="cut"><span>Bajada</span><span class="bar"><span style="width:1%"></span></span><b>1 %</b></li>
+      </ul>
+      <p class="muted" id="live-ecb-asof" style="margin-top:.3em">Opinión de kimi-k3.1-pro con los datos de hoy, no un
+        dato: probabilidades sin calibrar.</p>
+    </div>
+    <div class="card">
+      <h3>¿Es rápido? Lo caro es el modelo, no el protocolo</h3>
+      <div class="tbar"><span style="width:91.6%"></span><span style="width:8.3%"></span><span style="width:.1%"></span></div>
+      <p><b>91,6 %</b> modelo · <b>8,3 %</b> mensajes MCP y A2A · objetivo: protocolo &lt; 10 % y respuesta &lt; 15 s</p>
+      <table style="margin-top:.4em">
+        <tr><th>Mensajes de una pregunta</th><th>antes</th><th>después</th></tr>
+        <tr><td>Reutilizar la conexión MCP · p50</td><td class="n">2,13 s</td><td class="n pos">1,22 s</td></tr>
+        <tr><td>p95</td><td class="n">3,30 s</td><td class="n pos">1,35 s</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="small muted">Por qué este stack: FastAPI y HTML en Vercel (un push publica la API, MCP, A2A y la web) ·
+    rápido y gratis al preguntar, el modelo lento y caro una vez al día · 93 commits de los tres, 27 PR, 210 tests.</p>
+  <aside>Unos 2:40. Por qué precalculado: Kimi tarda minutos y nadie espera eso en una web; por eso no habla por A2A
+    en tiempo real, sino que deja su análisis en un archivo que el analista lee por MCP. La medida: definimos «rápido»,
+    cambiamos UNA pieza (reutilizar la conexión) y medimos otra vez (−43 %, con un ruido de ~30 ms). Cierre de los tres:
+    la persona hace falta en la decisión final; la verificación comprueba que la cifra existe, no que sea la correcta
+    para esa frase; las probabilidades de Kimi no están calibradas. Mensaje final: hoy ninguna opción gana a la
+    inflación, y lo decimos con la fuente de cada cifra.</aside>
 </section>
 
-<section>
-  <p class="speaker">Persona B · ~2 min</p>
-  <h2>El agente y el protocolo</h2>
-  <ul>
-    <li><b>El bucle:</b> mira, decide, actúa, comprueba — máx. 8 pasos (<code>core/agent.py</code>)</li>
-    <li><b>Qué hace el modelo:</b> elegir herramienta y redactar. <b>Qué hace el código:</b> datos, cuentas, verificación</li>
-    <li><b>Quién comprueba al final:</b> Python — cada cifra tiene que salir de una herramienta</li>
-    <li><b>MCP:</b> las mismas herramientas en <code>/mcp</code> (JSON-RPC 2.0) para cualquier agente</li>
-    <li>[Qué tiene nuestro arnés que no tenga otro equipo, y qué le quitamos]</li>
-  </ul>
-</section>
+<div class="notes" id="notes"></div>
+<div class="progress" id="progress"></div>
+<div class="footer"><span>N: notas</span><span id="counter"></span></div>
 
-<section>
-  <p class="speaker">Persona C · ~2 min</p>
-  <h2>Antes y después</h2>
-  <div class="placeholder">[Pegar la tabla de docs/medicion.md: qué medimos, qué cambiamos, qué pasó]</div>
-  <p class="muted">[Por qué esas comprobaciones: posteriores a la fecha de corte del modelo, respuesta calculada por Python]</p>
-</section>
+<script>
+  // Nombres de quien defiende cada parte: cambiadlos aquí y salen en todas las transparencias.
+  const TEAM = { a: "A", b: "César", c: "Ismael" };
+  for (const [key, name] of Object.entries(TEAM)) {
+    document.querySelectorAll(`.name-${key}`).forEach((node) => { node.textContent = name; });
+  }
 
-<section>
-  <p class="speaker">Persona C</p>
-  <h2>Por qué este stack</h2>
-  <table>
-    <tr><th>Elegimos</th><th>Alternativa más barata / rápida</th><th>Por qué no</th></tr>
-    <tr><td>FastAPI + HTML en Vercel</td><td>Streamlit / panel estático</td><td>[…]</td></tr>
-    <tr><td>Bucle propio con function calling</td><td>LangGraph / agente libre</td><td>[…]</td></tr>
-    <tr><td>MCP a mano (JSON-RPC)</td><td>SDK oficial de MCP</td><td>[…]</td></tr>
-    <tr><td>gpt-oss-120b en Groq + Gemini de reserva</td><td>[…]</td><td>[…]</td></tr>
-  </table>
-  <p class="muted">Claves en variables de entorno de Vercel · límite por IP y diario contra bots</p>
-</section>
-
-<section>
-  <p class="speaker">Todo el equipo</p>
-  <h2>Dónde se queda corto y qué sigue</h2>
-  <ul>
-    <li>[Límite honesto 1]</li>
-    <li>[Límite honesto 2]</li>
-    <li>[Siguiente versión]</li>
-    <li>La persona hace falta en: [el paso que más pesa]</li>
-  </ul>
-  <p>Gracias · <a href="/">[enlace]</a> · [repo]</p>
-</section>
-
-<div class="footer" id="footer"></div>
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: false, theme: "default" });
   const slides = [...document.querySelectorAll("section")];
-  let i = Math.max(0, Math.min(slides.length - 1, parseInt(location.hash.slice(1) || "1") - 1));
-  let rendered = false;
-  async function go(n) {
+  let i = Math.max(0, Math.min(slides.length - 1, parseInt(location.hash.slice(1) || "1", 10) - 1));
+  function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((slide, k) => slide.classList.toggle("active", k === i));
-    document.getElementById("footer").textContent = `${i + 1} / ${slides.length}`;
+    document.getElementById("counter").textContent = `${i + 1} / ${slides.length}`;
+    document.getElementById("progress").style.width = `${((i + 1) / slides.length) * 100}%`;
+    const note = slides[i].querySelector("aside");
+    document.getElementById("notes").textContent = note ? note.textContent.replace(/\s+/g, " ").trim() : "";
     history.replaceState(null, "", `#${i + 1}`);
-    if (!rendered && slides[i].querySelector(".mermaid")) { rendered = true; await mermaid.run(); }
   }
   addEventListener("keydown", (e) => {
     if (["ArrowRight", "PageDown", " "].includes(e.key)) go(i + 1);
     if (["ArrowLeft", "PageUp"].includes(e.key)) go(i - 1);
+    if (e.key.toLowerCase() === "n") document.body.classList.toggle("show-notes");
   });
-  addEventListener("click", (e) => { if (!e.target.closest("a")) go(i + 1); });
+  addEventListener("click", (e) => { if (!e.target.closest("a, .notes")) go(i + 1); });
   go(i);
+
+  // En vivo: las mismas cifras que la web, de la API. Sin red se quedan las escritas arriba (las del 9 de diciembre).
+  const fmt = (v, d = 2) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: d }).format(v);
+  const eur = (v) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(v);
+  const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+    "noviembre", "diciembre"];
+  const date = (iso) => { const [y, m, d] = iso.split("-"); return d ? `${+d} de ${MONTHS[m - 1]} de ${y}` : `${MONTHS[m - 1]} de ${y}`; };
+  const SHORT = { treasury_bill_12m: "Letras del Tesoro", deposit_12m: "Depósito a 1 año", current_account: "Cuenta" };
+
+  fetch("/api/compare?amount=10000").then((r) => r.json()).then((data) => {
+    if (!data.options) return;
+    document.getElementById("live-options").replaceChildren(...data.options.map((o) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      if (o.key === data.best) card.style.border = "2px solid var(--ok)";
+      card.innerHTML = `<h3></h3><div><b style="font-size:1.5em"></b></div><span class="muted"></span>`;
+      card.children[0].textContent = SHORT[o.key] || o.name;
+      card.children[1].firstChild.textContent = eur(o.net_eur);
+      card.children[2].innerHTML = `netos · ${fmt(o.annual_net_pct)} % al año · real `
+        + `<span class="${o.real_pct < 0 ? "neg" : "pos"}">${fmt(o.real_pct)} %</span>`;
+      return card;
+    }));
+    document.getElementById("live-headline").textContent = data.headline;
+  }).catch(() => {});
+
+  fetch("/api/ecb").then((r) => r.json()).then((ecb) => {
+    if (!ecb.available) return;
+    document.getElementById("live-ecb-rate").textContent = `${fmt(ecb.deposit_rate.value)} %`;
+    document.getElementById("live-ecb-meeting").textContent = date(ecb.next_meeting);
+    const p = ecb.prediction;
+    if (!p) return;
+    document.getElementById("live-probs").replaceChildren(...p.probabilities_pct.map((x) => {
+      const li = document.createElement("li");
+      li.className = x.key;
+      li.innerHTML = `<span></span><span class="bar"><span></span></span><b></b>`;
+      li.children[0].textContent = x.label;
+      li.children[1].firstChild.style.width = `${x.pct}%`;
+      li.children[2].textContent = `${x.pct} %`;
+      return li;
+    }));
+    document.getElementById("live-ecb-asof").textContent =
+      `Opinión de ${p.model} con los datos del ${date(p.as_of)}, no un dato: probabilidades sin calibrar.`;
+  }).catch(() => {});
 </script>
 </body>
 </html>
