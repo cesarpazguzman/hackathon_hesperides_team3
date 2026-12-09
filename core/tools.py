@@ -150,8 +150,9 @@ def real_return(net_pct: float, inflation_pct: float) -> dict:
 
 @tool("El Banco Central Europeo hoy, precalculado una vez al día por Python. Sin 'section': lo esencial (tipo de "
       "depósito y €STR, próximas reuniones, la predicción de un modelo (Kimi) para la próxima reunión con sus razones, "
-      "un resumen del último comunicado y de las actas, y lo que descuentan los mercados de predicción). Con "
-      "'section', el detalle de una parte: ois_curve (curva OIS y tipos forward), inflation_swaps, inflation, "
+      "un resumen del último comunicado y de las actas, lo que descuentan los mercados de predicción y los datos en "
+      "los que se basa: inflación, paro, PIB, regla de Taylor, swaps de inflación y forwards OIS). Con "
+      "'section', una parte entera con enlaces y convenciones: ois_curve (curva OIS y tipos forward), inflation_swaps, inflation, "
       "unemployment, growth, taylor, prediction_markets, sources o notes. Úsala si la pregunta toca el BCE o hacia "
       "dónde pueden ir los tipos de interés.",
       {"section": {"type": "string", "description": "Parte con detalle; vacío para lo esencial"}}, required=[])

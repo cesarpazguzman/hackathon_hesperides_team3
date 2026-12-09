@@ -107,9 +107,16 @@ Una vez al día, de antemano, `python -m scripts.precompute_ecb`:
 El archivo se sube al repositorio y Vercel lo sirve tal cual: una pregunta lo lee en milisegundos; Kimi nunca corre
 mientras alguien pregunta. La herramienta `ecb_outlook()` (en `core/tools.py`) NO lo devuelve entero (unos 30.000
 caracteres, ~10.000 tokens que el analista reenviaría al modelo en cada vuelta: Groq lo rechazó en producción). Sin
-`section` da lo esencial, unos 7.000 caracteres: tipos y reuniones, la predicción con sus razones, el resumen de los
-documentos y los mercados por dirección. Con `section` (`ois_curve`, `inflation_swaps`, `inflation`, `unemployment`,
-`growth`, `taylor`, `prediction_markets`, `sources`, `notes`), el detalle de esa parte.
+`section` da lo esencial, unos 11.500 caracteres: tipos y reuniones, la predicción con sus razones (probabilidades
+también en %), el resumen de los documentos, los mercados por dirección y, en `data`, los datos en los que se basa
+Kimi (inflación, paro, PIB, Taylor, swaps de inflación y forwards OIS) compactos: cada cifra con valor, unidad y
+periodo, la fuente una vez por sección y sin URLs ni convenciones. Con `section` (`ois_curve`, `inflation_swaps`,
+`inflation`, `unemployment`, `growth`, `taylor`, `prediction_markets`, `sources`, `notes`), esa parte entera.
+
+Por qué los datos van en lo esencial (09/12/2026): sin ellos el analista solo veía la predicción y casi nunca pedía
+las secciones, así que no podía explicar con Taylor, paro o inflación por qué Kimi espera lo que espera. Y por qué
+las probabilidades van también en %: el verificador de cifras no reconoce «94 %» en «0.94»; tachaba la cifra y el
+analista acababa citando los mercados en lugar de la predicción.
 
 ### Control de fugas (auditado el 2026-12-08)
 
