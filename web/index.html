@@ -79,33 +79,6 @@
       </figure>
     </section>
 
-    <!-- 2. El contexto: el BCE -->
-    <section class="ecb" aria-labelledby="ecb-heading" id="ecb" hidden>
-      <h2 id="ecb-heading">Lo que viene: el BCE</h2>
-      <div class="ecb-grid">
-        <div class="card ecb-rate">
-          <span class="label">Tipo de depósito del BCE</span>
-          <strong id="ecb-rate" class="big"></strong>
-          <span id="ecb-rate-source" class="fine"></span>
-          <span class="label spaced">Próxima reunión</span>
-          <strong id="ecb-meeting" class="mid"></strong>
-        </div>
-        <div class="card ecb-prediction">
-          <div class="prediction-head">
-            <span class="label">Qué espera un modelo para esa reunión</span>
-            <span class="pill">opinión, no dato</span>
-          </div>
-          <ul id="ecb-probabilities" class="probabilities"></ul>
-          <p id="ecb-headline" class="ecb-headline"></p>
-          <details>
-            <summary>Sus razones</summary>
-            <ul id="ecb-rationale" class="rationale"></ul>
-          </details>
-          <p id="ecb-note" class="fine"></p>
-        </div>
-      </div>
-    </section>
-
     <!-- 3. Al usarlo: el analista y el revisor -->
     <section class="ask" id="ask" aria-labelledby="ask-heading">
       <div class="analyst-desk">
@@ -174,6 +147,66 @@
         <li><strong>Lo que se calcula al usarlo</strong> (la pregunta): el analista elige herramientas y redacta; las cuentas las hace Python.</li>
         <li><strong>Dos protocolos de agentes</strong>: MCP entre el analista y las herramientas, A2A entre el analista y el revisor. Cualquier agente puede usar las herramientas en <code>/mcp</code>.</li>
       </ul>
+    </section>
+
+    <section class="ecb" aria-labelledby="ecb-heading" id="ecb">
+      <div class="section-header">
+        <h2 id="ecb-heading">La próxima decisión del BCE</h2>
+        <p>Un cambio de tipos puede afectar a lo que paguen las cuentas remuneradas y a las ofertas de nuevos depósitos.</p>
+      </div>
+      <p class="fine ecb-status" id="ecb-status" role="status">Cargando el contexto del BCE…</p>
+      <div id="ecb-briefing" hidden>
+        <div class="ecb-grid">
+          <div class="card ecb-observed">
+            <h3 class="label">Dato observado</h3>
+            <p class="ecb-rate number" id="ecb-rate"></p>
+            <p>Tipo de depósito del BCE</p>
+            <p class="fine" id="ecb-rate-source"></p>
+            <div class="ecb-date">
+              <p class="label">Próxima reunión</p>
+              <p id="ecb-meeting"></p>
+            </div>
+          </div>
+          <div class="card ecb-estimate">
+            <div class="prediction-head">
+              <h3 class="label">Estimación de Kimi</h3>
+              <span class="opinion-tag">Opinión del modelo</span>
+            </div>
+            <p id="ecb-estimate-missing" class="fine">Sin una estimación reciente para esta reunión.</p>
+            <div id="ecb-prediction" hidden>
+              <p class="ecb-direction" id="ecb-direction"></p>
+              <p class="fine" id="ecb-model-date"></p>
+              <ul id="ecb-probabilities" class="probabilities" aria-label="Probabilidades estimadas por Kimi"></ul>
+              <p class="fine">Probabilidades sin calibrar, sujetas al redondeo del modelo.</p>
+              <details class="section-disclosure" id="ecb-rationale-details">
+                <summary>En qué se basa Kimi</summary>
+                <p id="ecb-headline"></p>
+                <ul id="ecb-rationale" class="rationale"></ul>
+              </details>
+            </div>
+          </div>
+        </div>
+        <details class="section-disclosure markets" id="ecb-markets">
+          <summary>Expectativas de mercado y documentos del BCE</summary>
+          <p>Kalshi y Polymarket reflejan precios de contratos sobre la decisión. Son una señal distinta de la estimación de Kimi.</p>
+          <p class="fine" id="market-status" role="status"></p>
+          <table class="market-table" id="market-table" hidden>
+            <caption id="market-caption"></caption>
+            <thead>
+              <tr><th scope="col">Mercado</th><th scope="col">Subir</th><th scope="col">Mantener</th><th scope="col">Bajar</th></tr>
+            </thead>
+            <tbody id="market-rows"></tbody>
+          </table>
+          <ul class="ecb-documents" id="ecb-documents"></ul>
+        </details>
+        <div class="ecb-interpretation">
+          <div>
+            <h3>Qué cambia para tus ahorros</h3>
+            <p>El tipo pactado de un depósito y el rendimiento de una Letra al vencimiento quedan fijados al contratar. La remuneración de una cuenta puede cambiar.</p>
+          </div>
+          <a id="ask-ecb" href="#ask">Preguntar al analista <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
     </section>
 
     <footer class="footer">

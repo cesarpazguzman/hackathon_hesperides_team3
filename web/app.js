@@ -161,36 +161,90 @@ function renderInflation({ amount, options, inflation }) {
   $("inflation").hidden = false;
 }
 
-// ---------- 2. El BCE ----------
-
+// ---------- BCE ----------
 async function loadEcb() {
+  const status = $("ecb-status");
   try {
     const response = await fetch("/api/ecb");
     const ecb = await response.json();
-    if (!response.ok || !ecb.available) return;
-    $("ecb-rate").textContent = formatPct(ecb.deposit_rate.value);
-    $("ecb-rate-source").textContent = `${formatDate(ecb.deposit_rate.date)} · BCE`;
-    $("ecb-meeting").textContent = formatDate(ecb.next_meeting);
-    const prediction = ecb.prediction;
-    if (prediction) {
-      $("ecb-probabilities").replaceChildren(...prediction.probabilities_pct.map((p) => {
-        const item = el("li", p.key);
-        const bar = el("span", "bar");
-        const fill = el("span");
-        fill.style.width = `${p.pct}%`;   // el porcentaje llega hecho de Python
-        bar.append(fill);
-        item.append(el("span", "", p.label), bar, el("span", "value", `${p.pct} %`));
-        return item;
-      }));
-      $("ecb-headline").textContent = prediction.headline;
-      $("ecb-rationale").replaceChildren(...prediction.rationale.map((line) => el("li", "", line)));
-      $("ecb-note").textContent =
-        `Lo escribió un modelo (${prediction.model}) con los datos del ${formatDate(prediction.as_of)}. ` +
-        "Sus probabilidades no están calibradas: es una opinión, no una previsión oficial.";
+    if (!response.ok || !ecb.available) throw new Error();
+    const rate = ecb.deposit_rate;
+    $("ecb-rate").textContent = rate.value == null ? "—" : formatPct(rate.value);
+    $("ecb-rate-source").textContent = rate.date ? formatDate(rate.date) : "Fecha no disponible";
+    if (rate.url) $("ecb-rate-source").append(" · ", sourceLink(rate.url, "BCE"));
+    $("ecb-meeting").textContent = formatDate(ecb.next_meeting) || "Fecha no disponible";
+    $("ecb-documents").replaceChildren(...ecb.documents.map((doc) => {
+      const row = el("li");
+      row.append(sourceLink(doc.url, doc.title), ` · ${formatDate(doc.published)}`);
+      return row;
+    }));
+    if (ecb.prediction) renderPrediction(ecb.prediction);
+    $("ecb-markets").addEventListener("toggle", () => {
+      if ($("ecb-markets").open && !$("market-status").textContent) loadMarkets(ecb.next_meeting);
+    });
+    status.hidden = true;
+    $("ecb-briefing").hidden = false;
+  } catch {
+    status.textContent = "El contexto del BCE no está disponible en este momento.";
+  }
+}
+
+function renderPrediction(prediction) {
+  $("ecb-direction").textContent = prediction.direction;
+  $("ecb-model-date").textContent =
+    `Datos a ${formatDate(prediction.as_of)} · ${prediction.model} · Reunión del ${formatDate(prediction.meeting_date)}`;
+  $("ecb-probabilities").replaceChildren(...prediction.probabilities_pct.map(({ key, label, pct }) => {
+    const item = el("li", key);
+    const track = el("span", "probability-track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = el("span");
+    fill.style.width = `${pct}%`;
+    track.append(fill);
+    item.append(el("span", "probability-label", label), el("strong", "value number", formatPct(pct)), track);
+    return item;
+  }));
+  $("ecb-headline").textContent = prediction.headline;
+  $("ecb-rationale").replaceChildren(...prediction.rationale.map((line) => el("li", "", line)));
+  $("ecb-rationale-details").hidden = !prediction.headline && !prediction.rationale.length;
+  $("ecb-estimate-missing").hidden = true;
+  $("ecb-prediction").hidden = false;
+}
+
+async function loadMarkets(meeting) {
+  const status = $("market-status");
+  status.textContent = "Cargando los precios de mercado…";
+  try {
+    const response = await fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "ecb_outlook", arguments: { section: "prediction_markets" } },
+      }),
+    });
+    if (!response.ok) throw new Error();
+    const { result } = await response.json();
+    const data = JSON.parse(result.content[0].text);
+    const markets = data.prediction_markets.filter((market) => market.meeting_date === meeting);
+    if (!markets.length) {
+      status.textContent = "La foto actual no contiene precios de mercado para la próxima reunión.";
+      return;
     }
-    $("ecb").hidden = false;
-  } catch (e) {
-    // Sin BCE la página sigue sirviendo: la tarjeta no se enseña.
+    $("market-caption").textContent = `Probabilidades implícitas · Foto del ${formatDate(data.generated_at.slice(0, 10))}`;
+    $("market-rows").replaceChildren(...markets.map((market) => {
+      const row = el("tr");
+      const venue = el("th", "");
+      venue.scope = "row";
+      const names = { kalshi: "Kalshi", polymarket: "Polymarket" };
+      venue.append(sourceLink(market.url, names[market.venue] || market.venue));
+      row.append(venue, ...["hike", "hold", "cut"].map((direction) =>
+        el("td", "number", formatPct(market.direction_probability_pct[direction]))));
+      return row;
+    }));
+    $("market-table").hidden = false;
+    status.textContent = "Precios normalizados para la reunión del " + formatDate(meeting) + ".";
+  } catch {
+    status.textContent = "Los precios de mercado no están disponibles en esta vista. Puedes consultarlos con el analista.";
   }
 }
 
@@ -383,6 +437,7 @@ $("examples").replaceChildren(...EXAMPLES.map(([label, question]) => {
   return choice;
 }));
 $("ask-form").addEventListener("submit", ask);
+$("ask-ecb").addEventListener("click", () => fillQuestion(EXAMPLES[2][1]));
 $("amount-form").addEventListener("submit", (event) => {
   event.preventDefault();
   loadOptions($("amount").value);

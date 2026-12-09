@@ -219,25 +219,50 @@ h1 em { color: var(--accent); }
   .inflation-brief h2, .inflation-brief > p:not(.label) { max-width: none; }
 }
 
-/* 2. El BCE */
-.ecb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
-.ecb-rate { display: flex; flex-direction: column; gap: .2rem; }
-.big { font-size: 2.6rem; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.mid { font-size: 1.35rem; }
-.prediction-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
-.probabilities { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: .5rem; }
-.probabilities li { display: grid; grid-template-columns: 5.5rem 1fr 3rem; align-items: center; gap: .6rem;
-                    font-size: .9rem; }
-.probabilities .bar { height: .7rem; background: var(--soft); border-radius: 99px; overflow: hidden; }
-.probabilities .bar span { display: block; height: 100%; border-radius: 99px; background: var(--muted); }
-.probabilities .hike .bar span { background: var(--bad); }
-.probabilities .hold .bar span { background: var(--accent); }
-.probabilities .cut .bar span { background: var(--ok); }
-.probabilities .value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ecb-headline { margin: .5rem 0; }
-.rationale { padding-left: 1.1rem; color: var(--muted); font-size: .9rem; }
-.rationale li + li { margin-top: .35rem; }
-details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; }
+/* Informe monetario. */
+.section-header { display: flex; align-items: end; justify-content: space-between; gap: .6rem 2rem; flex-wrap: wrap;
+                  border-top: 1px solid var(--border); padding-top: 1.15rem; margin-bottom: 1rem; }
+.section-header > p { max-width: 46ch; color: var(--muted); font-size: .9rem; }
+.ecb-grid { display: grid; grid-template-columns: minmax(0, .66fr) minmax(0, 1.34fr); gap: .85rem; }
+.ecb-grid > .card { padding: clamp(1.05rem, 2.75vw, 2rem); }
+.ecb-rate, .ecb-direction { margin-top: .55rem; font: 400 clamp(2.6rem, 5vw, 4.25rem)/1 var(--serif); color: var(--accent); }
+.ecb-observed > .fine, #ecb-model-date { margin-top: .4rem; }
+.ecb-date { margin-top: 1.1rem; padding-top: .85rem; border-top: 1px solid var(--border); }
+.ecb-date p + p { font-weight: 700; margin-top: .3rem; }
+.ecb-estimate { background: var(--soft); }
+.prediction-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.opinion-tag { background: var(--warning-soft); color: var(--warning); font-size: .75rem; font-weight: 600;
+               border-radius: .25rem; padding: .18rem .45rem; }
+#ecb-estimate-missing { margin-top: .75rem; }
+.number { font-variant-numeric: tabular-nums; }
+.probabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; list-style: none;
+                 margin: 1.05rem 0 .45rem; padding: 0; }
+.probabilities li { min-width: 0; display: grid; gap: .3rem; }
+.probability-label { color: var(--muted); font-size: .75rem; }
+.probabilities .value { font-size: clamp(1.05rem, 2.15vw, 1.5rem); line-height: 1; }
+.probability-track { display: block; height: .3rem; background: var(--border); overflow: hidden; }
+.probability-track span { display: block; height: 100%; background: var(--model); }
+.probabilities .hike .probability-track span { background: var(--transport); }
+.probabilities .hold .probability-track span { background: var(--harness); }
+.section-disclosure { border-top: 1px solid var(--border); margin-top: .85rem; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: .875rem; }
+.section-disclosure summary { padding-block: .7rem; }
+.section-disclosure > p:not(.fine), .rationale, .ecb-documents { color: var(--muted); font-size: .875rem; }
+.section-disclosure > p + p { margin-top: .35rem; }
+.rationale, .ecb-documents { padding-inline-start: 1.15rem; margin-bottom: 0; }
+.rationale li + li, .ecb-documents li + li { margin-top: .45rem; }
+.markets { margin-top: .75rem; padding-inline: clamp(.85rem, 2vw, 1.25rem); border: 1px solid var(--border);
+           border-radius: var(--radius); background: var(--card); }
+.markets[open] { padding-bottom: .85rem; }
+.market-table { border-collapse: collapse; width: 100%; margin-top: .7rem; font-size: .8125rem; }
+.market-table caption { color: var(--muted); text-align: left; padding-block: .35rem; }
+.market-table th, .market-table td { border-top: 1px solid var(--border); padding: .5rem .3rem; text-align: right; }
+.market-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.ecb-interpretation { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem;
+                      padding-block: .85rem; border-bottom: 1px solid var(--border); }
+.ecb-interpretation p { margin-top: .22rem; max-width: 76ch; color: var(--muted); font-size: .875rem; }
+.ecb-interpretation a { font-size: .875rem; font-weight: 700; }
+@media (max-width: 40rem) { .ecb-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Mesa del analista y estados de la consulta. */
 .analyst-desk { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(1.25rem, 3.4vw, 3rem);
@@ -341,9 +366,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 
 /* Móvil */
 @media (max-width: 820px) {
-  .ecb-grid { grid-template-columns: minmax(0, 1fr); }
   .flow { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: .5rem; }
-  .probabilities li { grid-template-columns: 5rem minmax(0, 1fr) 2.75rem; }
   .flow .edge { width: 2px; height: 1.75rem; justify-self: start; margin-left: 1.5rem; }
   .flow .edge .edge-label { top: 50%; left: .6rem; transform: translateY(-50%); }
   .node.reviewer, .node.data, .edge.down { grid-column: auto; grid-row: auto; }
