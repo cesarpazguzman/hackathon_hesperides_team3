@@ -4,7 +4,7 @@
 #   3. pytest                  si los datos nuevos rompen algo, no se publica nada
 #   4. commit y push de data/  solo si ha cambiado algo
 # A mano: pestaña Actions -> «Datos del día» -> Run workflow (con «force_kimi» para repetir la predicción de hoy).
-# Necesita el secreto KIMI_API_KEY (Settings -> Secrets and variables -> Actions). Sin él, todo menos Kimi.
+# Secretos (Settings -> Secrets and variables -> Actions): KIMI_API_KEY (sin él, todo menos Kimi) y, opcional, KIMI_MODEL.
 name: Datos del día
 on:
   schedule:
@@ -48,6 +48,7 @@ jobs:
         continue-on-error: true
         env:
           KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          KIMI_MODEL: ${{ secrets.KIMI_MODEL }}   # vacío -> el de core/ecb/config.py
         run: python -m scripts.precompute_ecb ${{ inputs.force_kimi && '--force-kimi' || '' }}
 
       - name: Los tests pasan con los datos nuevos
