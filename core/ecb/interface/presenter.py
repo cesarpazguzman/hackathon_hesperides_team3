@@ -8,6 +8,7 @@ analista (gastaría muchos tokens y cualquier número del texto pasaría por «v
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from core.ecb.application.daily_prediction import PredictionView
@@ -31,6 +32,18 @@ EXCERPT_CHARS = 600
 
 def _round(value: float | None, decimals: int = DECIMALS) -> float | None:
     return None if value is None else round(value, decimals)
+
+
+def _rounded_shares(shares: dict[str, float], decimals: int = 2) -> dict[str, float]:
+    """Redondea un reparto sin que cambie su suma (método de los restos mayores). Redondear cada parte por separado
+    daba 0,94 + 0,06 + 0,01 = 1,01 con 0,94 / 0,055 / 0,005 de Kimi (09/12/2026). Si hay empate, gana la primera."""
+    scale = 10 ** decimals
+    scaled = {key: round(value * scale, 6) for key, value in shares.items()}   # 0,94 · 100 = 93,999… → 94
+    units = {key: math.floor(value) for key, value in scaled.items()}
+    missing = round(sum(scaled.values())) - sum(units.values())
+    for key in sorted(scaled, key=lambda k: scaled[k] - units[k], reverse=True)[:missing]:
+        units[key] += 1
+    return {key: unit / scale for key, unit in units.items()}
 
 
 def _origin(result: SourceResult | None) -> dict[str, Any]:
@@ -146,9 +159,8 @@ def prediction_section(view: PredictionView) -> dict[str, Any]:
         "made_at": view.fetched_at.isoformat() if view.fetched_at else None,
         "meeting_date": p.meeting_date.isoformat() if p.meeting_date else None,
         "direction": p.direction.value, "confidence": _round(p.confidence, 2),
-        "probabilities": None if probabilities is None else {
-            "hike": _round(probabilities.hike, 2), "hold": _round(probabilities.hold, 2),
-            "cut": _round(probabilities.cut, 2)},
+        "probabilities": None if probabilities is None else _rounded_shares(
+            {"hike": probabilities.hike, "hold": probabilities.hold, "cut": probabilities.cut}),
         "summary": p.summary, "drivers": _arguments(p.drivers), "counterarguments": _arguments(p.counterarguments),
         "market_comparison": p.market_comparison, "uncertainties": list(p.uncertainties),
         "documents_summary": p.documents_summary or None, "rationale": p.rationale or None,
