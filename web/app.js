@@ -31,58 +31,98 @@ function formatDate(iso) {
   return day ? `${Number(day)} de ${name} de ${year}` : `${name} de ${year}`;
 }
 
-// ---------- 1. Las tres opciones ----------
+// ---------- Comparador ----------
+const OPTION_LABELS = {
+  treasury_bill_12m: "Letras del Tesoro",
+  deposit_12m: "Depósito a un año",
+  current_account: "Cuenta remunerada",
+};
+
+function sourceLink(url, text, className = "") {
+  const link = el("a", className, text);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
 
 async function loadOptions(amount) {
   const button = $("amount-form").querySelector("button");
+  const options = $("options");
   button.disabled = true;
+  button.textContent = "Comparando…";
+  options.setAttribute("aria-busy", "true");
   try {
     const response = await fetch(`/api/compare?amount=${encodeURIComponent(amount)}`);
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || `Error ${response.status}`);
-    $("headline").textContent = data.headline;
-    $("options").replaceChildren(...data.options.map((option) => renderOption(option, option.key === data.best)));
+    if (!response.ok) throw new Error(data.error || "La comparación no está disponible.");
+    const topNet = data.options.reduce((best, option) => option.net_eur > best.net_eur ? option : best);
+    const topReal = data.options.reduce((best, option) => option.real_pct > best.real_pct ? option : best);
+    const tiedNet = data.options.filter((option) => option.net_eur === topNet.net_eur).length > 1;
+    const tiedReal = data.options.filter((option) => option.real_pct === topReal.real_pct).length > 1;
+    $("headline").classList.remove("error");
+    $("headline").replaceChildren(
+      el("strong", "", `Con ${formatEur(data.amount)}`),
+      tiedNet ? " · Hay un empate en el mayor neto." : ` · Mayor neto con ${topNet.phrase}.`,
+    );
+    options.replaceChildren(...data.options.map((option) =>
+      renderOption(option, !tiedNet && option === topNet, !tiedReal && option === topReal)));
     $("options-note").textContent =
-      `Neto: después del ${data.tax_pct} % de IRPF del ahorro. Al año: el neto llevado a 12 meses, para comparar plazos ` +
-      `distintos. Real: después de la inflación (IPC ${formatPct(data.inflation.value)}, ${formatDate(data.inflation.date)}, ` +
-      `${data.inflation.source}). Los tipos son medias oficiales, no la mejor oferta del mercado.`;
-  } catch (e) {
-    $("headline").textContent = `No se ha podido comparar: ${e.message}`;
-    $("options").replaceChildren();
+      `Simulación con un ${formatPct(data.tax_pct)} de IRPF. En Letras se estima el rendimiento sobre todo el importe. ` +
+      "La compra efectiva va en múltiplos de 1.000 € de nominal. Los tipos bancarios son medias de mercado.";
+    $("options-note").hidden = false;
+  } catch (error) {
+    $("headline").textContent = error.message;
+    $("headline").classList.add("error");
+    options.replaceChildren();
+    $("options-note").hidden = true;
   } finally {
     button.disabled = false;
+    button.textContent = "Comparar";
+    options.setAttribute("aria-busy", "false");
   }
 }
 
-function renderOption(option, best) {
-  const card = el("article", `card option${best ? " best" : ""}`);
-  if (best) card.append(el("span", "ribbon", "Te deja más"));
-  card.append(el("h3", "", option.name));
-  const rate = option.tae_pct
-    ? `${formatNumber(option.rate_pct, 3)} % (subasta) · TAE ${formatPct(option.tae_pct)}`
-    : `${formatNumber(option.rate_pct, 3)} ${option.rate_unit}`;
-  card.append(el("span", "rate", `${rate} · ${option.days} días`));
-  card.append(el("span", "net", formatEur(option.net_eur)));
-  card.append(el("span", "net-label", "te quedan netos al vencimiento"));
+function renderOption(option, topNet, topReal) {
+  const card = el("article", `card option${topNet ? " best" : ""}`);
+  const heading = el("div", "option-heading");
+  heading.append(
+    el("h3", "", OPTION_LABELS[option.key] || option.name),
+    el("span", "option-tag", topNet ? "Mayor neto" : `${option.days} días`),
+  );
+  const rate = option.tae_pct != null
+    ? `${formatPct(option.tae_pct)} TAE · ${formatNumber(option.rate_pct, 3)} % subasta · ${option.days} días`
+    : `${formatNumber(option.rate_pct, 3)} ${option.rate_unit} · tipo medio`;
+  card.append(heading, el("p", "rate", rate),
+    el("p", "net", formatEur(option.net_eur)), el("p", "net-label", "Interés neto del plazo"));
 
-  const list = el("dl");
-  const row = (label, value, negative = false) => {
-    list.append(el("dt", "", label), el("dd", negative ? "negative" : "", value));
+  const list = el("dl", "option-metrics");
+  const row = (label, value, className = "", hint = "") => {
+    const term = el("dt", "", label);
+    if (hint) term.append(el("small", "metric-hint", hint));
+    list.append(term, el("dd", className, value));
   };
-  row("Bruto", formatEur(option.gross_eur));
-  row("Impuesto", `−${formatEur(option.tax_eur)}`);
-  row("Neto al año", formatPct(option.annual_net_pct));
-  row("Real (tras inflación)", formatPct(option.real_pct), option.loses_purchasing_power);
+  row("Interés bruto", formatEur(option.gross_eur));
+  row("Impuesto estimado", formatEur(option.tax_eur));
+  row("Neto anualizado", formatPct(option.annual_net_pct));
+  row("Rentabilidad real", formatPct(option.real_pct), option.loses_purchasing_power ? "negative" : "",
+    topReal ? (option.loses_purchasing_power ? "Menor pérdida de poder de compra" : "Mayor poder de compra") : "");
   card.append(list);
 
-  card.append(el("p", "note", option.note));
-  const source = el("span", "source");
-  const link = el("a", "", option.source);
-  link.href = option.url;
-  link.target = "_blank";
-  link.rel = "noopener";
-  source.append(`Dato de ${formatDate(option.date)} · `, link);
-  card.append(source);
+  const notes = {
+    treasury_bill_12m: "Se compran al descuento. El impuesto se liquida en la declaración.",
+    deposit_12m: "El dinero queda a plazo. Consulta las condiciones de cancelación anticipada.",
+    current_account: "El dinero sigue disponible. El banco puede cambiar su remuneración.",
+  };
+  const footer = el("div", "option-footer");
+  footer.append(el("p", "note", notes[option.key] || option.note));
+  const source = el("p", "source");
+  const shortSource = option.key === "treasury_bill_12m" ? "Tesoro Público" : "Banco de España";
+  if (option.url) source.append(sourceLink(option.url, shortSource));
+  else source.append(shortSource);
+  source.append(` · ${formatDate(option.date)}`);
+  footer.append(source);
+  card.append(footer);
   return card;
 }
 
@@ -124,13 +164,10 @@ async function loadEcb() {
 async function loadSources() {
   try {
     const panel = await (await fetch("/api/panel")).json();
-    $("data-date").textContent = `datos oficiales actualizados el ${formatDate(panel.generated)}`;
+    $("data-date").textContent = `Datos a ${formatDate(panel.generated)}`;
     $("sources").replaceChildren(...panel.metrics.map((m) => {
       const item = el("li");
-      const link = el("a", "", m.source);
-      link.href = m.url;
-      link.target = "_blank";
-      link.rel = "noopener";
+      const link = sourceLink(m.url, m.source);
       item.append(`${m.name}: `, link, ` (${formatDate(m.date)})`);
       return item;
     }));
