@@ -2,6 +2,13 @@
 
 Medid antes de mejorar. Que no mejore también es un resultado.
 
+**En resumen:**
+- **Velocidad (la tabla de antes y después):** reutilizar la conexión MCP baja los mensajes de una pregunta de 2,13 s
+  a 1,22 s de mediana (−43 %; el ruido entre dos ejecuciones iguales es de unos 30 ms). Ver «Velocidad», abajo.
+- **Calidad:** banco de 15 preguntas congelado, sin pasar por los modelos (no sacamos las claves de Vercel). En su
+  lugar, cuatro pruebas a mano en producción con el revisor encendido: dos bien, una en la que el revisor caza un
+  error y una que sale mal sin que nadie lo cace.
+
 - **Banco:** `evaluation/questions.json`: **15 preguntas**, con la respuesta calculada a mano (la cuenta está en
   `note`) y comprobada con Python aparte. Las escribió A y quedaron **congeladas el 2026-12-08**: a partir de ahí no se
   tocan, para que el antes y el después se midan igual. Por qué estas:
@@ -18,21 +25,32 @@ Medid antes de mejorar. Que no mejore también es un resultado.
   - **No puntúa q15:** sin cifra esperada, se revisa a mano.
   - **Da por buena una pregunta si cualquier número de la respuesta está cerca del esperado:** puede acertar por
     casualidad.
-- **Qué cambiamos (UNA pieza):** […]
+**El banco no se ha pasado por los modelos.** La GitHub Action que lo haría está lista
+(`.github/workflows/evaluate.yml`: «antes» con el analista solo, «después» con el revisor por A2A, mismas 15
+preguntas). Pero necesita las claves de Groq y Gemini como secretos de GitHub, y decidimos no sacarlas de Vercel. Por
+eso **la tabla de antes y después de este producto es la de velocidad** (abajo): una pieza cambiada, dos ejecuciones
+de cada versión para ver el ruido y la mejora medida. La calidad la contamos con pruebas a mano en producción, sin
+venderlas como una medida.
 
-`python -m scripts.evaluate --compare before after`:
+## Calidad: pruebas a mano en producción con el revisor encendido (09/12/2026)
 
-| Métrica | before | after |
+`REVIEWER=on`. Analista `openai/gpt-oss-120b` (Groq); revisor `gemini-3.5-flash-lite` por A2A. Contra la web
+publicada.
+
+| Pregunta | Qué pasó | Tiempo |
 |---|---|---|
-| questions (preguntas) | | |
-| correct (aciertos) | | |
-| verified (verificadas) | | |
-| incomplete (incompletas) | | |
-| avg_tokens (tokens de media) | | |
-| avg_seconds (segundos de media) | | |
-| models (modelos) | | |
+| Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos? | **Mal, y nadie lo cazó.** Calculó el depósito con el 2,39 % medio del Banco de España en vez del 3 % del usuario (19,36 € netos por cada 1.000 €, cuando son 24,30 €). La conclusión (las Letras dejan más) sigue siendo cierta. Salió verificada, porque 19,36 sí sale de una herramienta, y el revisor la aprobó. En otra ejecución de la misma pregunta dio bien los 24,30 € | 5,0 s (revisor 0,9 s) |
+| ¿Dónde dejo mis ahorros a 12 meses? | **El revisor cazó un error.** El analista dijo que el depósito era «líquido»; el revisor objetó (un depósito a plazo no es líquido antes del vencimiento, o penaliza) y el analista corrigió. Pero la respuesta sigue hablando solo del depósito, no de las tres opciones | 19,2 s (revisor 15,0 s) |
+| Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual? | Bien: 128,17 € netos, real −1,48 % con Fisher, «pierdes poder de compra». Antes del arreglo del prompt (#27) contestaba «no he podido comprobar el tipo» sin buscarlo | 12,9 s |
+| ¿Qué se espera que haga el BCE en la próxima reunión? | Bien: cita la predicción de Kimi como «un modelo estimó…», con la fecha de la reunión. Antes del #23 daba «ningún modelo contesta» | 3,8 s |
 
-**Qué pasó y por qué:** […]
+**Qué aprendemos:**
+- **El límite conocido de la verificación, en vivo:** comprueba que cada cifra existe en las salidas de las
+  herramientas, no que sea la cifra correcta para esa frase. El 19,36 € existe, pero responde a otra pregunta.
+- **El revisor añade lo que el código no ve** (la liquidez) y su coste: de 0,9 s a 15 s según la respuesta. Una sola
+  ronda de revisión, para no doblar el tiempo.
+- **La misma pregunta no siempre sale igual** (temperatura 0 no lo garantiza): por eso medir exige repetir, y por eso la
+  demo se hace con una pregunta probada y con la respuesta de `?sample` como respaldo.
 
 ## Cómo leer los resultados (A)
 
@@ -125,5 +143,6 @@ función que contesta.
   mejora en segundos será menor. La proporción (un apretón de manos TLS menos por mensaje) se mantiene.
 - Vercel puede mandar cada mensaje a una instancia distinta; la conexión reutilizada llega a su borde, no a una
   instancia concreta, así que no depende de eso.
-- Falta el reparto con el modelo de verdad (¿son los mensajes menos del 10 %?): sale de `evaluate.py --serve`
-  cuando tengamos las claves de Groq y Gemini.
+- **El reparto con el modelo de verdad** (¿son los mensajes menos del 10 %?) sale de la barra de tiempo de cada
+  respuesta en producción: 8,3 % en una pregunta con 5 herramientas (3,7 s), 11,9 % en otra con el revisor (5,0 s) y
+  1 % cuando el revisor tarda 15 s. Ronda el 10 %: el objetivo se cumple justo, y lo caro es siempre el modelo.
