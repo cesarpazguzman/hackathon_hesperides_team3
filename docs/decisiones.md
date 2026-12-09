@@ -236,7 +236,7 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `SELF_URL` | sin definir: las herramientas se llaman por dentro y la traza lo dice | La URL base del despliegue, para llamar a `/mcp` y `/a2a` por HTTP de verdad |
-| `REVIEWER` | `off` hasta el «después» | `on` para activar el revisor |
+| `REVIEWER` | `off` | `on` para activar el revisor (en Vercel, `on` desde el 09/12/2026) |
 | `REVIEWER_PROVIDER` | `gemini` | El revisor usa otro modelo que el analista: así no comparten los mismos sesgos |
 
 ## Stack y alternativas
@@ -244,18 +244,18 @@ Además, los pasos `"tool"` de `steps` añaden `"protocol": "MCP"` y `"seconds"`
 | Pieza | Elegimos | Alternativa más barata o rápida | Por qué no |
 |---|---|---|---|
 | Despliegue | Vercel (FastAPI + HTML estático) | Streamlit Cloud / GitHub Pages | Lo dominamos de la sesión 7; un push publica; API y página en el mismo sitio. Pages no ejecuta Python |
-| Agente | Bucle propio con function calling (`core/agent.py`) | LangGraph / agente libre / sin agente | Pocas piezas y explicable línea a línea; presupuesto y verificación son nuestros. [revisar con el enunciado] |
-| LLM | gpt-oss-120b en Groq, Gemini de reserva | Modelo más pequeño / local | Gratis, rápido y ya probado en clase. [medir] |
-| Protocolo | MCP a mano (JSON-RPC, sin estado) | SDK oficial `mcp` | Sin dependencias, encaja en serverless, explicable. [revisar con el enunciado] |
-| Datos | Precalculados en `data/panel.json` | Calcular en cada visita | Sin tokens ni esperas; los datos cambian poco. [revisar] |
+| Agentes | Bucle propio con function calling (`core/agent.py`) y un revisor propio (`core/reviewer.py`) | LangGraph / CrewAI / sin agente | Pocas piezas y explicables línea a línea; el presupuesto, la verificación de cifras y la revisión son nuestros. Un framework esconde justo lo que el tribunal pregunta |
+| LLM al preguntar | gpt-oss-120b en Groq (analista), Gemini 3.5 Flash-Lite (revisor y reserva) | Un solo modelo para todo / modelo local | Gratis y rápido: el modelo es el 88-99 % del tiempo de una respuesta (3,7-5 s). Dos modelos distintos para que el revisor no comparta los sesgos del analista. Coste: el límite gratuito de Groq (~8.000 tokens/min) cortaba las preguntas largas (ver «Errores») |
+| Protocolos | MCP y A2A a mano (JSON-RPC 2.0, sin estado) | SDK oficiales (`mcp`, `a2a-sdk`) | Sin dependencias, sin sesión (encaja con las funciones de Vercel) y cada mensaje se puede explicar. Coste: sin streaming, sin notificaciones y sin guardar tareas A2A |
+| Datos y predicción | Precalculados una vez al día por una GitHub Action (`data/panel.json`, `data/ecb/analyst.json`) | Descargar y predecir en cada visita | Sin tokens ni esperas al preguntar: las fuentes cambian una vez al día o al mes, y Kimi razona ~4 min. Lo lento y caro, una vez al día; lo rápido, al preguntar |
 
 ## Cómo lo construimos
 
 | Persona | Agente | Modelo |
 |---|---|---|
-| A (mfdezvicente) | Claude Code (app de escritorio) | Claude Opus 5.5 |
-| B | […] | […] |
-| C | […] | […] |
+| Miguel (A, mfdezvicente) | Claude Code (app de escritorio) | Claude Opus 5.5 |
+| César (B, cesarpazguzman) | Claude Code (terminal) | Claude Opus 5.5 |
+| Ismael (C, IsmaelM-QnE) | Astra | Astra |
 
 ## Errores y cómo los resolvimos
 
