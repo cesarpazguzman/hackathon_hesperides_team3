@@ -1,0 +1,74 @@
+# Una vez al día, GitHub refresca los datos precalculados y los sube a main: Vercel los publica solo.
+#   1. scripts/precompute      Letras, depósitos e IPC (data/panel.json)
+#   2. scripts/precompute_ecb  BCE, OIS, Eurex, Kalshi, Polymarket y la predicción de Kimi (data/ecb/), unos 5 min
+#   3. pytest                  si los datos nuevos rompen algo, no se publica nada
+#   4. commit y push de data/  solo si ha cambiado algo
+# A mano: pestaña Actions -> «Datos del día» -> Run workflow (con «force_kimi» para repetir la predicción de hoy).
+# Necesita el secreto KIMI_API_KEY (Settings -> Secrets and variables -> Actions). Sin él, todo menos Kimi.
+name: Datos del día
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 05:00 UTC = 06:00 en España en invierno. GitHub puede retrasarlo unos minutos
+  workflow_dispatch:
+    inputs:
+      force_kimi:
+        description: "Volver a llamar a Kimi aunque ya haya predicción de hoy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      # Cada paso puede fallar sin parar al otro: si una fuente cae, se publica lo que sí se ha refrescado.
+      - name: Letras, depósitos e IPC
+        id: savings
+        continue-on-error: true
+        run: python -m scripts.precompute
+
+      - name: BCE y predicción de Kimi
+        id: ecb
+        continue-on-error: true
+        env:
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+        run: python -m scripts.precompute_ecb ${{ inputs.force_kimi && '--force-kimi' || '' }}
+
+      - name: Los tests pasan con los datos nuevos
+        run: pytest -q
+
+      - name: Subir los datos si han cambiado
+        run: |
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en data/: nada que publicar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: daily refresh $(date -u +%F) (savings: ${{ steps.savings.outcome }}, ecb: ${{ steps.ecb.outcome }})"
+          git pull --rebase origin main   # si alguien ha fusionado algo mientras corría
+          git push origin HEAD:main
+
+      - name: Resumen
+        if: always()
+        run: |
+          echo "### Datos del día" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Letras, depósitos e IPC: ${{ steps.savings.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- BCE y Kimi: ${{ steps.ecb.outcome }}" >> "$GITHUB_STEP_SUMMARY"
