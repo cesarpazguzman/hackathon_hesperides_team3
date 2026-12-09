@@ -108,22 +108,39 @@
 
     <!-- 3. Al usarlo: el analista y el revisor -->
     <section class="ask" id="ask" aria-labelledby="ask-heading">
-      <h2 id="ask-heading">Pregúntale al analista</h2>
-      <p class="section-lead">Un agente busca los datos y hace las cuentas con nuestras herramientas, por MCP. Otro
-        agente, con otro modelo, lo revisa antes de que lo veas, por A2A. Cada cifra tiene que salir de una herramienta.</p>
-      <form id="ask-form" class="ask-form">
-        <input id="question" maxlength="500" autocomplete="off" aria-label="Tu pregunta"
-               placeholder="Ej.: Mi banco me da un 3 % a un año, ¿me queda más que en Letras?" required>
-        <button type="submit">Preguntar</button>
-      </form>
-      <div id="examples" class="examples"></div>
-
-      <article id="answer" class="answer" hidden aria-live="polite">
-        <div class="badges">
-          <p id="badge"></p>
-          <p id="review-badge" hidden></p>
+      <div class="analyst-desk">
+        <div class="analyst-intro">
+          <h2 id="ask-heading">Analista de ahorro</h2>
+          <p>Trae el tipo que te ofrece tu banco, pregunta por un plazo o pide que te expliquemos una cifra.</p>
         </div>
-        <p id="answer-text"></p>
+        <div class="query">
+          <form id="ask-form" class="ask-form">
+            <label for="question">¿Qué quieres aclarar?</label>
+            <textarea id="question" maxlength="500" rows="2"
+                      placeholder="Mi banco me ofrece un 3 % a un año…" required></textarea>
+            <button type="submit">Analizar <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="suggestions">
+            <p class="fine" id="suggestions-label">Preguntas sugeridas</p>
+            <div id="examples" class="examples" role="group" aria-labelledby="suggestions-label"></div>
+          </div>
+          <p class="fine sample-mode" id="sample-mode" hidden>Modo demostración. Cada consulta abre el mismo ejemplo guardado.</p>
+        </div>
+      </div>
+      <p class="ask-status" id="ask-status" role="status"></p>
+
+      <article id="answer" class="answer" aria-labelledby="answer-question" hidden>
+        <div class="answer-heading">
+          <div>
+            <p class="label" id="response-label">Análisis</p>
+            <h3 id="answer-question"></h3>
+          </div>
+          <div class="badges">
+            <p id="badge"></p>
+            <p id="review-badge" hidden></p>
+          </div>
+        </div>
+        <div id="answer-text" class="answer-text"></div>
 
         <div id="conversation" hidden>
           <h3>Qué se han dicho <span class="tag">mensajes MCP y A2A</span></h3>

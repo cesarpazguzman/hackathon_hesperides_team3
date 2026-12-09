@@ -1,5 +1,5 @@
 {
- "answer": "Con 10.000 € a un año, después de la retención del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
+ "answer": "Con 10.000 € a un año, con un impuesto estimado del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
  "verified": true,
  "unsupported_numbers": [],
  "incomplete": false,
@@ -71,7 +71,7 @@
   },
   {
    "type": "answer",
-   "text": "Con 10.000 € a un año, después de la retención del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
+   "text": "Con 10.000 € a un año, con un impuesto estimado del 19 %:\n- Letras del Tesoro (subasta del 2026-12-01, 3,071 %, 371 días): 256,35 € netos.\n- Depósito a plazo (media de 2026-10, 2,39 % TAE): 193,59 € netos.\n- Cuenta (media de 2026-10, 0,17 % TAE): 13,77 € netos.\nFuentes: Tesoro Público y Banco de España. La decisión es tuya.",
    "unsupported_numbers": []
   },
   {

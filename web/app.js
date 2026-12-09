@@ -4,12 +4,12 @@
 //   /api/panel    las fuentes de los datos (data/panel.json)
 //   /api/ask      el analista y el revisor (core/agent.py)
 
-// Preguntas del problema, distintas de las del banco (evaluation/questions.json) para no tocar la medición.
 const EXAMPLES = [
-  "Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos?",
-  "Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual?",
-  "¿Qué se espera que haga el BCE en la próxima reunión?",
+  ["Mi banco me ofrece un 3 %", "Mi banco me ofrece un depósito al 3 % a un año: ¿me queda más que en Letras después de impuestos?"],
+  ["¿Qué pasa con la inflación?", "Con 5.000 € en Letras a 12 meses, ¿gano o pierdo poder de compra con la inflación actual?"],
+  ["La próxima reunión del BCE", "¿Qué se espera que haga el BCE en la próxima reunión?"],
 ];
+const SAMPLE_QUESTION = "¿Cuánto deja cada opción con 10.000 € a un año?";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, className, text) => {
@@ -308,50 +308,79 @@ async function fetchAnswer(question) {
   });
 }
 
+function renderAnswerText(answer) {
+  const body = $("answer-text");
+  body.replaceChildren();
+  let list;
+  for (const line of answer.split("\n")) {
+    if (/^[-•]\s/.test(line)) {
+      if (!list) {
+        list = el("ul");
+        body.append(list);
+      }
+      list.append(el("li", "", line.slice(2)));
+    } else {
+      list = null;
+      if (line.trim()) body.append(el("p", "", line));
+    }
+  }
+}
+
 async function ask(event) {
   event.preventDefault();
-  const button = $("ask-form").querySelector("button");
+  const question = $("question").value.trim();
+  const form = event.currentTarget;
+  const button = form.querySelector("button");
+  const status = $("ask-status");
+  if (button.disabled) return;
+  if (!question) {
+    status.textContent = "Escribe una pregunta antes de enviar.";
+    status.className = "ask-status error";
+    $("question").focus();
+    return;
+  }
   button.disabled = true;
-  $("answer").hidden = false;
-  $("badge").className = "thinking";
-  $("badge").textContent = "El analista está trabajando…";
-  $("review-badge").hidden = true;
-  $("answer-text").textContent = "";
-  $("trace").replaceChildren();
-  $("trace-summary").textContent = "";
-  $("conversation").hidden = true;
+  form.setAttribute("aria-busy", "true");
+  status.className = "ask-status thinking";
+  status.textContent = SAMPLE ? "Abriendo la respuesta de muestra…" : "Consultando los datos y preparando el análisis…";
+  $("answer").hidden = true;
   try {
-    const response = await fetchAnswer($("question").value);
+    const response = await fetchAnswer(question);
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || `Error ${response.status}`);
-    $("badge").className = result.sample ? "warning" : result.verified ? "ok" : "warning";
-    $("badge").textContent = result.sample
-      ? "Respuesta de MENTIRA para probar la pantalla: no la ha escrito ningún modelo"
-      : result.verified
-        ? "✓ Cada cifra sale de una herramienta"
-        : `⚠ Sin verificar${result.unsupported_numbers.length ? ": " + result.unsupported_numbers.join(", ") : ""}`;
-    $("answer-text").textContent = result.answer;
+    if (!response.ok) throw new Error(result.error || "La consulta no se pudo completar. Vuelve a intentarlo.");
+    $("response-label").textContent = result.sample ? "Respuesta de muestra" : "Análisis";
+    $("answer-question").textContent = result.sample ? SAMPLE_QUESTION : question;
+    $("badge").className = result.verified ? "ok" : "warning";
+    $("badge").textContent = result.incomplete ? "Análisis incompleto"
+      : !result.verified ? "Cifras sin verificar"
+      : result.sample ? "Verificación simulada" : "Cifras con respaldo";
+    renderAnswerText(result.answer);
     renderReview(result.review);
     renderConversation(result);
     renderTrace(result);
-  } catch (e) {
-    $("badge").className = "warning";
-    $("badge").textContent = e.message;
+    status.className = "ask-status visually-hidden";
+    status.textContent = "Respuesta disponible.";
+    $("answer").hidden = false;
+  } catch (error) {
+    status.className = "ask-status error";
+    status.textContent = error instanceof TypeError ? "No se pudo conectar con el analista. Inténtalo de nuevo." : error.message;
   } finally {
     button.disabled = false;
+    form.setAttribute("aria-busy", "false");
   }
 }
 
 // ---------- Arranque ----------
+function fillQuestion(question) {
+  $("question").value = question;
+  $("question").focus();
+}
 
-$("examples").replaceChildren(...EXAMPLES.map((text) => {
-  const chip = el("button", "example", text);
-  chip.type = "button";
-  chip.onclick = () => {
-    $("question").value = text;
-    $("question").focus();
-  };
-  return chip;
+$("examples").replaceChildren(...EXAMPLES.map(([label, question]) => {
+  const choice = el("button", "example", label);
+  choice.type = "button";
+  choice.onclick = () => fillQuestion(question);
+  return choice;
 }));
 $("ask-form").addEventListener("submit", ask);
 $("amount-form").addEventListener("submit", (event) => {
@@ -360,8 +389,9 @@ $("amount-form").addEventListener("submit", (event) => {
 });
 loadOptions($("amount").value);
 loadEcb();
-if (SAMPLE) {   // para revisar la pantalla sin gastar tokens: pinta la respuesta de mentira al abrir
-  $("question").value = EXAMPLES[0];
+loadSources();
+if (SAMPLE) {
+  $("sample-mode").hidden = false;
+  $("question").value = SAMPLE_QUESTION;
   $("ask-form").requestSubmit();
 }
-loadSources();

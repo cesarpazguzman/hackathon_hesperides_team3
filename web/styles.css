@@ -239,29 +239,57 @@ h1 em { color: var(--accent); }
 .rationale li + li { margin-top: .35rem; }
 details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; }
 
-/* 3. La pregunta */
-.section-lead { color: var(--muted); max-width: 46rem; margin: 0 0 1rem; }
-.ask-form { display: flex; gap: .5rem; }
-.ask-form input { flex: 1; min-width: 0; }
-.examples { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
-.example { background: var(--card); color: var(--fg); border: 1px solid var(--border); padding: .4rem .8rem;
-           font-size: .85rem; font-weight: 500; border-radius: 99px; text-align: left; }
-.example:hover { border-color: var(--accent); color: var(--accent); filter: none; }
-.answer { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem;
-          margin-top: 1.25rem; box-shadow: var(--shadow); }
-.badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-.badges p { margin: 0; font-size: .85rem; font-weight: 600; border-radius: 99px; padding: .3rem .75rem;
+/* Mesa del analista y estados de la consulta. */
+.analyst-desk { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(1.25rem, 3.4vw, 3rem);
+                padding: clamp(1rem, 3.15vw, 2.5rem); background: var(--soft); border: 1px solid var(--border);
+                border-radius: var(--radius); }
+.analyst-intro p { margin-top: .75rem; color: var(--muted); max-width: 32ch; }
+.ask-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+.ask-form label { grid-column: 1 / -1; color: var(--fg); font-size: .875rem; font-weight: 700; }
+.ask-form textarea { grid-column: 1 / -1; resize: vertical; min-height: 4.5rem; }
+.ask-form button { grid-column: 2; }
+.ask-form button span { margin-left: .35rem; }
+.suggestions { margin-top: .85rem; }
+.examples { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+.example { min-height: 2.25rem; padding: .3rem .6rem; color: var(--accent); background: var(--card); border-color: var(--border);
+           font-size: .8125rem; font-weight: 600; text-align: left; }
+.example:hover { background: var(--card); border-color: var(--accent); }
+.sample-mode { margin-top: .75rem; }
+.ask-status:empty { display: none; }
+.ask-status { padding: .85rem 1rem; margin-top: .75rem; border-left: 2px solid var(--accent); background: var(--card); }
+.ask-status.error { border-color: var(--bad); color: var(--bad); }
+.ask-status.thinking::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .55rem;
+                               border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+                               vertical-align: -.1rem; animation: spin .85s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ask-status.thinking::before { animation: none; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+                   clip-path: inset(50%); white-space: nowrap; border: 0; }
+.answer { margin-top: .85rem; padding: clamp(1rem, 3.15vw, 2.5rem); background: var(--card);
+          border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
+.answer-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap;
+                  padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
+.answer-heading > div:first-child { flex: 1 1 20rem; min-width: 0; }
+.answer-heading h3 { margin-top: .3rem; font: 400 clamp(1.55rem, 2.65vw, 2.4rem)/1.08 var(--serif); }
+.badges { display: flex; flex-wrap: wrap; gap: .4rem; }
+.badges p { font-size: .75rem; font-weight: 600; border-radius: .25rem; padding: .23rem .55rem;
             background: var(--soft); color: var(--muted); }
 .badges p.ok { background: var(--ok-soft); color: var(--ok); }
 .badges p.warning { background: var(--warning-soft); color: var(--warning); }
-.badges p.thinking::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .45rem;
-                             border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
-                             vertical-align: -.1rem; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .badges p.thinking::before { animation: none; } }
-#answer-text { white-space: pre-wrap; font-size: 1.05rem; margin: 0; }
-#trace { font: .78rem/1.45 ui-monospace, monospace; color: var(--muted); word-break: break-word; }
+.answer-text { margin-top: .9rem; max-width: 70ch; line-height: 1.65; }
+.answer-text p + p { margin-top: .75rem; }
+.answer-text ul { padding-inline-start: 1.25rem; margin-block: .6rem; }
+.answer-text li + li { margin-top: .25rem; }
+#trace { font: .78rem/1.45 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 .answer details { margin-top: 1.25rem; }
+@media (max-width: 48rem) {
+  .analyst-desk { grid-template-columns: minmax(0, 1fr); }
+  .analyst-intro p { max-width: none; }
+}
+@media (max-width: 33rem) {
+  .ask-form button { grid-column: 1 / -1; }
+  .example { min-height: 2.75rem; }
+}
 
 /* La conversación entre piezas y el reparto del tiempo (C) */
 .dialogue { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .4rem; }
@@ -322,7 +350,4 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   .message { grid-template-columns: 1fr auto; }
   .message .seconds { grid-row: 1; grid-column: 2; }
   .message .protocol, .message .summary { grid-column: 1 / -1; }
-}
-@media (max-width: 480px) {
-  .ask-form { flex-direction: column; }
 }
