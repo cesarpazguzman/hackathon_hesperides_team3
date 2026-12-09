@@ -105,8 +105,11 @@ Una vez al día, de antemano, `python -m scripts.precompute_ecb`:
    predicción sin lo que es para auditar (rutas de evidencia, notas): dirección, probabilidades, razones, estado.
 
 El archivo se sube al repositorio y Vercel lo sirve tal cual: una pregunta lo lee en milisegundos; Kimi nunca corre
-mientras alguien pregunta. La herramienta `ecb_outlook()` (en `core/tools.py`) lo devuelve entero, unos 29.000
-caracteres; el analista lo pide solo cuando la pregunta toca el BCE.
+mientras alguien pregunta. La herramienta `ecb_outlook()` (en `core/tools.py`) NO lo devuelve entero (unos 30.000
+caracteres, ~10.000 tokens que el analista reenviaría al modelo en cada vuelta: Groq lo rechazó en producción). Sin
+`section` da lo esencial, unos 7.000 caracteres: tipos y reuniones, la predicción con sus razones, el resumen de los
+documentos y los mercados por dirección. Con `section` (`ois_curve`, `inflation_swaps`, `inflation`, `unemployment`,
+`growth`, `taylor`, `prediction_markets`, `sources`, `notes`), el detalle de esa parte.
 
 ### Control de fugas (auditado el 2026-12-08)
 

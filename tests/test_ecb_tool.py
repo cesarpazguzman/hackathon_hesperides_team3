@@ -1,30 +1,56 @@
-"""La herramienta `ecb_outlook` (C): lee data/ecb/analyst.json y llega al analista por MCP. Sin red ni tokens."""
+"""La herramienta `ecb_outlook` (C): lee data/ecb/analyst.json y llega al analista por MCP. Sin red ni tokens.
+
+Sin `section` da lo esencial, que tiene que caber en una vuelta del analista: el documento entero (~30.000
+caracteres) hizo que Groq rechazara la petición en producción (09/12/2026). Con `section`, el detalle de esa parte.
+"""
 
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import app
 from core import tools
+from core.ecb.interface.analyst_view import DETAIL_SECTIONS, MAX_BRIEF_CHARS
 
 client = TestClient(app)
+DOCUMENT = json.loads((tools.DATA_DIR / "ecb" / "analyst.json").read_text(encoding="utf-8"))
 
 
-def test_ecb_outlook_reads_the_precomputed_document(tmp_path, monkeypatch):
-    (tmp_path / "ecb").mkdir()
-    (tmp_path / "ecb" / "analyst.json").write_text(json.dumps({"prediction": {"direction": "hike"}}))
-    monkeypatch.setattr(tools, "DATA_DIR", tmp_path)
-    assert json.loads(tools.run("ecb_outlook", {}))["prediction"]["direction"] == "hike"
+def call(**arguments) -> dict:
+    return json.loads(tools.run("ecb_outlook", arguments))
+
+
+def test_the_essentials_are_small_and_carry_kimi_s_prediction_and_summary():
+    raw = tools.run("ecb_outlook", {})
+    assert len(raw) < MAX_BRIEF_CHARS
+    brief = json.loads(raw)
+    assert brief["prediction"] == DOCUMENT["prediction"] and brief["prediction"]["rationale"]
+    assert brief["central_bank_texts"]["summary"]["text"] and brief["policy"] == DOCUMENT["policy"]
+    assert brief["prediction_markets_by_direction"][0]["direction_probability_pct"] == \
+        DOCUMENT["prediction_markets"][0]["direction_probability_pct"]
+    assert "outcomes" not in json.dumps(brief) and "ois_curve" not in brief   # el detalle, aparte
+
+
+@pytest.mark.parametrize("section", [s for s in DETAIL_SECTIONS if s != "notes"])
+def test_every_section_comes_whole_with_the_notes(section):
+    detail = call(section=section)
+    assert detail[section] == DOCUMENT[section] and detail["notes"] == DOCUMENT["notes"]
+
+
+def test_an_unknown_section_says_which_ones_exist():
+    assert "ois_curve" in call(section="tipos")["error"]
 
 
 def test_without_the_document_the_model_gets_an_error_it_can_read(tmp_path, monkeypatch):
     monkeypatch.setattr(tools, "DATA_DIR", tmp_path)
-    assert "analyst.json" in json.loads(tools.run("ecb_outlook", {}))["error"]
+    assert "analyst.json" in call()["error"]
 
 
 def test_ecb_outlook_is_published_over_mcp():
     listed = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
-    assert "ecb_outlook" in [t["name"] for t in listed["result"]["tools"]]
+    schema = next(t for t in listed["result"]["tools"] if t["name"] == "ecb_outlook")["inputSchema"]
+    assert "section" in schema["properties"] and schema["required"] == []
     called = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                                        "params": {"name": "ecb_outlook", "arguments": {}}}).json()
-    assert "result" in called and not called["result"].get("isError")
+    assert "prediction" in called["result"]["content"][0]["text"]
