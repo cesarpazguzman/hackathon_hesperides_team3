@@ -71,11 +71,13 @@ async function loadOptions(amount) {
       `Simulación con un ${formatPct(data.tax_pct)} de IRPF. En Letras se estima el rendimiento sobre todo el importe. ` +
       "La compra efectiva va en múltiplos de 1.000 € de nominal. Los tipos bancarios son medias de mercado.";
     $("options-note").hidden = false;
+    renderInflation(data);
   } catch (error) {
     $("headline").textContent = error.message;
     $("headline").classList.add("error");
     options.replaceChildren();
     $("options-note").hidden = true;
+    $("inflation").hidden = true;
   } finally {
     button.disabled = false;
     button.textContent = "Comparar";
@@ -124,6 +126,39 @@ function renderOption(option, topNet, topReal) {
   footer.append(source);
   card.append(footer);
   return card;
+}
+
+// La escala compartida solo dimensiona las barras. Importes y porcentajes vienen de /api/compare.
+function renderInflation({ amount, options, inflation }) {
+  const scale = Math.max(...options.flatMap(({ annual_net_pct, real_pct }) =>
+    [Math.abs(annual_net_pct), Math.abs(real_pct)])) || 1;
+  $("chart-title").textContent = `Rendimiento de ${formatEur(amount)}`;
+  $("inflation-value").textContent = formatPct(inflation.value);
+  $("inflation-source").replaceChildren(sourceLink(inflation.url, "INE"), ` · ${formatDate(inflation.date)}`);
+  $("inflation-chart").style.setProperty("--chart-scale", scale);
+  $("inflation-chart").replaceChildren(...options.map((option) => {
+    const row = el("li", "chart-row");
+    const header = el("div", "chart-row-header");
+    header.append(el("strong", "", OPTION_LABELS[option.key]), el("span", "", `${formatEur(option.net_eur)} netos`));
+    row.append(header);
+    for (const [type, label, value] of [
+      ["nominal", "Neto anualizado", option.annual_net_pct],
+      ["real", "Real tras inflación", option.real_pct],
+    ]) {
+      const line = el("div", `chart-series ${type}`);
+      const number = el("span", value < 0 ? "negative" : "", formatPct(value));
+      number.setAttribute("aria-label", `${label}: ${formatPct(value)}`);
+      const track = el("span", "chart-track");
+      track.setAttribute("aria-hidden", "true");
+      const bar = el("span", value < 0 ? "left" : "right");
+      bar.style.setProperty("--chart-value", Math.abs(value));
+      track.append(bar);
+      line.append(number, track);
+      row.append(line);
+    }
+    return row;
+  }));
+  $("inflation").hidden = false;
 }
 
 // ---------- 2. El BCE ----------

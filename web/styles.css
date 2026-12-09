@@ -2,6 +2,9 @@
 :root {
   color-scheme: light;
   --bg: #f7f6f0;
+  --editorial: #f4ebe0;
+  --editorial-line: #d7c6b7;
+  --chart-real: #ad5144;
   --fg: #192b25;
   --muted: #52635a;
   --border: #d3d9cd;
@@ -38,6 +41,9 @@
   :root {
     color-scheme: dark;
     --bg: #151e19;
+    --editorial: #2f2922;
+    --editorial-line: #685144;
+    --chart-real: #f1a08f;
     --fg: #f0f3e8;
     --muted: #b6c4b8;
     --border: #3e5146;
@@ -169,6 +175,48 @@ h1 em { color: var(--accent); }
 @media (max-width: 22rem) {
   .wrap { padding-inline: .75rem; }
   nav { gap: .5rem; }
+}
+
+/* Lectura editorial del IPC. */
+.purchasing-power {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  background: var(--editorial);
+  border-top: 2px solid var(--editorial-line);
+  padding: clamp(1.125rem, 3.8vw, 3rem);
+}
+.inflation-brief h2 { margin: .55rem 0 .85rem; max-width: 16ch; }
+.inflation-brief > p:not(.label) { color: var(--muted); max-width: 36ch; }
+.inflation-stat { display: flex; align-items: center; gap: .85rem; margin-top: clamp(1.2rem, 4vw, 2.6rem); }
+.inflation-stat strong { color: var(--bad); font: 400 clamp(2.4rem, 4.65vw, 4rem)/1 var(--serif); white-space: nowrap; }
+.inflation-stat div { border-left: 1px solid var(--editorial-line); padding-left: .85rem; font-size: .875rem; }
+.real-chart { margin: 0; min-width: 0; }
+.chart-caption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem; }
+.chart-legend, .chart-rows { list-style: none; padding: 0; margin: 0; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--muted); font-size: .75rem; }
+.chart-legend li { display: flex; align-items: center; gap: .35rem; }
+.chart-legend li::before { content: ""; width: .625rem; height: .3rem; background: var(--model); }
+.chart-legend .real::before { background: var(--chart-real); }
+.chart-axis { display: grid; grid-template-columns: 1fr auto 1fr; margin: .85rem 0 .25rem 3.8rem; color: var(--muted); font-size: .6875rem; }
+.chart-axis span:last-child { text-align: right; }
+.chart-row { border-top: 1px solid var(--editorial-line); padding: .5rem 0; }
+.chart-row-header { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: .5rem; margin-bottom: .28rem; font-size: .875rem; }
+.chart-row-header span { color: var(--muted); font-size: .8125rem; }
+.chart-series { display: grid; grid-template-columns: 3.35rem 1fr; gap: .45rem; align-items: center; color: var(--ok);
+                font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart-series .negative { color: var(--bad); }
+.chart-track { display: block; position: relative; height: 100%; }
+.chart-track::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--editorial-line); }
+.chart-track span { position: absolute; top: 50%; height: .32rem; transform: translateY(-50%);
+                    width: calc(50% * var(--chart-value) / var(--chart-scale)); background: var(--model); }
+.chart-series.real .chart-track span { background: var(--chart-real); }
+.chart-track .left { right: 50%; }
+.chart-track .right { left: 50%; }
+.real-chart > .fine { margin-top: .6rem; }
+@media (max-width: 48rem) {
+  .purchasing-power { grid-template-columns: minmax(0, 1fr); }
+  .inflation-brief h2, .inflation-brief > p:not(.label) { max-width: none; }
 }
 
 /* 2. El BCE */

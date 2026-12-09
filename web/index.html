@@ -52,6 +52,33 @@
       <p id="options-note" class="fine compare-note" hidden></p>
     </section>
 
+    <section class="purchasing-power" id="inflation" aria-labelledby="inflation-heading" hidden>
+      <div class="inflation-brief">
+        <p class="label">Poder adquisitivo</p>
+        <h2 id="inflation-heading">Ganar euros y perder poder de compra</h2>
+        <p>El interés aumenta tu saldo. Si los precios suben más que tu ahorro, con ese saldo podrás comprar menos.</p>
+        <div class="inflation-stat">
+          <strong id="inflation-value"></strong>
+          <div>
+            <p>Inflación interanual</p>
+            <p class="fine" id="inflation-source"></p>
+          </div>
+        </div>
+      </div>
+      <figure class="real-chart">
+        <figcaption class="chart-caption">
+          <strong id="chart-title"></strong>
+          <ul class="chart-legend">
+            <li class="nominal">Neto anualizado</li>
+            <li class="real">Real tras inflación</li>
+          </ul>
+        </figcaption>
+        <div class="chart-axis" aria-hidden="true"><span>Pérdida</span><span>0 %</span><span>Ganancia</span></div>
+        <ul class="chart-rows" id="inflation-chart" aria-labelledby="chart-title"></ul>
+        <p class="fine">La parte real supone que los precios suben al mismo ritmo que en el último dato del IPC.</p>
+      </figure>
+    </section>
+
     <!-- 2. El contexto: el BCE -->
     <section class="ecb" aria-labelledby="ecb-heading" id="ecb" hidden>
       <h2 id="ecb-heading">Lo que viene: el BCE</h2>
