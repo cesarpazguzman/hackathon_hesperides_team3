@@ -5,128 +5,246 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>¿Dónde dejo mis ahorros a 12 meses? · Equipo 3</title>
   <meta name="description" content="Letras del Tesoro, depósito o cuenta: cuánto te queda neto y después de la inflación, con datos oficiales y dos agentes que se revisan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#compare">Saltar al comparador</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <span class="brand"><span class="brand-mark" aria-hidden="true">€</span> Ahorro a 12 meses</span>
-      <nav aria-label="Enlaces">
-        <a href="#how">Cómo funciona</a>
-        <a href="presentation.html">Presentación</a>
+      <a class="brand" href="#compare"><span class="brand-mark" aria-hidden="true">A</span> Ahorro a plazo</a>
+      <nav aria-label="Secciones">
+        <a href="#compare">Comparar</a>
+        <a href="#ask">Analista</a>
+        <a href="#ecb">BCE</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- 1. La decisión: datos precalculados y cuentas de Python, sin modelo -->
-    <section class="hero" aria-labelledby="title">
-      <p class="eyebrow">Para un ahorrador en España · <span id="data-date">datos oficiales</span></p>
-      <h1 id="title">¿Dónde dejo mis ahorros a 12 meses?</h1>
-      <p class="lead">Letras del Tesoro, un depósito o la cuenta: cuánto te queda <strong>después de impuestos</strong>
-        y <strong>después de la inflación</strong>. La decisión es tuya: aquí solo se compara.</p>
-
-      <form id="amount-form" class="amount-form">
-        <label for="amount">¿Cuánto quieres dejar?</label>
-        <div class="amount-field">
-          <input id="amount" type="number" inputmode="numeric" min="1000" max="1000000" step="1000" value="10000" required>
-          <span class="suffix">€</span>
-        </div>
-        <button type="submit">Comparar</button>
-      </form>
-
-      <p id="headline" class="headline" aria-live="polite"></p>
-      <div id="options" class="options"></div>
-      <p id="options-note" class="fine"></p>
+  <main class="wrap" id="compare">
+    <section class="opening" aria-labelledby="title">
+      <div class="opening-meta">
+        <span class="label">Ahorro en España</span>
+        <a class="snapshot" href="#sources-heading"><span id="data-date">Datos oficiales</span></a>
+      </div>
+      <h1 id="title">¿Dónde dejo mis ahorros <em>a&nbsp;12&nbsp;meses?</em></h1>
+      <p class="lead">Compara cuánto te queda después de impuestos y cuánto vale tras la inflación.</p>
     </section>
 
-    <!-- 2. El contexto: el BCE -->
-    <section class="ecb" aria-labelledby="ecb-heading" id="ecb" hidden>
-      <h2 id="ecb-heading">Lo que viene: el BCE</h2>
-      <div class="ecb-grid">
-        <div class="card ecb-rate">
-          <span class="label">Tipo de depósito del BCE</span>
-          <strong id="ecb-rate" class="big"></strong>
-          <span id="ecb-rate-source" class="fine"></span>
-          <span class="label spaced">Próxima reunión</span>
-          <strong id="ecb-meeting" class="mid"></strong>
-        </div>
-        <div class="card ecb-prediction">
-          <div class="prediction-head">
-            <span class="label">Qué espera un modelo para esa reunión</span>
-            <span class="pill">opinión, no dato</span>
+    <section class="comparison" aria-labelledby="compare-heading">
+      <div class="compare-header">
+        <h2 id="compare-heading">Compara tus opciones</h2>
+        <form id="amount-form" class="amount-form">
+          <label for="amount">Importe<span class="visually-hidden"> en euros</span></label>
+          <div class="amount-controls">
+            <div class="amount-field">
+              <input id="amount" type="number" inputmode="decimal" min="1000" max="1000000" step="0.01" value="10000" required>
+              <span class="suffix" aria-hidden="true">€</span>
+            </div>
+            <button type="submit">Comparar</button>
           </div>
-          <ul id="ecb-probabilities" class="probabilities"></ul>
-          <p id="ecb-headline" class="ecb-headline"></p>
-          <details>
-            <summary>Sus razones</summary>
-            <ul id="ecb-rationale" class="rationale"></ul>
-          </details>
-          <p id="ecb-note" class="fine"></p>
+        </form>
+      </div>
+      <p id="headline" class="compare-result" role="status">Cargando la comparación…</p>
+      <div id="options" class="options" aria-busy="true"></div>
+      <p id="options-note" class="fine compare-note" hidden></p>
+    </section>
+
+    <section class="purchasing-power" id="inflation" aria-labelledby="inflation-heading" hidden>
+      <div class="inflation-brief">
+        <p class="label">Poder adquisitivo</p>
+        <h2 id="inflation-heading">Ganar euros y perder poder de compra</h2>
+        <p>El interés aumenta tu saldo. Si los precios suben más que tu ahorro, con ese saldo podrás comprar menos.</p>
+        <div class="inflation-stat">
+          <strong id="inflation-value"></strong>
+          <div>
+            <p>Inflación interanual</p>
+            <p class="fine" id="inflation-source"></p>
+          </div>
         </div>
       </div>
+      <figure class="real-chart">
+        <figcaption class="chart-caption">
+          <strong id="chart-title"></strong>
+          <ul class="chart-legend">
+            <li class="nominal">Neto anualizado</li>
+            <li class="real">Real tras inflación</li>
+          </ul>
+        </figcaption>
+        <div class="chart-axis" aria-hidden="true"><span>Pérdida</span><span>0 %</span><span>Ganancia</span></div>
+        <ul class="chart-rows" id="inflation-chart" aria-labelledby="chart-title"></ul>
+        <p class="fine">La rentabilidad real supone que la inflación del próximo año coincide con este dato del IPC.</p>
+      </figure>
     </section>
 
     <!-- 3. Al usarlo: el analista y el revisor -->
-    <section class="ask" aria-labelledby="ask-heading">
-      <h2 id="ask-heading">Pregúntale al analista</h2>
-      <p class="section-lead">Un agente busca los datos y hace las cuentas con nuestras herramientas, por MCP. Otro
-        agente, con otro modelo, lo revisa antes de que lo veas, por A2A. Cada cifra tiene que salir de una herramienta.</p>
-      <form id="ask-form" class="ask-form">
-        <input id="question" maxlength="500" autocomplete="off" aria-label="Tu pregunta"
-               placeholder="Ej.: Mi banco me da un 3 % a un año, ¿me queda más que en Letras?" required>
-        <button type="submit">Preguntar</button>
-      </form>
-      <div id="examples" class="examples"></div>
-
-      <article id="answer" class="answer" hidden aria-live="polite">
-        <div class="badges">
-          <p id="badge"></p>
-          <p id="review-badge" hidden></p>
+    <section class="ask" id="ask" aria-labelledby="ask-heading">
+      <div class="analyst-desk">
+        <div class="analyst-intro">
+          <h2 id="ask-heading">Analista de ahorro</h2>
+          <p>Trae el tipo que te ofrece tu banco, pregunta por un plazo o pide que te expliquemos una cifra.</p>
         </div>
-        <p id="answer-text"></p>
-
-        <div id="conversation" hidden>
-          <h3>Qué se han dicho <span class="tag">mensajes MCP y A2A</span></h3>
-          <ol id="dialogue" class="dialogue"></ol>
-          <h3>En qué se ha ido el tiempo <span id="timing-total" class="muted"></span></h3>
-          <div id="timing-bar" class="timing-bar" role="img"></div>
-          <ul id="timing-legend" class="timing-legend"></ul>
+        <div class="query">
+          <form id="ask-form" class="ask-form">
+            <label for="question">¿Qué quieres aclarar?</label>
+            <textarea id="question" maxlength="500" rows="2"
+                      placeholder="Mi banco me ofrece un 3 % a un año…" required></textarea>
+            <button type="submit">Analizar <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="suggestions">
+            <p class="fine" id="suggestions-label">Preguntas sugeridas</p>
+            <div id="examples" class="examples" role="group" aria-labelledby="suggestions-label"></div>
+          </div>
+          <p class="fine sample-mode" id="sample-mode" hidden>Modo demostración. Cada consulta abre el mismo ejemplo guardado.</p>
         </div>
-        <details>
-          <summary>Traza completa: <span id="trace-summary"></span></summary>
-          <ol id="trace"></ol>
-        </details>
+      </div>
+      <p class="ask-status" id="ask-status" role="status"></p>
+
+      <article id="answer" class="answer" aria-labelledby="answer-question" hidden>
+        <div class="answer-heading">
+          <div>
+            <p class="label" id="response-label">Análisis</p>
+            <h3 id="answer-question"></h3>
+          </div>
+          <div class="badges">
+            <p id="badge"></p>
+            <p id="review-badge" hidden></p>
+          </div>
+        </div>
+        <div id="answer-text" class="answer-text"></div>
+
       </article>
+      <details class="inspector" id="how">
+        <summary>
+          <span>
+            <strong>Inspector técnico</strong>
+            <span class="inspector-summary" id="inspector-summary">Arquitectura y trazas de los agentes</span>
+          </span>
+        </summary>
+        <div class="inspector-body">
+          <ul class="architecture" aria-label="Arquitectura multiagente">
+            <li><span class="protocol-tag">MCP</span><strong>Analista ⇄ Herramientas</strong>
+              <p>Consulta datos y ejecuta los cálculos en Python.</p></li>
+            <li><span class="protocol-tag">Python</span><strong>Verificación numérica</strong>
+              <p>Contrasta las cifras con la pregunta y las pruebas.</p></li>
+            <li><span class="protocol-tag">A2A</span><strong>Analista ⇄ Revisor</strong>
+              <p>Envía el borrador y recibe un veredicto si la revisión está activa.</p></li>
+          </ul>
+          <p class="inspector-empty" id="inspector-empty">Aquí aparecerá la traza de tu consulta.</p>
+          <div class="run" id="inspector-run" hidden>
+            <dl class="run-facts" id="run-facts"></dl>
+            <div class="run-checks">
+              <p id="run-validation"></p>
+              <p id="run-review"></p>
+              <ul id="run-objections" hidden></ul>
+            </div>
+            <div class="run-block" id="timing-panel" hidden>
+              <h3>Tiempo de ejecución <span id="timing-total"></span></h3>
+              <div id="timing-bar" class="timing-bar" role="img"></div>
+              <ul id="timing-legend" class="timing-legend"></ul>
+            </div>
+            <div class="run-block" id="conversation" hidden>
+              <h3>Mensajes entre agentes</h3>
+              <ol id="dialogue" class="dialogue"></ol>
+            </div>
+            <details class="run-block trace-details">
+              <summary>Traza de ejecución <span id="trace-summary"></span></summary>
+              <ol id="trace" class="trace"></ol>
+            </details>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <!-- 4. Cómo funciona por dentro -->
-    <section class="how" aria-labelledby="how-heading" id="how">
-      <h2 id="how-heading">Cómo funciona por dentro</h2>
-      <div class="flow" role="img" aria-label="Tú preguntas al analista; el analista usa las herramientas por MCP y pasa su respuesta al revisor por A2A; los datos los precalcula Python cada día.">
-        <div class="node you"><span class="node-title">Tú</span><span class="node-sub">preguntas</span></div>
-        <div class="edge"><span class="edge-label">HTTP</span></div>
-        <div class="node analyst"><span class="node-title">Analista</span><span class="node-sub">elige herramientas y redacta</span></div>
-        <div class="edge"><span class="edge-label mcp">MCP</span></div>
-        <div class="node tools"><span class="node-title">Herramientas</span><span class="node-sub">net_return · real_return · get_metric · ecb_outlook</span></div>
-        <div class="edge down"><span class="edge-label a2a">A2A</span></div>
-        <div class="node reviewer"><span class="node-title">Revisor</span><span class="node-sub">otro modelo: comprueba cifras y convenciones</span></div>
-        <div class="node data"><span class="node-title">Precalculado por Python</span><span class="node-sub">Tesoro · Banco de España · INE · BCE</span></div>
+    <section class="ecb" aria-labelledby="ecb-heading" id="ecb">
+      <div class="section-header">
+        <h2 id="ecb-heading">La próxima decisión del BCE</h2>
+        <p>Un cambio de tipos puede afectar a lo que paguen las cuentas remuneradas y a las ofertas de nuevos depósitos.</p>
       </div>
-      <ul class="how-points">
-        <li><strong>Lo precalculado</strong> (arriba): datos oficiales descargados y comprobados por Python. Sin modelo y sin tokens.</li>
-        <li><strong>Lo que se calcula al usarlo</strong> (la pregunta): el analista elige herramientas y redacta; las cuentas las hace Python.</li>
-        <li><strong>Dos protocolos de agentes</strong>: MCP entre el analista y las herramientas, A2A entre el analista y el revisor. Cualquier agente puede usar las herramientas en <code>/mcp</code>.</li>
-      </ul>
+      <p class="fine ecb-status" id="ecb-status" role="status">Cargando el contexto del BCE…</p>
+      <div id="ecb-briefing" hidden>
+        <div class="ecb-grid">
+          <div class="card ecb-observed">
+            <h3 class="label">Dato observado</h3>
+            <p class="ecb-rate number" id="ecb-rate"></p>
+            <p>Tipo de depósito del BCE</p>
+            <p class="fine" id="ecb-rate-source"></p>
+            <div class="ecb-date">
+              <p class="label">Próxima reunión</p>
+              <p id="ecb-meeting"></p>
+            </div>
+          </div>
+          <div class="card ecb-estimate">
+            <div class="prediction-head">
+              <h3 class="label">Estimación de Kimi</h3>
+              <span class="opinion-tag">Opinión del modelo</span>
+            </div>
+            <p id="ecb-estimate-missing" class="fine">Sin una estimación reciente para esta reunión.</p>
+            <div id="ecb-prediction" hidden>
+              <p class="ecb-direction" id="ecb-direction"></p>
+              <p class="fine" id="ecb-model-date"></p>
+              <ul id="ecb-probabilities" class="probabilities" aria-label="Probabilidades estimadas por Kimi"></ul>
+              <p class="fine">Probabilidades sin calibrar, sujetas al redondeo del modelo.</p>
+              <details class="section-disclosure" id="ecb-rationale-details">
+                <summary>En qué se basa Kimi</summary>
+                <p id="ecb-headline"></p>
+                <ul id="ecb-rationale" class="rationale"></ul>
+              </details>
+            </div>
+          </div>
+        </div>
+        <details class="section-disclosure markets" id="ecb-markets">
+          <summary>Expectativas de mercado y documentos del BCE</summary>
+          <p>Kalshi y Polymarket reflejan precios de contratos sobre la decisión. Son una señal distinta de la estimación de Kimi.</p>
+          <p class="fine" id="market-status" role="status"></p>
+          <table class="market-table" id="market-table" hidden>
+            <caption id="market-caption"></caption>
+            <thead>
+              <tr><th scope="col">Mercado</th><th scope="col">Subir</th><th scope="col">Mantener</th><th scope="col">Bajar</th></tr>
+            </thead>
+            <tbody id="market-rows"></tbody>
+          </table>
+          <ul class="ecb-documents" id="ecb-documents"></ul>
+        </details>
+        <div class="ecb-interpretation">
+          <div>
+            <h3>Qué cambia para tus ahorros</h3>
+            <p>El tipo pactado de un depósito y el rendimiento de una Letra al vencimiento quedan fijados al contratar. La remuneración de una cuenta puede cambiar.</p>
+          </div>
+          <a id="ask-ecb" href="#ask">Preguntar al analista <span aria-hidden="true">↑</span></a>
+        </div>
+        <details class="draghi" id="draghi">
+          <summary>Del archivo · Mario Draghi</summary>
+          <figure>
+            <!-- Retrato basado en "Mario Draghi EP 2022" © European Union 2022 – Source: EP, CC BY 2.0, vía Wikimedia Commons.
+                 https://commons.wikimedia.org/wiki/File:Mario_Draghi_EP_2022_(cropped).jpg -->
+            <pre id="draghi-portrait" role="img" aria-label="Retrato en ASCII de Mario Draghi" hidden></pre>
+            <p class="fine" id="draghi-status" role="status"></p>
+            <figcaption class="fine">Retrato basado en
+              <a href="https://commons.wikimedia.org/wiki/File:Mario_Draghi_EP_2022_(cropped).jpg">"Mario Draghi EP 2022"</a>
+              © European Union 2022 – Source: EP,
+              <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, vía Wikimedia Commons.
+              Adaptado a ASCII.
+            </figcaption>
+          </figure>
+        </details>
+      </div>
     </section>
 
     <footer class="footer">
-      <h2 class="footer-title">Fuentes</h2>
-      <ul id="sources" class="sources"></ul>
-      <p class="fine">Hackathon de protocolos de agentes · Equipo 3 ·
-        Herramientas por <abbr title="Model Context Protocol">MCP</abbr> en <code>/mcp</code> ·
-        Revisor <abbr title="Agent2Agent">A2A</abbr>: <a href="/.well-known/agent-card.json">agent card</a> ·
-        <a href="presentation.html">Presentación</a></p>
+      <div>
+        <h2 class="footer-title" id="sources-heading">Fuentes del comparador</h2>
+        <ul id="sources" class="sources"></ul>
+      </div>
+      <div class="footer-project">
+        <p>Hackathon de protocolos de agentes · Equipo 3</p>
+        <nav aria-label="Enlaces del proyecto">
+          <a href="presentation.html">Presentación</a>
+          <a href="/.well-known/agent-card.json">Tarjeta A2A</a>
+        </nav>
+      </div>
     </footer>
   </main>
   <script src="app.js"></script>

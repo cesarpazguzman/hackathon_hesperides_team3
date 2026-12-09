@@ -487,3 +487,23 @@ def test_the_model_may_quote_its_own_probability_as_a_percentage():
     assert parse(response(rationale="\n".join(lines))).unverified_numbers == ()
     lines[-1] = "Doy un 80 % a la subida."
     assert parse(response(rationale="\n".join(lines))).unverified_numbers == ("80",)
+
+
+def test_rounded_probabilities_still_add_up_to_one():
+    # 0,94 / 0,055 / 0,005 de Kimi (09/12/2026): redondeando cada una a 2 decimales salía 0,94 + 0,06 + 0,01 = 1,01.
+    from core.ecb.interface.presenter import _rounded_shares
+    shares = _rounded_shares({"hike": 0.94, "hold": 0.055, "cut": 0.005})
+    assert shares == {"hike": 0.94, "hold": 0.06, "cut": 0.0}
+    assert _rounded_shares({"hike": 1 / 3, "hold": 1 / 3, "cut": 1 / 3}) == {"hike": 0.34, "hold": 0.33, "cut": 0.33}
+    assert _rounded_shares({"hike": 0.7, "hold": 0.3, "cut": 0.0}) == {"hike": 0.7, "hold": 0.3, "cut": 0.0}
+
+
+def test_probabilities_within_the_margin_are_normalized_and_noted():
+    # 0,94 + 0,06 + 0,01 = 1,01 entra en el margen de redondeo: se guarda repartido para que sume 1 exacto.
+    lines = ["Línea uno.", "Línea dos.", "Línea tres.", "Línea cuatro.", "Doy un 94 % a la subida."]
+    prediction = parse(response(probabilities={"hike": 0.94, "hold": 0.06, "cut": 0.01}, rationale="\n".join(lines)))
+    p = prediction.probabilities
+    assert p.hike + p.hold + p.cut == pytest.approx(1.0)
+    assert p.hike == pytest.approx(0.94 / 1.01) and p.cut == pytest.approx(0.01 / 1.01)
+    assert any("normalizado" in note for note in prediction.validation_notes)
+    assert prediction.unverified_numbers == ()   # el 94 % que dio sigue contando como suyo
