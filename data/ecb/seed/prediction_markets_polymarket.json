@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-09T00:04:22.209772+00:00",
+ "fetched_at": "2026-12-13T19:41:54.017629+00:00",
  "value": [
   {
    "venue": "polymarket",
@@ -10,35 +10,35 @@
      "bid": 0.0,
      "ask": 0.001,
      "last": 0.0005,
-     "volume": 13047.850698999999
+     "volume": 14208.280698999999
     },
     {
      "outcome": "cut_25bp",
-     "bid": 0.002,
-     "ask": 0.003,
-     "last": 0.0025,
-     "volume": 19546.771473
+     "bid": 0.001,
+     "ask": 0.002,
+     "last": 0.0015,
+     "volume": 84478.622165
     },
     {
      "outcome": "hold",
-     "bid": 0.017,
-     "ask": 0.025,
-     "last": 0.021,
-     "volume": 37908.696687
+     "bid": 0.001,
+     "ask": 0.002,
+     "last": 0.0015,
+     "volume": 135692.889001
     },
     {
      "outcome": "hike_25bp",
-     "bid": 0.965,
-     "ask": 0.974,
-     "last": 0.9695,
-     "volume": 54584.716985
+     "bid": 0.997,
+     "ask": 0.998,
+     "last": 0.9975,
+     "volume": 90822.215715
     },
     {
      "outcome": "hike_more_than_25bp",
-     "bid": 0.009,
-     "ask": 0.019,
-     "last": 0.014,
-     "volume": 23554.881509000003
+     "bid": 0.0,
+     "ask": 0.001,
+     "last": 0.0005,
+     "volume": 46755.363509
     }
    ],
    "provenance": {
@@ -52,38 +52,38 @@
    "quotes": [
     {
      "outcome": "cut_more_than_25bp",
-     "bid": 0.004,
-     "ask": 0.015,
-     "last": 0.0095,
-     "volume": 6371.002119000001
+     "bid": 0.003,
+     "ask": 0.008,
+     "last": 0.0055,
+     "volume": 7214.873230999999
     },
     {
      "outcome": "cut_25bp",
      "bid": 0.004,
      "ask": 0.005,
      "last": 0.0045,
-     "volume": 5829.353276
+     "volume": 6399.302692999999
     },
     {
      "outcome": "hold",
-     "bid": 0.84,
-     "ask": 0.88,
-     "last": 0.86,
-     "volume": 12044.472570000002
+     "bid": 0.93,
+     "ask": 0.94,
+     "last": 0.935,
+     "volume": 15538.542891000001
     },
     {
      "outcome": "hike_25bp",
-     "bid": 0.07,
-     "ask": 0.09,
-     "last": 0.08,
-     "volume": 8916.015471
+     "bid": 0.031,
+     "ask": 0.049,
+     "last": 0.04,
+     "volume": 10078.260167
     },
     {
      "outcome": "hike_more_than_25bp",
-     "bid": 0.002,
-     "ask": 0.003,
-     "last": 0.0025,
-     "volume": 5008.862258000001
+     "bid": 0.005,
+     "ask": 0.007,
+     "last": 0.006,
+     "volume": 5922.726258000001
     }
    ],
    "provenance": {
@@ -97,38 +97,38 @@
    "quotes": [
     {
      "outcome": "cut_more_than_25bp",
-     "bid": 0.008,
-     "ask": 0.034,
-     "last": 0.021,
-     "volume": 2914.0091270000003
+     "bid": 0.01,
+     "ask": 0.043,
+     "last": 0.0265,
+     "volume": 4222.337406000001
     },
     {
      "outcome": "cut_25bp",
-     "bid": 0.009,
-     "ask": 0.046,
-     "last": 0.0275,
-     "volume": 2577.063319
+     "bid": 0.026,
+     "ask": 0.099,
+     "last": 0.0625,
+     "volume": 4108.514762
     },
     {
      "outcome": "hold",
-     "bid": 0.4,
-     "ask": 0.46,
-     "last": 0.43,
-     "volume": 12395.020986
+     "bid": 0.45,
+     "ask": 0.49,
+     "last": 0.47,
+     "volume": 13760.781063999999
     },
     {
      "outcome": "hike_25bp",
-     "bid": 0.48,
-     "ask": 0.5,
-     "last": 0.49,
-     "volume": 11480.825523
+     "bid": 0.4,
+     "ask": 0.42,
+     "last": 0.41,
+     "volume": 12727.821252
     },
     {
      "outcome": "hike_more_than_25bp",
      "bid": 0.011,
-     "ask": 0.022,
-     "last": 0.0165,
-     "volume": 2654.6391810000005
+     "ask": 0.021,
+     "last": 0.016,
+     "volume": 3077.9421339999994
     }
    ],
    "provenance": {
@@ -142,37 +142,37 @@
    "quotes": [
     {
      "outcome": "cut_more_than_25bp",
-     "bid": 0.04,
-     "ask": 0.06,
-     "last": 0.05,
-     "volume": 2009.336862
+     "bid": 0.05,
+     "ask": 0.07,
+     "last": 0.06,
+     "volume": 2055.4468620000002
     },
     {
      "outcome": "cut_25bp",
-     "bid": 0.008,
-     "ask": 0.022,
-     "last": 0.015,
+     "bid": 0.042,
+     "ask": 0.082,
+     "last": 0.062,
      "volume": 370.385295
     },
     {
      "outcome": "hold",
-     "bid": 0.71,
-     "ask": 0.73,
-     "last": 0.72,
-     "volume": 6517.760202
+     "bid": 0.65,
+     "ask": 0.67,
+     "last": 0.66,
+     "volume": 7577.660203000001
     },
     {
      "outcome": "hike_25bp",
      "bid": 0.18,
      "ask": 0.19,
      "last": 0.185,
-     "volume": 1431.329612
+     "volume": 1443.4949780000002
     },
     {
      "outcome": "hike_more_than_25bp",
-     "bid": 0.02,
+     "bid": 0.013,
      "ask": 0.036,
-     "last": 0.028,
+     "last": 0.0245,
      "volume": 741.829114
     }
    ],

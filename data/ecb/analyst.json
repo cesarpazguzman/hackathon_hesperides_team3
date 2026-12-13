@@ -1,6 +1,6 @@
 {
  "schema_version": "1.2",
- "generated_at": "2026-12-09T10:31:07.209996+00:00",
+ "generated_at": "2026-12-13T19:41:57.290522+00:00",
  "notes": [
   "Datos calculados por Python, cada uno con su fecha, su fuente y su estado (ok, stale o missing). «central_bank_texts.summary» y «prediction» los escribió un modelo (Kimi) con los datos de su «as_of»: son opinión, no dato ni consejo. Si citas una cifra, que sea de los datos.",
   "Zona del euro: cada fuente usa su propio agregado (Eurostat: EA, de composición cambiante, para inflación y PIB; EA21 para el paro). Cuando entra un país, el nivel puede saltar: al comparar periodos de antes y después de una ampliación, tenlo en cuenta.",
@@ -13,16 +13,16 @@
   "deposit_facility_rate": {
    "value": 2.5,
    "unit": "%",
-   "period": "2026-12-08",
+   "period": "2026-12-13",
    "name": "Tipo de la facilidad de depósito",
    "status": "ok",
    "source": "BCE, portal de datos, serie FM.D.U2.EUR.4F.KR.DFR.LEV",
    "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=5&format=csvdata"
   },
   "estr": {
-   "value": 2.445,
+   "value": 2.443,
    "unit": "%",
-   "period": "2026-12-07",
+   "period": "2026-12-10",
    "name": "€STR (tipo a un día)",
    "status": "ok",
    "source": "BCE, portal de datos, serie EST.B.EU000A2X2A25.WT",
@@ -37,152 +37,152 @@
  },
  "ois_curve": {
   "curve_id": "EUR.ESTR.1D",
-  "value_date": "2026-12-08",
+  "value_date": "2026-12-11",
   "convention": "tipo cero, capitalización continua, base ACT/360",
   "points": [
    {
     "tenor": "3M",
-    "maturity": "2027-03-08",
+    "maturity": "2027-03-11",
     "days": 90,
-    "zero_rate_pct": 2.6606
+    "zero_rate_pct": 2.6704
    },
    {
     "tenor": "6M",
-    "maturity": "2027-06-08",
+    "maturity": "2027-06-11",
     "days": 182,
-    "zero_rate_pct": 2.7511
+    "zero_rate_pct": 2.7586
    },
    {
     "tenor": "1Y",
-    "maturity": "2027-12-08",
+    "maturity": "2027-12-11",
     "days": 365,
-    "zero_rate_pct": 2.8442
+    "zero_rate_pct": 2.8408
    },
    {
     "tenor": "2Y",
-    "maturity": "2028-12-08",
+    "maturity": "2028-12-11",
     "days": 731,
-    "zero_rate_pct": 2.8605
+    "zero_rate_pct": 2.8278
    }
   ],
   "forward_convention": "forward_rate_pct = ln(DF(t1) / DF(t2)) / ((t2 - t1) / 360), continuo, ACT/360: el tipo a un día medio que descuenta el mercado en cada tramo (incluye primas a plazo). minus_deposit_rate_pp y minus_estr_pp: forward menos el tipo de hoy, en pp; positivo = descuenta tipos más altos (aproximación: continuo frente a simple, décimas de punto básico).",
   "forwards": [
    {
     "period": "0M-3M",
-    "start": "2026-12-08",
-    "end": "2027-03-08",
+    "start": "2026-12-11",
+    "end": "2027-03-11",
     "days": 90,
-    "forward_rate_pct": 2.6606,
-    "minus_deposit_rate_pp": 0.1606,
-    "minus_estr_pp": 0.2156
+    "forward_rate_pct": 2.6704,
+    "minus_deposit_rate_pp": 0.1704,
+    "minus_estr_pp": 0.2274
    },
    {
     "period": "3M-6M",
-    "start": "2027-03-08",
-    "end": "2027-06-08",
+    "start": "2027-03-11",
+    "end": "2027-06-11",
     "days": 92,
-    "forward_rate_pct": 2.8396,
-    "minus_deposit_rate_pp": 0.3396,
-    "minus_estr_pp": 0.3946
+    "forward_rate_pct": 2.8448,
+    "minus_deposit_rate_pp": 0.3448,
+    "minus_estr_pp": 0.4018
    },
    {
     "period": "6M-9M",
-    "start": "2027-06-08",
-    "end": "2027-09-08",
+    "start": "2027-06-11",
+    "end": "2027-09-11",
     "days": 92,
-    "forward_rate_pct": 2.9294,
-    "minus_deposit_rate_pp": 0.4294,
-    "minus_estr_pp": 0.4844
+    "forward_rate_pct": 2.9255,
+    "minus_deposit_rate_pp": 0.4255,
+    "minus_estr_pp": 0.4825
    },
    {
     "period": "9M-12M",
-    "start": "2027-09-08",
-    "end": "2027-12-08",
+    "start": "2027-09-11",
+    "end": "2027-12-11",
     "days": 91,
-    "forward_rate_pct": 2.9442,
-    "minus_deposit_rate_pp": 0.4442,
-    "minus_estr_pp": 0.4992
+    "forward_rate_pct": 2.9199,
+    "minus_deposit_rate_pp": 0.4199,
+    "minus_estr_pp": 0.4769
    },
    {
     "period": "12M-15M",
-    "start": "2027-12-08",
-    "end": "2028-03-08",
+    "start": "2027-12-11",
+    "end": "2028-03-11",
     "days": 91,
-    "forward_rate_pct": 2.9225,
-    "minus_deposit_rate_pp": 0.4225,
-    "minus_estr_pp": 0.4775
+    "forward_rate_pct": 2.8801,
+    "minus_deposit_rate_pp": 0.3801,
+    "minus_estr_pp": 0.4371
    },
    {
     "period": "15M-18M",
-    "start": "2028-03-08",
-    "end": "2028-06-08",
+    "start": "2028-03-11",
+    "end": "2028-06-11",
     "days": 92,
-    "forward_rate_pct": 2.8829,
-    "minus_deposit_rate_pp": 0.3829,
-    "minus_estr_pp": 0.4379
+    "forward_rate_pct": 2.8259,
+    "minus_deposit_rate_pp": 0.3259,
+    "minus_estr_pp": 0.3829
    },
    {
     "period": "18M-21M",
-    "start": "2028-06-08",
-    "end": "2028-09-08",
+    "start": "2028-06-11",
+    "end": "2028-09-11",
     "days": 92,
-    "forward_rate_pct": 2.8571,
-    "minus_deposit_rate_pp": 0.3571,
-    "minus_estr_pp": 0.4121
+    "forward_rate_pct": 2.7872,
+    "minus_deposit_rate_pp": 0.2872,
+    "minus_estr_pp": 0.3442
    },
    {
     "period": "21M-24M",
-    "start": "2028-09-08",
-    "end": "2028-12-08",
+    "start": "2028-09-11",
+    "end": "2028-12-11",
     "days": 91,
-    "forward_rate_pct": 2.8447,
-    "minus_deposit_rate_pp": 0.3447,
-    "minus_estr_pp": 0.3997
+    "forward_rate_pct": 2.7661,
+    "minus_deposit_rate_pp": 0.2661,
+    "minus_estr_pp": 0.3231
    },
    {
     "period": "24M-27M",
-    "start": "2028-12-08",
-    "end": "2029-03-08",
+    "start": "2028-12-11",
+    "end": "2029-03-11",
     "days": 90,
-    "forward_rate_pct": 2.846,
-    "minus_deposit_rate_pp": 0.346,
-    "minus_estr_pp": 0.401
+    "forward_rate_pct": 2.7649,
+    "minus_deposit_rate_pp": 0.2649,
+    "minus_estr_pp": 0.3219
    },
    {
     "period": "27M-30M",
-    "start": "2029-03-08",
-    "end": "2029-06-08",
+    "start": "2029-03-11",
+    "end": "2029-06-11",
     "days": 92,
-    "forward_rate_pct": 2.8516,
-    "minus_deposit_rate_pp": 0.3516,
-    "minus_estr_pp": 0.4066
+    "forward_rate_pct": 2.7717,
+    "minus_deposit_rate_pp": 0.2717,
+    "minus_estr_pp": 0.3287
    },
    {
     "period": "30M-33M",
-    "start": "2029-06-08",
-    "end": "2029-09-08",
+    "start": "2029-06-11",
+    "end": "2029-09-11",
     "days": 92,
-    "forward_rate_pct": 2.857,
-    "minus_deposit_rate_pp": 0.357,
-    "minus_estr_pp": 0.412
+    "forward_rate_pct": 2.7805,
+    "minus_deposit_rate_pp": 0.2805,
+    "minus_estr_pp": 0.3375
    },
    {
     "period": "33M-36M",
-    "start": "2029-09-08",
-    "end": "2029-12-08",
+    "start": "2029-09-11",
+    "end": "2029-12-11",
     "days": 91,
-    "forward_rate_pct": 2.8611,
-    "minus_deposit_rate_pp": 0.3611,
-    "minus_estr_pp": 0.4161
+    "forward_rate_pct": 2.7894,
+    "minus_deposit_rate_pp": 0.2894,
+    "minus_estr_pp": 0.3464
    }
   ],
   "status": "ok",
   "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.ESTR.1D (tipos cero y forwards, capitalización continua, ACT/360)",
-  "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+  "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
  },
  "inflation_swaps": {
   "curve_id": "EUR.HICPXT.0D",
-  "value_date": "2026-12-08",
+  "value_date": "2026-12-11",
   "base_index": {
    "period": "2026-09",
    "value": 104.29
@@ -193,91 +193,91 @@
    {
     "tenor": "6M",
     "years": 0.5,
-    "maturity": "2027-06-08",
-    "index_level": 105.5044,
+    "maturity": "2027-06-11",
+    "index_level": 105.4471,
     "implied_inflation": {
-     "value": 2.315,
+     "value": 2.207,
      "unit": "%",
      "period": "2026-09/2027-03",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "gap_to_target": {
-     "value": 0.315,
+     "value": 0.207,
      "unit": "pp",
      "period": "2026-09/2027-03",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "quadratic_loss": {
-     "value": 0.1,
+     "value": 0.043,
      "unit": "pp²",
      "period": "2026-09/2027-03",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     }
    },
    {
     "tenor": "1Y",
     "years": 1.0,
-    "maturity": "2027-12-08",
-    "index_level": 106.4384,
+    "maturity": "2027-12-11",
+    "index_level": 106.3106,
     "implied_inflation": {
-     "value": 2.039,
+     "value": 1.919,
      "unit": "%",
      "period": "2026-09/2027-09",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "gap_to_target": {
-     "value": 0.039,
+     "value": -0.081,
      "unit": "pp",
      "period": "2026-09/2027-09",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "quadratic_loss": {
-     "value": 0.002,
+     "value": 0.007,
      "unit": "pp²",
      "period": "2026-09/2027-09",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     }
    },
    {
     "tenor": "2Y",
     "years": 2.0,
-    "maturity": "2028-12-08",
-    "index_level": 108.631,
+    "maturity": "2028-12-11",
+    "index_level": 108.4555,
     "implied_inflation": {
-     "value": 2.039,
+     "value": 1.958,
      "unit": "%",
      "period": "2026-09/2028-09",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "gap_to_target": {
-     "value": 0.039,
+     "value": -0.042,
      "unit": "pp",
      "period": "2026-09/2028-09",
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     },
     "quadratic_loss": {
      "value": 0.002,
@@ -286,13 +286,13 @@
      "provisional": false,
      "status": "ok",
      "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-     "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+     "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
     }
    }
   ],
   "status": "ok",
   "source": "Eurex Clearing, precios de liquidación OTC, curva EUR.HICPXT.0D (HICP de la zona del euro sin tabaco, índice proyectado, 3 meses de retraso)",
-  "url": "https://www.eurex.com/resource/blob/5818544/ea5560eeaa8c74d0b28e64b6d87b63e7/data/settlement-prices_20261208.csv"
+  "url": "https://www.eurex.com/resource/blob/5827078/81020a15b5063aa5210d2f5d910112e4/data/settlement-prices_20261211.csv"
  },
  "inflation": {
   "headline": {
@@ -541,34 +541,34 @@
    "url": "https://kalshi.com/markets/kxcbdecisioneu",
    "normalized": true,
    "direction_probability_pct": {
-    "hike": 95.6,
-    "hold": 3.4,
+    "hike": 98.0,
+    "hold": 1.0,
     "cut": 1.0
    },
    "outcomes": [
     {
      "outcome": "hold",
-     "probability_pct": 3.4,
-     "price": 0.035,
-     "bid": 0.03,
-     "ask": 0.04,
-     "volume": 7305.0
+     "probability_pct": 1.0,
+     "price": 0.01,
+     "bid": 0.0,
+     "ask": 0.02,
+     "volume": 15221.0
     },
     {
      "outcome": "hike_more_than_25bp",
-     "probability_pct": 1.5,
-     "price": 0.015,
+     "probability_pct": 0.5,
+     "price": 0.005,
      "bid": 0.0,
-     "ask": 0.03,
-     "volume": 1280.0
+     "ask": 0.01,
+     "volume": 1594.0
     },
     {
      "outcome": "hike_25bp",
-     "probability_pct": 94.1,
-     "price": 0.965,
-     "bid": 0.96,
-     "ask": 0.97,
-     "volume": 19213.0
+     "probability_pct": 97.5,
+     "price": 0.985,
+     "bid": 0.98,
+     "ask": 0.99,
+     "volume": 24742.0
     },
     {
      "outcome": "cut_more_than_25bp",
@@ -576,7 +576,7 @@
      "price": 0.005,
      "bid": 0.0,
      "ask": 0.01,
-     "volume": 462.0
+     "volume": 924.0
     },
     {
      "outcome": "cut_25bp",
@@ -584,7 +584,7 @@
      "price": 0.005,
      "bid": 0.0,
      "ask": 0.01,
-     "volume": 1253.0
+     "volume": 2442.0
     }
    ]
   },
@@ -594,9 +594,9 @@
    "url": "https://polymarket.com/event/ecb-interest-rates-december-2026",
    "normalized": true,
    "direction_probability_pct": {
-    "hike": 97.6,
-    "hold": 2.1,
-    "cut": 0.3
+    "hike": 99.7,
+    "hold": 0.1,
+    "cut": 0.2
    },
    "outcomes": [
     {
@@ -605,39 +605,39 @@
      "price": 0.0005,
      "bid": 0.0,
      "ask": 0.001,
-     "volume": 13048.0
+     "volume": 14208.0
     },
     {
      "outcome": "cut_25bp",
-     "probability_pct": 0.2,
-     "price": 0.0025,
-     "bid": 0.002,
-     "ask": 0.003,
-     "volume": 19547.0
+     "probability_pct": 0.1,
+     "price": 0.0015,
+     "bid": 0.001,
+     "ask": 0.002,
+     "volume": 84479.0
     },
     {
      "outcome": "hold",
-     "probability_pct": 2.1,
-     "price": 0.021,
-     "bid": 0.017,
-     "ask": 0.025,
-     "volume": 37909.0
+     "probability_pct": 0.1,
+     "price": 0.0015,
+     "bid": 0.001,
+     "ask": 0.002,
+     "volume": 135693.0
     },
     {
      "outcome": "hike_25bp",
-     "probability_pct": 96.2,
-     "price": 0.9695,
-     "bid": 0.965,
-     "ask": 0.974,
-     "volume": 54585.0
+     "probability_pct": 99.6,
+     "price": 0.9975,
+     "bid": 0.997,
+     "ask": 0.998,
+     "volume": 90822.0
     },
     {
      "outcome": "hike_more_than_25bp",
-     "probability_pct": 1.4,
-     "price": 0.014,
-     "bid": 0.009,
-     "ask": 0.019,
-     "volume": 23555.0
+     "probability_pct": 0.0,
+     "price": 0.0005,
+     "bid": 0.0,
+     "ask": 0.001,
+     "volume": 46755.0
     }
    ]
   },
@@ -647,18 +647,18 @@
    "url": "https://polymarket.com/event/ecb-interest-rates-february-2027",
    "normalized": true,
    "direction_probability_pct": {
-    "hike": 8.6,
-    "hold": 89.9,
-    "cut": 1.5
+    "hike": 4.6,
+    "hold": 94.3,
+    "cut": 1.0
    },
    "outcomes": [
     {
      "outcome": "cut_more_than_25bp",
-     "probability_pct": 1.0,
-     "price": 0.0095,
-     "bid": 0.004,
-     "ask": 0.015,
-     "volume": 6371.0
+     "probability_pct": 0.6,
+     "price": 0.0055,
+     "bid": 0.003,
+     "ask": 0.008,
+     "volume": 7215.0
     },
     {
      "outcome": "cut_25bp",
@@ -666,31 +666,31 @@
      "price": 0.0045,
      "bid": 0.004,
      "ask": 0.005,
-     "volume": 5829.0
+     "volume": 6399.0
     },
     {
      "outcome": "hold",
-     "probability_pct": 89.9,
-     "price": 0.86,
-     "bid": 0.84,
-     "ask": 0.88,
-     "volume": 12044.0
+     "probability_pct": 94.3,
+     "price": 0.935,
+     "bid": 0.93,
+     "ask": 0.94,
+     "volume": 15539.0
     },
     {
      "outcome": "hike_25bp",
-     "probability_pct": 8.4,
-     "price": 0.08,
-     "bid": 0.07,
-     "ask": 0.09,
-     "volume": 8916.0
+     "probability_pct": 4.0,
+     "price": 0.04,
+     "bid": 0.031,
+     "ask": 0.049,
+     "volume": 10078.0
     },
     {
      "outcome": "hike_more_than_25bp",
-     "probability_pct": 0.3,
-     "price": 0.0025,
-     "bid": 0.002,
-     "ask": 0.003,
-     "volume": 5009.0
+     "probability_pct": 0.6,
+     "price": 0.006,
+     "bid": 0.005,
+     "ask": 0.007,
+     "volume": 5923.0
     }
    ]
   },
@@ -700,50 +700,50 @@
    "url": "https://polymarket.com/event/ecb-interest-rates-march-2027",
    "normalized": true,
    "direction_probability_pct": {
-    "hike": 51.4,
-    "hold": 43.7,
-    "cut": 4.9
+    "hike": 43.2,
+    "hold": 47.7,
+    "cut": 9.0
    },
    "outcomes": [
     {
      "outcome": "cut_more_than_25bp",
-     "probability_pct": 2.1,
-     "price": 0.021,
-     "bid": 0.008,
-     "ask": 0.034,
-     "volume": 2914.0
+     "probability_pct": 2.7,
+     "price": 0.0265,
+     "bid": 0.01,
+     "ask": 0.043,
+     "volume": 4222.0
     },
     {
      "outcome": "cut_25bp",
-     "probability_pct": 2.8,
-     "price": 0.0275,
-     "bid": 0.009,
-     "ask": 0.046,
-     "volume": 2577.0
+     "probability_pct": 6.3,
+     "price": 0.0625,
+     "bid": 0.026,
+     "ask": 0.099,
+     "volume": 4109.0
     },
     {
      "outcome": "hold",
-     "probability_pct": 43.7,
-     "price": 0.43,
-     "bid": 0.4,
-     "ask": 0.46,
-     "volume": 12395.0
+     "probability_pct": 47.7,
+     "price": 0.47,
+     "bid": 0.45,
+     "ask": 0.49,
+     "volume": 13761.0
     },
     {
      "outcome": "hike_25bp",
-     "probability_pct": 49.7,
-     "price": 0.49,
-     "bid": 0.48,
-     "ask": 0.5,
-     "volume": 11481.0
+     "probability_pct": 41.6,
+     "price": 0.41,
+     "bid": 0.4,
+     "ask": 0.42,
+     "volume": 12728.0
     },
     {
      "outcome": "hike_more_than_25bp",
-     "probability_pct": 1.7,
-     "price": 0.0165,
+     "probability_pct": 1.6,
+     "price": 0.016,
      "bid": 0.011,
-     "ask": 0.022,
-     "volume": 2655.0
+     "ask": 0.021,
+     "volume": 3078.0
     }
    ]
   },
@@ -753,48 +753,48 @@
    "url": "https://polymarket.com/event/ecb-interest-rates-april-2027",
    "normalized": true,
    "direction_probability_pct": {
-    "hike": 21.3,
-    "hold": 72.1,
-    "cut": 6.5
+    "hike": 21.1,
+    "hold": 66.6,
+    "cut": 12.3
    },
    "outcomes": [
     {
      "outcome": "cut_more_than_25bp",
-     "probability_pct": 5.0,
-     "price": 0.05,
-     "bid": 0.04,
-     "ask": 0.06,
-     "volume": 2009.0
+     "probability_pct": 6.1,
+     "price": 0.06,
+     "bid": 0.05,
+     "ask": 0.07,
+     "volume": 2055.0
     },
     {
      "outcome": "cut_25bp",
-     "probability_pct": 1.5,
-     "price": 0.015,
-     "bid": 0.008,
-     "ask": 0.022,
+     "probability_pct": 6.3,
+     "price": 0.062,
+     "bid": 0.042,
+     "ask": 0.082,
      "volume": 370.0
     },
     {
      "outcome": "hold",
-     "probability_pct": 72.1,
-     "price": 0.72,
-     "bid": 0.71,
-     "ask": 0.73,
-     "volume": 6518.0
+     "probability_pct": 66.6,
+     "price": 0.66,
+     "bid": 0.65,
+     "ask": 0.67,
+     "volume": 7578.0
     },
     {
      "outcome": "hike_25bp",
-     "probability_pct": 18.5,
+     "probability_pct": 18.7,
      "price": 0.185,
      "bid": 0.18,
      "ask": 0.19,
-     "volume": 1431.0
+     "volume": 1443.0
     },
     {
      "outcome": "hike_more_than_25bp",
-     "probability_pct": 2.8,
-     "price": 0.028,
-     "bid": 0.02,
+     "probability_pct": 2.5,
+     "price": 0.0245,
+     "bid": 0.013,
      "ask": 0.036,
      "volume": 742.0
     }
@@ -817,9 +817,9 @@
    "status": "ok"
   },
   "summary": {
-   "text": "El comunicado de decisiones de política monetaria del 29-10-2026 mantuvo los tres tipos sin cambios: depósito en 2,50 %, refinanciación en 2,65 % y facilidad marginal en 2,90 %.\nEl comunicado atribuyó riesgos alcistas para la inflación y bajistas para el crecimiento al aumento de la energía, con inflación subyacente estable y sin respuesta salarial material hasta entonces.\nTambién señaló condiciones de financiación más restrictivas, reiteró el objetivo de inflación del 2 % a medio plazo y mantuvo un enfoque dependiente de los datos, sin comprometer una senda de tipos.\nLas actas de la reunión del 28-29 de octubre, publicadas el 26-11-2026, registraron una inflación general del 3,8 % en septiembre frente al 3,2 % de agosto y un deterioro de sus perspectivas.\nTodos los miembros apoyaron mantener los tipos, pero un gran número habría podido respaldar una subida y consideró necesario más endurecimiento salvo una mejora significativa de las perspectivas de inflación.\nLas actas describieron una dirección clara, pero defendieron un ritmo gradual por la incertidumbre, los riesgos opuestos para inflación y crecimiento y la ausencia hasta entonces de efectos materiales de segunda ronda.\nLa mayoría de las medidas de expectativas de inflación a medio y largo plazo seguía anclada en torno al 2 %, mientras las presiones salariales eran moderadas.\nPara diciembre se esperaban nuevas proyecciones hasta 2029 y más datos sobre salarios, PIB del tercer trimestre e inflación para evaluar los efectos indirectos, la transmisión y la conveniencia de endurecer.",
+   "text": "Comunicado del BCE de 29-10-2026: el Consejo mantuvo la facilidad de depósito en 2,50 %, las operaciones principales de refinanciación en 2,65 % y la facilidad marginal de crédito en 2,90 %.\nEl comunicado señaló que la subida de los precios energéticos generaba riesgos al alza para la inflación y a la baja para el crecimiento, con posibles efectos indirectos y de segunda ronda.\nTambién indicó que la inflación subyacente seguía globalmente estable, que los salarios no mostraban una respuesta material y que las condiciones de financiación se habían endurecido.\nReiteró el objetivo de inflación del 2 % a medio plazo, la dependencia de los datos, el enfoque reunión a reunión y la ausencia de compromiso con una senda concreta de tipos.\nActas de la reunión de 28-29 de octubre, publicadas el 26-11-2026: la inflación general había aumentado al 3,8 % en septiembre desde el 3,2 % de agosto y podía permanecer muy por encima del objetivo durante los próximos trimestres.\nLas actas recogen que todavía no había efectos materiales de segunda ronda y que la mayoría de las expectativas a medio y largo plazo seguía anclada alrededor del 2 %, aunque aumentaban las presiones indirectas.\nTodos apoyaron mantener los tipos, pero un gran número de miembros habría podido respaldar una subida y consideró necesario más endurecimiento salvo una mejora significativa de las perspectivas de inflación.\nPara diciembre destacaban las nuevas proyecciones hasta 2029, dos lecturas adicionales de inflación, información salarial y el PIB del tercer trimestre, defendiendo un ritmo medido sin comprometerse de antemano a subir.",
    "written_by": "kimi-k3.1-pro",
-   "as_of": "2026-12-09",
+   "as_of": "2026-12-13",
    "note": "Resumen de un modelo; el texto completo de cada documento está en su «url»."
   }
  },
@@ -828,130 +828,130 @@
    "key": "deposit_facility_rate",
    "label": "Tipo de la facilidad de depósito del BCE",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:56.537431+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.000834+00:00"
   },
   {
    "key": "estr",
    "label": "€STR",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:56.537442+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.004532+00:00"
   },
   {
    "key": "estr_ois_curve",
    "label": "Curva OIS sobre el €STR (Eurex)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.206381+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.006481+00:00"
   },
   {
    "key": "hicp_core_adjusted_index",
    "label": "Índice de precios subyacente desestacionalizado",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:56.537247+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:53.991934+00:00"
   },
   {
    "key": "hicp_core_annual",
    "label": "Inflación subyacente interanual (zona del euro)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.203852+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:53.987857+00:00"
   },
   {
    "key": "hicp_headline_adjusted_index",
    "label": "Índice de precios general desestacionalizado",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:56.536479+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:53.988107+00:00"
   },
   {
    "key": "hicp_headline_annual",
    "label": "Inflación general interanual (zona del euro)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.203698+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:53.987632+00:00"
   },
   {
    "key": "hicp_inflation_swaps",
    "label": "Swaps de inflación sobre el HICP de la zona del euro (Eurex)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.206963+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.006710+00:00"
   },
   {
    "key": "meeting_calendar",
    "label": "Calendario de reuniones del BCE",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.208217+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.006986+00:00"
   },
   {
    "key": "monetary_policy_account",
    "label": "Actas de la última reunión del BCE",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.209347+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.007491+00:00"
   },
   {
    "key": "monetary_policy_statement",
    "label": "Comunicado de la última decisión del BCE",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.208868+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.007230+00:00"
   },
   {
    "key": "prediction_markets_kalshi",
    "label": "Mercado de predicción kalshi",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.209661+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.014910+00:00"
   },
   {
    "key": "prediction_markets_polymarket",
    "label": "Mercado de predicción polymarket",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.209772+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.017629+00:00"
   },
   {
    "key": "real_gdp",
    "label": "PIB real (zona del euro)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.205270+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:54.000124+00:00"
   },
   {
    "key": "unemployment_rate",
    "label": "Tasa de paro (zona del euro)",
    "status": "ok",
-   "from_cache": true,
-   "fetched_at": "2026-12-09T00:04:22.204056+00:00"
+   "from_cache": false,
+   "fetched_at": "2026-12-13T19:41:53.994108+00:00"
   }
  ],
  "prediction": {
   "status": "ok",
   "warnings": [],
   "note": "Opinión de un modelo (Kimi) con la foto de datos de «as_of»: no es una previsión oficial ni una certeza, y sus probabilidades no están calibradas. Python comprobó sus rutas de evidencia y sus cifras (ver «validation_notes» y «unverified_numbers»).",
-  "as_of": "2026-12-09",
-  "made_at": "2026-12-09T10:35:21.715123+00:00",
+  "as_of": "2026-12-13",
+  "made_at": "2026-12-13T19:47:52.527253+00:00",
   "model": "kimi-k3.1-pro",
   "meeting_date": "2026-12-17",
   "direction": "hike",
-  "confidence": 0.93,
+  "confidence": 0.95,
   "probabilities": {
-   "hike": 0.94,
-   "hold": 0.06,
+   "hike": 0.97,
+   "hold": 0.03,
    "cut": 0.0
   },
-  "rationale": "Estimo una subida porque el sesgo de las actas era explícitamente hacia más endurecimiento y los datos disponibles no demuestran por sí solos una mejora significativa y generalizada de la inflación.\nLa inflación general provisional de noviembre de 2026 fue del 3,7 % interanual, con un cambio de 0,5 pp en tres meses, y la tasa trimestral anualizada fue del 3,563 %.\nLa subyacente interanual se mantuvo en el 2,4 %, pero su tasa trimestral anualizada fue del 1,921 % y cambió -0,73 pp, principal argumento para una pausa.\nEl PIB del tercer trimestre de 2026 creció un 1,575 % anualizado, con una brecha de 0,075 pp frente a la tendencia de la regla, mientras el paro del 6,6 % en octubre y las condiciones financieras aconsejan gradualidad.\nEntre las bandas de Taylor, pesa más la subyacente interanual porque filtra el componente energético y representa mejor la presión que vigila el BCE: su tipo central del 2,637 % está 0,137 pp sobre el depósito, mientras la banda subyacente trimestral anualizada, con -0,581 pp, justifica cautela.\nLa curva OIS y los mercados de predicción refuerzan la dirección alcista, pero los forwards contienen primas y no identifican por sí solos el tipo posterior a la reunión.\nLos swaps de inflación a uno y dos años, ambos con un 2,039 % implícito, limitan el argumento para una respuesta agresiva, aunque incorporan primas y no son previsiones puras.\nLa estimación cambiaría hacia mantener si las proyecciones de diciembre o los datos finales revelaran una mejora significativa de la inflación, una desaceleración subyacente más clara o un deterioro del crecimiento y de la transmisión financiera suficiente para contrarrestar el shock.",
+  "rationale": "Estimo una subida en la reunión del 17-12-2026, muy probablemente de 25 pb según los resultados dominantes de los mercados, pero no la considero una certeza.\nLas actas pesan más que cualquier referencia mecánica: la pausa de octubre se acompañó de una orientación clara hacia más endurecimiento salvo una mejora significativa de la inflación.\nLa inflación general provisional del 3,7 % interanual en noviembre, con un aumento de 0,5 pp en tres meses, y la subyacente del 2,4 % no bastan por sí solas para invalidar esa orientación.\nKalshi y Polymarket refuerzan esta lectura con probabilidades normalizadas de subida del 98,0 % y 99,7 %, y el forward OIS 0M-3M de 2,6704 % también descuenta tipos superiores.\nEl principal contrapeso es la subyacente anualizada a tres meses del 1,921 %, con una variación de -0,73 pp, junto con inflaciones implícitas de swaps de 1,919 % a un año y 1,958 % a dos años.\nEn Taylor doy más peso a la subyacente interanual, cuyo centro es 2,637 % y queda 0,137 pp sobre el depósito, porque filtra mejor la energía; las bandas generales de 4,587 % y 4,382 % sobreactúan al choque y la subyacente trimestral de 1,919 % refleja un horizonte más corto.\nLa desaceleración de la actividad, el endurecimiento financiero y la transmisión aún pendiente justifican mantener un ritmo medido y explican la probabilidad residual de pausa.\nUnas proyecciones de diciembre con una mejora claramente mayor de la inflación, nueva desaceleración subyacente o una debilidad económica y transmisión mucho más intensas podrían cambiar la estimación hacia mantener; una bajada carece de apoyo material en este paquete.",
   "unverified_numbers": [],
   "probabilities_pct": {
-   "hike": 94.0,
-   "hold": 6.0,
+   "hike": 97.0,
+   "hold": 3.0,
    "cut": 0.0
   },
-  "confidence_pct": 93.0
+  "confidence_pct": 95.0
  }
 }

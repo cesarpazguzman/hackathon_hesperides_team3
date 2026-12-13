@@ -1,32 +1,32 @@
 {
- "fetched_at": "2026-12-09T00:04:56.537431+00:00",
+ "fetched_at": "2026-12-13T19:41:54.000834+00:00",
  "value": {
   "key": "deposit_facility_rate",
   "name": "Tipo de la facilidad de depósito",
   "unit": "%",
   "observations": [
    {
-    "period": "2026-12-04",
+    "period": "2026-12-09",
     "value": 2.5,
     "provisional": false
    },
    {
-    "period": "2026-12-05",
+    "period": "2026-12-10",
     "value": 2.5,
     "provisional": false
    },
    {
-    "period": "2026-12-06",
+    "period": "2026-12-11",
     "value": 2.5,
     "provisional": false
    },
    {
-    "period": "2026-12-07",
+    "period": "2026-12-12",
     "value": 2.5,
     "provisional": false
    },
    {
-    "period": "2026-12-08",
+    "period": "2026-12-13",
     "value": 2.5,
     "provisional": false
    }

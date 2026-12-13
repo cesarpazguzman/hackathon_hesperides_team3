@@ -1,25 +1,10 @@
 {
- "fetched_at": "2026-12-09T00:04:56.537442+00:00",
+ "fetched_at": "2026-12-13T19:41:54.004532+00:00",
  "value": {
   "key": "estr",
   "name": "€STR (tipo a un día)",
   "unit": "%",
   "observations": [
-   {
-    "period": "2026-12-01",
-    "value": 2.444,
-    "provisional": false
-   },
-   {
-    "period": "2026-12-02",
-    "value": 2.444,
-    "provisional": false
-   },
-   {
-    "period": "2026-12-03",
-    "value": 2.445,
-    "provisional": false
-   },
    {
     "period": "2026-12-04",
     "value": 2.445,
@@ -28,6 +13,21 @@
    {
     "period": "2026-12-07",
     "value": 2.445,
+    "provisional": false
+   },
+   {
+    "period": "2026-12-08",
+    "value": 2.446,
+    "provisional": false
+   },
+   {
+    "period": "2026-12-09",
+    "value": 2.444,
+    "provisional": false
+   },
+   {
+    "period": "2026-12-10",
+    "value": 2.443,
     "provisional": false
    }
   ],
